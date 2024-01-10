@@ -54,5 +54,7 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<AttachmentDto>> GetInvoicePreviewAsync(Guid id);
 
         Task<Response<AttachmentDto>> GetInvoiceAttachmentsByZipAsync(Guid id);
+
+        Task<Response<InvoiceDetailSummaryDto>> GetInvoiceDetailSummaryAsync(Guid id);
     }
 }

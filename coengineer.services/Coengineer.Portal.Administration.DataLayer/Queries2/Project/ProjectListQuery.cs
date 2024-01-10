@@ -39,11 +39,14 @@ namespace Coengineer.Portal.Administration.DataLayer
                 _criteria.ClientId = clients
                     .FirstOrDefault(company => company.Name.Contains(_criteria.CompanyName))?.Id;
 
-            var query = context.Projects
-                .AsNoTracking()
-                .Include(project => project.Budgets)
-                    .ThenInclude(budget => budget.Task)
-                        .ThenInclude(task => task.TimesheetEntries)
+            var projectUserFavorites = context.ProjectUserFavorites.AsNoTracking()
+                .Where(entity => entity.UserId == UserContext.UserId)
+                .Select(entity => entity.ProjectId)
+                .ToList();
+
+            var query = context.Projects.AsNoTracking()
+                .ConditionalInclude(() => !(_criteria.IsListingOnly.HasValue && _criteria.IsListingOnly.Value),
+                    project => project.Budgets, budget => budget.Task, task => task.TimesheetEntries)
                 .Include(project => project.EntityModuleApprovalPaths)
                     .ThenInclude(path => path.ApprovalPath)
 
@@ -91,10 +94,12 @@ namespace Coengineer.Portal.Administration.DataLayer
                 (first, second) => first.DisplayOrder.CompareTo(second.DisplayOrder));
 
             return query
-                .OrderBy(entity => entity.Status)
+                .OrderBy(entity => projectUserFavorites != null && projectUserFavorites.Any() ?
+                    !projectUserFavorites.Contains(entity.Id) : true)
+                .ThenBy(entity => entity.Status)
                 .ThenBy(entity => entity.Name)
-                .Select(project => ProjectMapping.MapToProjectDetailsDto(
-                    project, clients, projectManagers, budgetsTreeBuilder)).AsQueryable();
+                .Select(project => ProjectMapping.MapToProjectDetailsDto(project, clients, projectManagers, budgetsTreeBuilder, projectUserFavorites))
+                .AsQueryable();
         }
 
         private IQueryable<Guid> GetProjectIdsByTask(IEnumerable<Guid> taskIds)
@@ -139,7 +144,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public bool? ShowNotClosedProject { get; set; } // Used of lookup
 
-        public bool IncludeDetails { get; set; }
+        public bool? IsListingOnly { get; set; }
 
         public bool ShowAllProjects { get; set; }
 

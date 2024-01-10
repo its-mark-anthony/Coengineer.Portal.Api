@@ -21,6 +21,7 @@ namespace Coengineer.Portal.Administration.Domain
 
         private readonly IInvoiceListQuery _invoicelistQuery;
         private readonly IInvoiceLineItemQuery _lineItemQuery;
+        private readonly IInvoiceSummaryQuery summaryQuery;
 
         private readonly IInvoiceCreateCommand _createCommand;
         private readonly IInvoiceUpdateCommand _updateCommand;
@@ -39,6 +40,7 @@ namespace Coengineer.Portal.Administration.Domain
 
             IInvoiceListQuery invoicelistQuery,
             IInvoiceLineItemQuery lineItemQuery,
+            IInvoiceSummaryQuery summaryQuery,
 
             IInvoiceCreateCommand createCommand,
             IInvoiceUpdateCommand updateCommand,
@@ -53,6 +55,7 @@ namespace Coengineer.Portal.Administration.Domain
 
             _invoicelistQuery = invoicelistQuery;
             _lineItemQuery = lineItemQuery;
+            this.summaryQuery = summaryQuery;
 
             _createCommand = createCommand;
             _updateCommand = updateCommand;
@@ -395,6 +398,30 @@ namespace Coengineer.Portal.Administration.Domain
                 Logger.LogError(ex, $"Error downloading attachments, InvoiceID:{id}");
                 return Response<AttachmentDto>.BadRequestError(
                     $"Error downloading attachments with id: {id}.");
+            }
+        }
+
+        public async Task<Response<InvoiceDetailSummaryDto>> GetInvoiceDetailSummaryAsync(Guid id)
+        {
+            try
+            {
+                var detailSummary = await summaryQuery
+                   .GetQuery(new InvoiceSummaryQueryFilter { InvoiceId = id })
+                   .FirstOrDefaultAsync();
+                if (detailSummary == null)
+                {
+                    Logger.LogError($"Invoice with ID: {id} is not found.");
+                    return Response<InvoiceDetailSummaryDto>.NotFoundError(
+                        $"Invoice with id {id} is not found.");
+                }
+
+                return Response<InvoiceDetailSummaryDto>.Success(detailSummary);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, $"Error on obtaining invoice summary, InvoiceId:{id}");
+                return Response<InvoiceDetailSummaryDto>.BadRequestError(
+                    $"Error on obtaining invoice summary with id: {id}.");
             }
         }
         #endregion

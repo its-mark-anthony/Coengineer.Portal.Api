@@ -28,5 +28,7 @@ namespace Coengineer.Portal.Models
         public bool ShowAllProjects { get; set; }
 
         public bool ShowAllByTenant { get; set; }
+
+        public bool? IsListingOnly { get; set; }
     }
 }
