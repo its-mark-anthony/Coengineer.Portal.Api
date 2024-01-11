@@ -15,6 +15,7 @@ namespace Coengineer.Portal.Core
                 ApprovalAction.Approve,
                 ApprovalAction.Reopen,
                 ApprovalAction.Reject,
+                ApprovalAction.Cancel
             };
         }
     }

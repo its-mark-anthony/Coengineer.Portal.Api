@@ -9,7 +9,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             return entity == null ? null : new EntityModuleApprovalPathDto
             {
                 Id = entity.Id,
-                EntityId = entity.Id,
+                EntityId = entity.EntityId,
                 EntityType = entity.EntityType,
                 ApprovalPath = ApprovalPathMapping.MapToApprovalPathDetailsDto(entity.ApprovalPath),
                 TargetEntityType = entity.TargetEntityType,
