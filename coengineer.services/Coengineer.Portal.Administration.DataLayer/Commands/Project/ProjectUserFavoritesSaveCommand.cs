@@ -13,7 +13,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         DbCommandBase2<ProjectUserFavoritesSaveCommandModel, IdResponseDto>,
         IProjectUserFavoritesSaveCommand
     {
-        private ProjectUserFavorites _entityReference;
+        private ProjectUserFavorite _entityReference;
 
         public ProjectUserFavoritesSaveCommand(AdministrationDbContext dbContext)
             : base(dbContext, dbContext.UserContext)
@@ -21,7 +21,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         protected override async Task BuildCommandAsync()
         {
-            _entityReference ??= new ProjectUserFavorites
+            _entityReference ??= new ProjectUserFavorite
             {
                 UserId = _cmd.UserId,
                 ProjectId = _cmd.ProjectId

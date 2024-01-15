@@ -99,7 +99,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("projects/{id}")]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        [AuthorizePermission(PermissionCode.ProjectManage)]
+        [AuthorizePermission(PermissionCode.ProjectManage, PermissionCode.ProjectPatchEdit)]
         public async Task<IActionResult> PatchAsync(Guid id, [FromBody] ProjectPatchDto patchEntity)
             => Ok(await _projectService.PatchProjectAsync(id, patchEntity));
 

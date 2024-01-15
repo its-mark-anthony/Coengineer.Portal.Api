@@ -31,6 +31,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IContactListQuery _contactQuery;
         private readonly IVendorQuery _vendorQuery;
         private readonly ICurrencyQuery currencyQuery;
+        private readonly IProjectUserFavoriteQuery projectUserFavoriteQuery;
 
         public LookupService(
             AdministrationDbContext context,
@@ -49,7 +50,8 @@ namespace Coengineer.Portal.Administration.Domain
             IUserListQuery userQuery,
             IContactListQuery contactQuery,
             IVendorQuery vendorQuery,
-            ICurrencyQuery currencyQuery)
+            ICurrencyQuery currencyQuery,
+            IProjectUserFavoriteQuery projectUserFavoriteQuery)
             : base(context, context.UserContext, mapper, logger)
         {
             _cacheOperation = cacheOperation;
@@ -66,6 +68,7 @@ namespace Coengineer.Portal.Administration.Domain
             _contactQuery = contactQuery;
             _vendorQuery = vendorQuery;
             this.currencyQuery = currencyQuery;
+            this.projectUserFavoriteQuery = projectUserFavoriteQuery;
         }
 
         public async Task<Response<List<ApprovalPathDto>>> GetApprovalPathsAsync()
@@ -218,6 +221,19 @@ namespace Coengineer.Portal.Administration.Domain
                     projects = projects
                     .Where(p => p.CompanyId == UserContext.CompanyId)
                     .ToList();
+                }
+
+                var projectUserFavorite = await projectUserFavoriteQuery
+                    .GetQuery(new ProjectUserFavoriteQueryFilter { UserId = UserContext.UserId })
+                    .ToListAsync();
+
+                // Sort by logged in user favorite list
+                if (!projectUserFavorite.IsNullOrEmpty())
+                {
+                    projects = projects
+                        .OrderBy(entity => projectUserFavorite
+                            .Any(favorite => favorite.ProjectId == entity.Id) ? false : true)
+                        .ToList();
                 }
 
                 return Response<List<ProjectDto>>.Success(projects, projects.Count);
