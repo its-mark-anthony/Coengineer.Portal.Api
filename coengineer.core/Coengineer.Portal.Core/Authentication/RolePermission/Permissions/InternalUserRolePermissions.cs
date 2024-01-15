@@ -14,6 +14,7 @@ namespace Coengineer.Portal.Core
                 PermissionCode.JobView,
                 PermissionCode.PositionView,
                 PermissionCode.ProjectView,
+                PermissionCode.ProjectPatchEdit,
                 PermissionCode.TimeOffEdit,
                 PermissionCode.TimeOffView,
                 PermissionCode.TimesheetEdit,

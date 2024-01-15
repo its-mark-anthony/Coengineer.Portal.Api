@@ -62,7 +62,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<ProjectClientEngagementContract> ProjectClientEngagementContracts { get; set; }
         public DbSet<ProjectClientEngagementPurchaseOrder> ProjectClientEngagementPurchaseOrders { get; set; }
         public DbSet<ProjectBudgetTemplate> ProjectBudgetTemplates { get; set; }
-        public DbSet<ProjectUserFavorites> ProjectUserFavorites { get; set; }
+        public DbSet<ProjectUserFavorite> ProjectUserFavorites { get; set; }
 
         /* Timesheets */
         public DbSet<Timesheet> Timesheets { get; set; }

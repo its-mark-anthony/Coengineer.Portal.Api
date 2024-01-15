@@ -5,6 +5,7 @@ using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -24,6 +25,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IProjectUtilisationQuery _projectUtilisationQuery;
         private readonly IProjectRevenueQuery _projectRevenueQuery;
         private readonly IProjectSummaryQuery _projectSummaryQuery;
+        private readonly IProjectUserFavoriteQuery projectUserFavoriteQuery;
 
         private readonly IProjectCreateCommand _createCommand;
         private readonly IProjectUpdateCommand _updateCommand;
@@ -41,6 +43,7 @@ namespace Coengineer.Portal.Administration.Domain
             IProjectUtilisationQuery projectUtilisationQuery,
             IProjectRevenueQuery projectRevenueQuery,
             IProjectSummaryQuery projectSummaryQuery,
+            IProjectUserFavoriteQuery projectUserFavoriteQuery,
 
             IProjectCreateCommand createCommand,
             IProjectUpdateCommand updateCommand,
@@ -62,6 +65,7 @@ namespace Coengineer.Portal.Administration.Domain
             _projectUtilisationQuery = projectUtilisationQuery;
             _projectRevenueQuery = projectRevenueQuery;
             _projectSummaryQuery = projectSummaryQuery;
+            this.projectUserFavoriteQuery = projectUserFavoriteQuery;
 
             _createCommand = createCommand;
             _updateCommand = updateCommand;
@@ -84,6 +88,22 @@ namespace Coengineer.Portal.Administration.Domain
                     .GetQuery(listCriteria)
                     .Cast<ProjectDto>()
                     .ToList());
+
+                // Sort by logged in user favorite list
+                if (!projects.IsNullOrEmpty())
+                {
+                    var projectUserFavorite = await projectUserFavoriteQuery
+                        .GetQuery(new ProjectUserFavoriteQueryFilter { UserId = UserContext.UserId })
+                        .ToListAsync();
+
+                    if (!projectUserFavorite.IsNullOrEmpty())
+                    {
+                        projects = projects
+                            .OrderBy(entity => projectUserFavorite
+                                .Any(favorite => favorite.ProjectId == entity.Id) ? false : true)
+                            .ToList();
+                    }
+                }
 
                 var totalCount = _listQuery.GetTotalCount();
                 return Response<List<ProjectDto>>.Success(projects, totalCount);

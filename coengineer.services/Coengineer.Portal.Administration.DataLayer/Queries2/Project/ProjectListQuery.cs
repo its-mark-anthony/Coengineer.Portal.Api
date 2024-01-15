@@ -94,11 +94,10 @@ namespace Coengineer.Portal.Administration.DataLayer
                 (first, second) => first.DisplayOrder.CompareTo(second.DisplayOrder));
 
             return query
-                .OrderBy(entity => projectUserFavorites != null && projectUserFavorites.Any() ?
-                    !projectUserFavorites.Contains(entity.Id) : true)
-                .ThenBy(entity => entity.Status)
+                .OrderBy(entity => entity.Status)
                 .ThenBy(entity => entity.Name)
-                .Select(project => ProjectMapping.MapToProjectDetailsDto(project, clients, projectManagers, budgetsTreeBuilder, projectUserFavorites))
+                .Select(project => ProjectMapping.MapToProjectDetailsDto(project, clients, projectManagers,
+                    budgetsTreeBuilder, projectUserFavorites))
                 .AsQueryable();
         }
 

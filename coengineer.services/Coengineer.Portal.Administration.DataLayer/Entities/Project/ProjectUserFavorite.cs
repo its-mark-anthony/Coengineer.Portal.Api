@@ -3,7 +3,7 @@ using System;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class ProjectUserFavorites : DbEntityBase
+    public class ProjectUserFavorite : DbEntityBase
     {
         public Guid UserId { get; set; }
         public Guid ProjectId { get; set; }
