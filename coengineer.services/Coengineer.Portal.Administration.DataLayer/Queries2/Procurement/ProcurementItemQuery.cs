@@ -1,10 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
+using System;
+using System.Linq;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -35,40 +33,19 @@ namespace Coengineer.Portal.Administration.DataLayer
                     (source => source.Id, targetId => targetId))
                 .AsNoTracking();
 
-            var budgets = context.ProjectBudgets
+            var projectBudgets = context.ProjectBudgets
                 .AsNoTracking()
                 .Where(budget => query.Any(lineItem => lineItem.ItemId == budget.Id))
-                .ToList();
+                .Select(budget => new ProjectBudgetDto
+                {
+                    Id = budget.Id,
+                    Code = budget.Code,
+                    Name = budget.Name,
+                }).ToList();
 
             return query
                 .OrderBy(entity => entity.CreatedOn)
-                .Select(entity => new ProcurementLineItemDto
-                {
-                    Id = entity.Id,
-                    ProcurementId = entity.ProcurementId,
-                    ItemId = entity.ItemId,
-                    ItemType = entity.ItemType,
-                    Code = GetCode(budgets, entity),
-                    Description = entity.Description,
-                    AccountAllocation = entity.AccountAllocation,
-                    Quantity = entity.Quantity,
-                    UnitPrice = entity.UnitPrice,
-                    Status = entity.Status,
-                });
-        }
-
-        private static string GetCode(List<ProjectBudget> projectBudgets, ProcurementLineItem lineItem)
-        {
-            var code = string.Empty;
-
-            if (lineItem.ItemType == ProcurementItemType.ProjectBudget)
-            {
-                var budgets = projectBudgets?.Where(budget => budget.Id == lineItem.ItemId);
-                if (!budgets.IsNullOrEmpty())
-                    code = $"{budgets.FirstOrDefault().Code} - {budgets.FirstOrDefault().Name}";
-            }
-
-            return code;
+                .Select(entity => ProcurementMapping.MapToProcurementLineItemDto(projectBudgets, entity));
         }
     }
 
