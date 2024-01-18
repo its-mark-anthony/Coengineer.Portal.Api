@@ -93,20 +93,19 @@ namespace Coengineer.Portal.Administration.DataLayer
                 (parent, child) => parent.Budgets.Add(child),
                 (first, second) => first.DisplayOrder.CompareTo(second.DisplayOrder));
 
-            if (_criteria.IsListingOnly.HasValue && _criteria.IsListingOnly.Value)
-            {
-                // Filter by favorites of user logged in
-                var favorites = context.ProjectUserFavorites.AsNoTracking()
-                    .Where(entity => entity.UserId == UserContext.UserId)
-                    .Select(entity => entity.ProjectId);
+            // Filter by favorites of user logged in
+            var favorites = context.ProjectUserFavorites.AsNoTracking()
+                .Where(entity => entity.UserId == UserContext.UserId)
+                .Select(entity => entity.ProjectId);
 
-               if (!favorites.IsNullOrEmpty())
-               {
-                    query = query
-                        .OrderBy(entity => favorites.Contains(entity.Id) ? false : true)
-                        .ThenBy(entity => entity.Status)
-                        .ThenBy(entity => entity.Name);
-                }
+            if (_criteria.IsListingOnly.HasValue &&
+                _criteria.IsListingOnly.Value &&
+                !favorites.IsNullOrEmpty())
+            {
+                query = query
+                    .OrderBy(entity => favorites.Contains(entity.Id) ? false : true)
+                    .ThenBy(entity => entity.Status)
+                    .ThenBy(entity => entity.Name);
             }
             else
             {
