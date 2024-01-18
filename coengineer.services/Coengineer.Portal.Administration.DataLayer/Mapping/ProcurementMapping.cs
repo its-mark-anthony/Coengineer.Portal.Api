@@ -1,13 +1,17 @@
 ﻿using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
     public static class ProcurementMapping
     {
         /* Procurement Line Item */
-        public static ProcurementLineItemDto MapToProcurementLineItemDto(ProcurementLineItem lineItem)
+        public static ProcurementLineItemDto MapToProcurementLineItemDto(
+            IEnumerable<ProjectBudgetDto> projectBudgets,
+            ProcurementLineItem lineItem)
         {
             return new ProcurementLineItemDto()
             {
@@ -15,12 +19,27 @@ namespace Coengineer.Portal.Administration.DataLayer
                 ProcurementId = lineItem.ProcurementId,
                 ItemId = lineItem.ItemId,
                 ItemType = lineItem.ItemType,
+                Code = GetCode(projectBudgets, lineItem),
                 Description = lineItem.Description,
                 AccountAllocation = lineItem.AccountAllocation,
                 Quantity = lineItem.Quantity,
                 UnitPrice = lineItem.UnitPrice,
                 Status = lineItem.Status
             };
+        }
+
+        private static string GetCode(IEnumerable<ProjectBudgetDto> projectBudgets, ProcurementLineItem lineItem)
+        {
+            var code = string.Empty;
+
+            if (lineItem.ItemType == ProcurementItemType.ProjectBudget)
+            {
+                var budgets = projectBudgets?.Where(budget => budget.Id == lineItem.ItemId);
+                if (!budgets.IsNullOrEmpty())
+                    code = $"{budgets.FirstOrDefault().Code} - {budgets.FirstOrDefault().Name}";
+            }
+
+            return code;
         }
 
         /* Procurement Vendor */

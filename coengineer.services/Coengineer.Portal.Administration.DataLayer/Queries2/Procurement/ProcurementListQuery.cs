@@ -123,11 +123,24 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .Any(approvalItem => approvalItem.Approver.UserId == UserContext.UserId))
                 .AsEnumerable();
 
+            var lineItems = query.SelectMany(procurement => 
+                procurement.LineItems.Select(item => item.ItemId))
+                .ToList();
+
+            var projectBudgets = context.ProjectBudgets.AsNoTracking()
+                .Where(budget => lineItems.Any(itemId => itemId == budget.Id))
+                .Select(budget => new ProjectBudgetDto
+                {
+                    Id = budget.Id,
+                    Code = budget.Code,
+                    Name = budget.Name,
+                }).ToList();
+
             var taxPercentage = GetTaxPercentage();
             var summary = query
                 .OrderByDescending(entity => entity.OrderDate)
                 .Select(entity => MapToProcurementDto(entity, taxPercentage,
-                    currentUserApprover, currentUserApprovalPath, UserContext));
+                    currentUserApprover, currentUserApprovalPath, projectBudgets, UserContext));
 
             return summary;
         }
@@ -137,6 +150,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             decimal taxPercentage,
             Approver currentUserApprover,
             IEnumerable<ApprovalPath> usersApprovalPaths,
+            IEnumerable<ProjectBudgetDto> projectBudgets,
             IUserContext userContext)
         {
             return new ProcurementDto()
@@ -157,7 +171,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Currency = CurrencyMapping.MapToCurrencyDto(entity.Currency),
                 LineItems = entity.LineItems?
                     .OrderBy(item => item.CreatedOn)
-                    .Select(lineItem => ProcurementMapping.MapToProcurementLineItemDto(lineItem))
+                    .Select(lineItem => ProcurementMapping.MapToProcurementLineItemDto(projectBudgets, lineItem))
                     .ToArray(),
                 Delivery = DeliveryMapping.MapToDeliveryDto(entity.Delivery),
                 Vendor = ProcurementMapping.MapToProcurementVendorDto(entity.Vendor),
