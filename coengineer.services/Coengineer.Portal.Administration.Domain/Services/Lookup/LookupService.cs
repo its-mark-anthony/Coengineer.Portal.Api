@@ -380,6 +380,19 @@ namespace Coengineer.Portal.Administration.Domain
                     .Where(p => p.CompanyId == companyId)
                     .ToList();
 
+                var projectUserFavorite = await projectUserFavoriteQuery
+                    .GetQuery(new ProjectUserFavoriteQueryFilter { UserId = UserContext.UserId })
+                    .ToListAsync();
+
+                // Sort by logged in user favorite list
+                if (!projectUserFavorite.IsNullOrEmpty())
+                {
+                    projects = projects
+                        .OrderBy(entity => projectUserFavorite
+                            .Any(favorite => favorite.ProjectId == entity.Id) ? false : true)
+                        .ToList();
+                }
+
                 return Response<List<ProjectDto>>.Success(projects, projects.Count);
             }
             catch (Exception ex)
