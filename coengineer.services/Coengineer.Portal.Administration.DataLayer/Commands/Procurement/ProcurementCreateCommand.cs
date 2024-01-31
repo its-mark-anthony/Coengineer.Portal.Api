@@ -50,6 +50,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                         UserId = userId,
                     }).ToList() : null,
                 CurrencyId = _cmd.CurrencyId,
+                StatusHistories = new List<ProcurementStatusHistory>() {
+                    new() { Status = ProcurementStatus.DraftInProgress }},
             };
 
             // Update existing Delivery

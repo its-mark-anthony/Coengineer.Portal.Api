@@ -1,5 +1,7 @@
-﻿using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.Caching;
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Config;
+using Coengineer.Portal.Shared;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 
@@ -20,6 +22,8 @@ namespace Coengineer.Portal.Administration.Api
                     MaxStoreTimeInHour = 24
                 };
             });
+            var cacheOperation = services.BuildServiceProvider().GetRequiredService<ICacheOperation>();
+            cacheOperation.RemoveAsync(CacheConstants.CurrencyList);
 
             return services;
         }

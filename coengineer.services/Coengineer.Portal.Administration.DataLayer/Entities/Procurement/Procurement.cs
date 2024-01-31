@@ -43,6 +43,10 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public virtual ICollection<ProcurementRequestor> Requestors { get; set; }
 
+        public virtual ICollection<ProcurementVendorInvoice> VendorInvoices { get; set; }
+
+        public virtual ICollection<ProcurementStatusHistory> StatusHistories { get; set; }
+
         [NotMapped]
         public ApprovalHistory LatestHistory => ApprovalHistories?
             .GroupBy(history => history.EntityId)

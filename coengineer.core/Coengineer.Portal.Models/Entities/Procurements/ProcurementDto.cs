@@ -3,7 +3,6 @@ using NodaTime;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.Json.Serialization;
 
 namespace Coengineer.Portal.Models
 {
@@ -38,6 +37,10 @@ namespace Coengineer.Portal.Models
         public ICollection<ProcurementLineItemDto> LineItems { get; set; }
 
         public ICollection<AttachmentDto> Attachments { get; set; }
+
+        public ProcurementStatus? ProcurementStatus { get; set; }
+
+        public ICollection<ProcurementVendorInvoiceDto> VendorInvoices { get; set; }
 
         public bool HasAttachments => !Attachments.IsNullOrEmpty();
 

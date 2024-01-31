@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -34,6 +35,8 @@ namespace Coengineer.Portal.Administration.DataLayer
             _cloneEntityRef.OrderNo = GenerateOrderNo();
             _cloneEntityRef.DeliveryId = Guid.Empty;
             _cloneEntityRef.VendorId = Guid.Empty;
+            _cloneEntityRef.StatusHistories = new List<ProcurementStatusHistory> {
+                new() { Status = ProcurementStatus.DraftInProgress }};
 
             foreach (var lineItem in _cloneEntityRef.LineItems)
             {

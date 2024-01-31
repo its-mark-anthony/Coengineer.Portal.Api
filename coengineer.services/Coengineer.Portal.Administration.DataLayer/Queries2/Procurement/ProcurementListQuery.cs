@@ -37,6 +37,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(procurement => procurement.Vendor)
                 .Include(procurement => procurement.Currency)
                 .Include(procurement => procurement.Requestors)
+                .Include(procurement => procurement.VendorInvoices)
+                .Include(procurement => procurement.StatusHistories)
                 .ConditionalInclude(() => _criteria.IncludeDetails,
                     procurement => procurement.Delivery)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
@@ -49,8 +51,11 @@ namespace Coengineer.Portal.Administration.DataLayer
                     procurement => procurement.EntityType.Equals(_criteria.EntityType.Value))
                 .WherePropertyExists(_criteria.Ids,
                     (source => source.Id, targetId => targetId))
-                .ConditionalWhere(() =>
-                    !_criteria.Statuses.IsNullOrEmpty(),
+                .ConditionalWhere(() => !_criteria.ProcurementStatuses.IsNullOrEmpty(),
+                    procurement => procurement.StatusHistories
+                        .OrderByDescending(history => history.CreatedOn).Take(1)
+                        .Any(history => _criteria.ProcurementStatuses.Contains(history.Status)))
+                .ConditionalWhere(() => !_criteria.Statuses.IsNullOrEmpty(),
                     procurement => procurement.ApprovalHistories
                         .Where(history =>
                             history.BatchNumber == procurement.ApprovalHistories.Max(approval => approval.BatchNumber))
@@ -169,12 +174,18 @@ namespace Coengineer.Portal.Administration.DataLayer
                 RequestorUserIds = !entity.Requestors.IsNullOrEmpty() ?
                     entity.Requestors?.Where(r => r.UserId.HasValue).Select(r => r.UserId.Value) : null,
                 Currency = CurrencyMapping.MapToCurrencyDto(entity.Currency),
+                ProcurementStatus = entity.StatusHistories.Any() ? entity.StatusHistories
+                        .OrderByDescending(history => history.CreatedOn).Take(1)
+                        .FirstOrDefault().Status : null,
                 LineItems = entity.LineItems?
                     .OrderBy(item => item.CreatedOn)
                     .Select(lineItem => ProcurementMapping.MapToProcurementLineItemDto(projectBudgets, lineItem))
                     .ToArray(),
                 Delivery = DeliveryMapping.MapToDeliveryDto(entity.Delivery),
                 Vendor = ProcurementMapping.MapToProcurementVendorDto(entity.Vendor),
+                VendorInvoices = entity.VendorInvoices?
+                    .Select(vendorInvoice => ProcurementMapping.MapToVendorInvoicesDto(vendorInvoice))
+                    .ToArray(),
                 Attachments = entity.Attachments?.Select(attachment => new AttachmentDto
                 {
                     Id = attachment.Id,
@@ -290,5 +301,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public EntityType? EntityType { get; set; }
 
         public bool IncludeDetails { get; set; }
+
+        public IEnumerable<ProcurementStatus> ProcurementStatuses { get; set; } 
     }
 }

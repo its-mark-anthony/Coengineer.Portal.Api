@@ -16,6 +16,7 @@ namespace Coengineer.Portal.Shared
         Task,
         Report,
         Procurement,
-        Invoice
+        Invoice,
+        ProcurementVendorInvoice,
     }
 }

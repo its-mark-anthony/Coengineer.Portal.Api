@@ -7,10 +7,13 @@ using Coengineer.Portal.Mailer;
 using Coengineer.Portal.Mailer.Email;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Coengineer.Portal.Storage;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
+using System.IO.Compression;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -24,6 +27,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IAttachmentService _attachmentService;
         private readonly IEmailService emailService;
         private readonly IFeatureOperation featureOperation;
+        private readonly IBlobStorage blobStorage;
 
         private readonly IProcurementListQuery _listQuery;
         private readonly IProcurementItemQuery _lineItemQuery;
@@ -39,6 +43,12 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IProcurementLineItemUpdateCommand _lineItemUpdateCommand;
         private readonly IProcurementLineItemDeleteCommand _lineItemDeleteCommand;
 
+        private readonly IProcurementVendorInvoiceQuery vendorInvoiceQuery;
+        private readonly IProcurementVendorInvoiceDeleteCommand deleteVendorInvoiceQuery;
+        private readonly IProcurementVendorInvoiceSaveCommand vendorInvoiceSaveCommand;
+
+        private readonly IProcurementStatusHistoryCreateCommand statusHistoryCreateCommand;
+
         public ProcurementService(
             AdministrationDbContext context,
             IMapper mapper,
@@ -48,6 +58,7 @@ namespace Coengineer.Portal.Administration.Domain
             IAttachmentService attachmentService,
             IEmailService emailService,
             IFeatureOperation featureOperation,
+            IBlobStorage blobStorage,
 
             IProcurementListQuery listQuery,
             IProcurementItemQuery lineItemQuery,
@@ -60,13 +71,20 @@ namespace Coengineer.Portal.Administration.Domain
             IProcurementRequestorPatchCommand requestorPatchCommand,
             IProcurementLineItemCreateCommand lineItemCreateCommand,
             IProcurementLineItemUpdateCommand lineItemUpdateCommand,
-            IProcurementLineItemDeleteCommand lineItemDeleteCommand)
+            IProcurementLineItemDeleteCommand lineItemDeleteCommand,
+
+            IProcurementVendorInvoiceQuery vendorInvoiceQuery,
+            IProcurementVendorInvoiceDeleteCommand deleteVendorInvoiceQuery,
+            IProcurementVendorInvoiceSaveCommand vendorInvoiceSaveCommand,
+
+            IProcurementStatusHistoryCreateCommand statusHistoryCreateCommand)
             : base(context, context.UserContext, mapper, logger)
         {
             _approvalService = approvalService;
             _attachmentService = attachmentService;
             this.emailService = emailService;
             this.featureOperation = featureOperation;
+            this.blobStorage = blobStorage;
 
             _listQuery = listQuery;
             _lineItemQuery = lineItemQuery;
@@ -81,6 +99,12 @@ namespace Coengineer.Portal.Administration.Domain
             _lineItemCreateCommand = lineItemCreateCommand;
             _lineItemUpdateCommand = lineItemUpdateCommand;
             _lineItemDeleteCommand = lineItemDeleteCommand;
+
+            this.vendorInvoiceQuery = vendorInvoiceQuery;
+            this.deleteVendorInvoiceQuery = deleteVendorInvoiceQuery;
+            this.vendorInvoiceSaveCommand = vendorInvoiceSaveCommand;
+
+            this.statusHistoryCreateCommand = statusHistoryCreateCommand;
         }
 
         #region CRUD Operations
@@ -227,6 +251,7 @@ namespace Coengineer.Portal.Administration.Domain
                     ProcurementId = id,
                     RequestorUserIds = patch.RequestorUserIds
                 });
+                var procurement = requestorPatchCommand.GetResult();
 
                 return patchResult;
             }
@@ -476,6 +501,240 @@ namespace Coengineer.Portal.Administration.Domain
                 Logger.LogError(ex, $"Error downloading attachments, ProcurementId:{id}");
                 return Response<AttachmentDto>.BadRequestError(
                     $"Error downloading attachments with id: {id}.");
+            }
+        }
+        #endregion
+
+        #region Vendor Invoices
+        public async Task<Response<List<ProcurementVendorInvoiceDto>>> GetProcurementVendorInvoicesAsync(Guid id)
+        {
+            try
+            {
+                var vendorInvoices = await vendorInvoiceQuery
+                   .GetQuery(new ProcurementVendorInvoiceCriteria { ProcurementId = id })
+                   .ToListAsync();
+                var totalCount = vendorInvoiceQuery.GetTotalCount();
+
+                foreach (var invoices in vendorInvoices)
+                {
+                    var storageData = await blobStorage.GetContentAsync(new()
+                    {
+                        Name = invoices.SavedFileName,
+                        EntityType = EntityType.ProcurementVendorInvoice
+
+                    });
+                    var base64content = (storageData != null && storageData.Length > 0) ?
+                        Convert.ToBase64String(storageData) : null;
+                    invoices.Content = base64content;
+                }
+
+                return Response<List<ProcurementVendorInvoiceDto>>.Success(vendorInvoices);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, $"Error on obtaining procurement summary, ProcurementId:{id}");
+                return Response<List<ProcurementVendorInvoiceDto>>.BadRequestError(
+                    $"Error on obtaining procurement summary with id: {id}.");
+            }
+        }
+
+        public async Task<Response<IdsResponseDto>> UploadProcurementVendorInvoiceAsync(
+            Guid id,
+            ProcurementVendorInvoiceUploadDto payload)
+        {
+            try
+            {
+                var idsResponse = new List<IdResponseDto>();
+                foreach (var attachment in payload.Attachments)
+                {
+                    var content = attachment.HasContent ?
+                        Convert.FromBase64String(attachment.Base64Contents) : null;
+
+                    // Upload the attachment to the cloud and get the associated url for it
+                    var filename = CommonUtility.AddTimeStamp(attachment.FileName);
+                    var storageInfo = await blobStorage.UploadAsync(new BlobStorageFile
+                    {
+                        Name = filename,
+                        EntityType = EntityType.ProcurementVendorInvoice
+                    }, content);
+
+                    var commandModel = Mapper.Map<ProcurementVendorInvoiceSaveCommandModel>(attachment);
+                    commandModel.ProcurementId = id;
+                    commandModel.FileUrl = storageInfo.FileUrl;
+                    commandModel.SavedFileName = filename;
+                    await vendorInvoiceSaveCommand.ExecuteAsync(commandModel);
+
+                    idsResponse.Add(vendorInvoiceSaveCommand.GetResult());
+                }
+
+                var procurement = await _listQuery
+                    .GetQuery(new ProcurementListCriteria() { Id = id, IncludeDetails = true })
+                    .FirstOrDefaultAsync();
+
+                // Update Procurement to Billed
+                if (procurement.ProcurementStatus != ProcurementStatus.Billed)
+                {
+                    await statusHistoryCreateCommand.ExecuteAsync(new()
+                    {
+                        ProcurementId = id,
+                        Status = ProcurementStatus.Billed,
+                        Remarks = "Uploaded a Vendor Invoice, updating status to billed.",
+                        Type = CreationType.Automatic
+                    });
+                }
+
+                return Response<IdsResponseDto>.Success(new IdsResponseDto() { Ids = idsResponse.Select(i => i.Id).ToList() });
+            }
+            catch (DatabaseAccessException dbError)
+            {
+                Logger.LogError(dbError.ErrorMessage);
+                return Response<IdsResponseDto>.UnprocessableEntityError(dbError.ErrorMessage);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdsResponseDto>.BadRequestError(
+                    $"Error while uploading procurement vendor invoices.");
+            }
+        }
+
+        public async Task<Response<IdResponseDto>> RemoveProcurementVendorInvoiceAsync(Guid id, Guid invoiceId)
+        {
+            try
+            {
+                var vendorInvoice = await vendorInvoiceQuery
+                    .GetQuery(new ProcurementVendorInvoiceCriteria { Id = invoiceId, ProcurementId = id })
+                    .FirstOrDefaultAsync();
+
+                // Delete the data from CDN Storage
+                var deleteResult = await blobStorage.DeleteAsync(new()
+                {
+                    Name = vendorInvoice.SavedFileName,
+                    EntityType = EntityType.ProcurementVendorInvoice
+                });
+
+                var commandModel = new ProcurementVendorInvoiceDeleteModel() { VendorInvoiceId = invoiceId };
+                await deleteVendorInvoiceQuery.ExecuteAsync(commandModel);
+
+                return Response<IdResponseDto>.Success(new IdResponseDto { Id = invoiceId });
+            }
+            catch (DatabaseAccessException dbError)
+            {
+                Logger.LogError(dbError.Message);
+                return Response<IdResponseDto>.UnprocessableEntityError(dbError.ErrorMessage);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while deleting procurement line item with id: {id}.");
+            }
+        }
+
+        public async Task<Response<AttachmentDto>> GetProcurementVendorInvoiceFileAsync(Guid id, Guid invoiceId)
+        {
+            try
+            {
+                var vendorInvoice = await vendorInvoiceQuery
+                   .GetQuery(new ProcurementVendorInvoiceCriteria { ProcurementId = id, Id = invoiceId })
+                   .FirstOrDefaultAsync();
+                var totalCount = vendorInvoiceQuery.GetTotalCount();
+                if (vendorInvoice == null)
+                {
+                    Logger.LogError($"Error getting procurement vendor invoices, ProcurementId:{id}");
+                    return Response<AttachmentDto>.NotFoundError(
+                        $"Vendor Invoices with procurement id: {id} are not found.");
+                }
+
+                var storageData = await blobStorage.GetContentAsync(new()
+                {
+                    Name = vendorInvoice.SavedFileName,
+                    EntityType = EntityType.ProcurementVendorInvoice
+
+                });
+                var base64content = (storageData != null && storageData.Length > 0) ?
+                    Convert.ToBase64String(storageData) : null;
+                vendorInvoice.Content = base64content;
+
+                return Response<AttachmentDto>.Success(new AttachmentDto
+                {
+                    FileName = vendorInvoice.FileName,
+                    Content = vendorInvoice.Content,
+                    EntityId = vendorInvoice.ProcurementId,
+                    EntityType = EntityType.ProcurementVendorInvoice,
+                    SavedFileName = vendorInvoice.SavedFileName
+                });
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, $"Error downloading procurement vendor invoice, ProcurementId:{id}, VendorInvoiceId:{invoiceId}");
+                return Response<AttachmentDto>.BadRequestError(
+                    $"Error downloading procurement vendor invoice with id: {invoiceId}.");
+            }
+        }
+
+        public async Task<Response<AttachmentDto>> GetProcurementVendorInvoicesByZipAsync(Guid id)
+        {
+            try
+            {
+                var procurement = await _listQuery
+                    .GetQuery(new ProcurementListCriteria() { Id = id, IncludeDetails = true })
+                    .FirstOrDefaultAsync();
+                if (procurement == null)
+                {
+                    Logger.LogError($"Procurement with ID: {id} is not found.");
+                    return Response<AttachmentDto>.NotFoundError(
+                        $"Procurement with id {id} is not found.");
+                }
+                if (procurement.VendorInvoices.IsNullOrEmpty())
+                {
+                    Logger.LogError($"Error getting procurement vendor invoices, ProcurementId:{id}");
+                    return Response<AttachmentDto>.NotFoundError(
+                        $"Vendor Invoices with procurement id: {id} are not found.");
+                }
+
+                foreach (var invoices in procurement.VendorInvoices)
+                {
+                    var storageData = await blobStorage.GetContentAsync(new()
+                    {
+                        Name = invoices.SavedFileName,
+                        EntityType = EntityType.ProcurementVendorInvoice
+
+                    });
+                    var base64content = (storageData != null && storageData.Length > 0) ?
+                        Convert.ToBase64String(storageData) : null;
+                    invoices.Content = base64content;
+                }
+
+                using (var memoryStream = new MemoryStream())
+                {
+                    using (var archive = new ZipArchive(memoryStream, ZipArchiveMode.Create, true))
+                    {
+                        foreach (var attachment in procurement.VendorInvoices)
+                        {
+                            var fileInArchive = archive.CreateEntry(attachment.FileName, CompressionLevel.Optimal);
+                            using var entryStream = fileInArchive.Open();
+                            using (var fileToCompressStream = new MemoryStream(Convert.FromBase64String(attachment.Content)))
+                            {
+                                fileToCompressStream.CopyTo(entryStream);
+                            }
+                        }
+                    }
+
+                    return Response<AttachmentDto>.Success(new AttachmentDto
+                    {
+                        FileName = CommonUtility.AddTimeStamp($"{procurement.OrderNo}_VendorInvoices.zip"),
+                        Content = Convert.ToBase64String(memoryStream.ToArray()),
+                        EntityId = procurement.Id,
+                        EntityType = EntityType.ProcurementVendorInvoice
+                    });
+                };
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, $"Error downloading procurement vendor invoices, ProcurementId:{id}");
+                return Response<AttachmentDto>.BadRequestError(
+                    $"Error downloading downloading procurement vendor invoices with procurement id: {id}.");
             }
         }
         #endregion
