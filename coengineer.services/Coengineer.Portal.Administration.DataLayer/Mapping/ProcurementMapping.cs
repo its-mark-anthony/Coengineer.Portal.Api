@@ -77,5 +77,18 @@ namespace Coengineer.Portal.Administration.DataLayer
                 AddressPostalCode = entity.Address?.PostalCode
             };
         }
+
+        /* Vendor Invoices */
+        public static ProcurementVendorInvoiceDto MapToVendorInvoicesDto(ProcurementVendorInvoice vendorInvoice)
+        {
+            return vendorInvoice == null ? null : new ProcurementVendorInvoiceDto
+            {
+                Id = vendorInvoice.Id,
+                FileName = vendorInvoice.FileName,
+                SavedFileName = vendorInvoice.SavedFileName,
+                ProcurementId = vendorInvoice.ProcurementId,
+                FileUrl = vendorInvoice.FileUrl,
+            };
+        }
     }
 }

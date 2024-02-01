@@ -10,7 +10,7 @@ namespace Coengineer.Portal.Storage
         public string Endpoint => $"{Container}/{Name}";
 
         public string Container => EntityType
-            .ToFormattedString()
+            .ToContainerFormattedString()
             .ToSnakeCase()
             .Trim();
     }

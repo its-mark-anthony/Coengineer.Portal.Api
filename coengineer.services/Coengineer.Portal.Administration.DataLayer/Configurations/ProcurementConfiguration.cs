@@ -58,6 +58,18 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .WithOne()
                 .HasForeignKey<Procurement>(procurement => procurement.CurrencyId)
                 .OnDelete(DeleteBehavior.NoAction);
+
+            builder
+                .HasMany(procurement => procurement.VendorInvoices)
+                .WithOne(vendorInvoice => vendorInvoice.Procurement)
+                .HasForeignKey(vendorInvoice => vendorInvoice.ProcurementId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            builder
+                .HasMany(procurement => procurement.StatusHistories)
+                .WithOne(statusHistory => statusHistory.Procurement)
+                .HasForeignKey(statusHistory => statusHistory.ProcurementId)
+                .OnDelete(DeleteBehavior.NoAction);
         }
     }
 }

@@ -1190,6 +1190,41 @@
             </summary>
             <param name="id">The id of the entity procurement.</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.GetProcurementInvoiceVendorsAsync(System.Guid)">
+            <summary>
+            Get Procurement Vendor Invoices
+            </summary>
+            <param name="id">The id of the entity procurement.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.UploadProcurementInvoiceVendorAsync(System.Guid,Coengineer.Portal.Models.ProcurementVendorInvoiceUploadDto)">
+            <summary>
+            Upload Procurement Vendor Invoices
+            </summary>
+            <param name="id">The id of the entity procurement.</param>
+            <param name="payload">Entity payload to upload vendor invoice.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.RemoveProcurementInvoiceVendorAsync(System.Guid,System.Guid)">
+            <summary>
+            Upload Procurement Vendor Invoices
+            </summary>
+            <param name="id">The id of the entity procurement.</param>
+            <param name="invoiceId">The id of the entity vendor invoice.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.GetProcurementVendorInvoiceFileAsync(System.Guid,System.Guid)">
+            <summary>
+            Get Procurement Vendor Invoice file
+            </summary>
+            <param name="id">The id of the entity procurement.</param>
+            <param name="invoiceId">The id of the entity procurement vendor invoice.</param>
+            <returns>Attachment file</returns>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.GetProcurementVendorInvoicesByZipAsync(System.Guid)">
+            <summary>
+            Get Procurement Vendor Invoices file by Zip
+            </summary>
+            <param name="id">The id of the entity procurement.</param>
+            <returns>Attachment Zip file</returns>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.UsersProfileController">
             <summary>
             User Profile controller class

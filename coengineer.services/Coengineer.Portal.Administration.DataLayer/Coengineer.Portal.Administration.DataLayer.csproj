@@ -131,6 +131,8 @@
     <EmbeddedResource Include="Scripts\Approval\202312111801_Create-approval-path-statuses.sql" />
     <EmbeddedResource Include="Scripts\Procurement\202312191917_Create-procurement-requestors.sql" />
     <EmbeddedResource Include="Scripts\Project\202312220951_Create-Project-User-Favorite.sql" />
+    <EmbeddedResource Include="Scripts\Procurement\202401242340_Create-procurement-vendor-invoices.sql" />
+    <EmbeddedResource Include="Scripts\Procurement\202401301726_Create-procurement-status-histories.sql" />
   </ItemGroup>
 
   <ItemGroup>

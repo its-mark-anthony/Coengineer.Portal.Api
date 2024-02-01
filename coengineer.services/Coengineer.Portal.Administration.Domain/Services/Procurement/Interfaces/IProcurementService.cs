@@ -37,5 +37,15 @@ namespace Coengineer.Portal.Administration.Domain
         Task<Response<AttachmentDto>> GetProcurementAttachmentsByZipAsync(Guid id);
 
         Task<Response<ProcurementDetailSummaryDto>> GetProcurementDetailSummaryAsync(Guid id);
+
+        Task<Response<List<ProcurementVendorInvoiceDto>>> GetProcurementVendorInvoicesAsync(Guid id);
+
+        Task<Response<IdsResponseDto>> UploadProcurementVendorInvoiceAsync(Guid id, ProcurementVendorInvoiceUploadDto payload);
+
+        Task<Response<IdResponseDto>> RemoveProcurementVendorInvoiceAsync(Guid id, Guid invoiceId);
+
+        Task<Response<AttachmentDto>> GetProcurementVendorInvoiceFileAsync(Guid id, Guid invoiceId);
+
+        Task<Response<AttachmentDto>> GetProcurementVendorInvoicesByZipAsync(Guid id);
     }
 }

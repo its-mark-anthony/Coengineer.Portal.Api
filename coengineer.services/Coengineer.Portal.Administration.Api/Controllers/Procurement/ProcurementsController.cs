@@ -271,5 +271,72 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [ProducesResponseType(typeof(Response<ProcurementDetailSummaryDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetProcurementDetailSummaryAsync(Guid id)
             => Ok(await _procurementService.GetProcurementDetailSummaryAsync(id));
+
+        #region Vendor Invoices
+        /// <summary>
+        /// Get Procurement Vendor Invoices
+        /// </summary>
+        /// <param name="id">The id of the entity procurement.</param>
+        /// <returns>Attachment zip file</returns>
+        [HttpGet]
+        [Route("procurements/{id}/vendor-invoices")]
+        [ProducesResponseType(typeof(Response<List<ProcurementVendorInvoiceDto>>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.ProcurementView)]
+        public async Task<IActionResult> GetProcurementInvoiceVendorsByZipAsync(Guid id)
+            => Ok(await _procurementService.GetProcurementVendorInvoicesAsync(id));
+
+        /// <summary>
+        /// Upload Procurement Vendor Invoices
+        /// </summary>
+        /// <param name="id">The id of the entity procurement.</param>
+        /// <param name="payload">Entity payload to upload vendor invoice.</param>
+        [HttpPost]
+        [Route("procurements/{id}/vendor-invoices")]
+        [ProducesResponseType(typeof(Response<IdsResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdsResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.ProcurementManage)]
+        public async Task<IActionResult> UploadProcurementVendorInvoiceAsync(Guid id, [FromBody] ProcurementVendorInvoiceUploadDto payload)
+            => Ok(await _procurementService.UploadProcurementVendorInvoiceAsync(id, payload));
+
+        /// <summary>
+        /// Upload Procurement Vendor Invoices
+        /// </summary>
+        /// <param name="id">The id of the entity procurement.</param>
+        /// <param name="invoiceId">The id of the entity vendor invoice.</param>
+        [HttpDelete]
+        [Route("procurements/{id}/vendor-invoices/{invoiceId}")]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.ProcurementManage)]
+        public async Task<IActionResult> RemoveProcurementVendorInvoiceAsync(Guid id, Guid invoiceId)
+            => Ok(await _procurementService.RemoveProcurementVendorInvoiceAsync(id, invoiceId));
+
+        /// <summary>
+        /// Get Procurement Vendor Invoice file
+        /// </summary>
+        /// <param name="id">The id of the entity procurement.</param>
+        /// <param name="invoiceId">The id of the entity procurement vendor invoice.</param>
+        /// <returns>Attachment file</returns>
+        [HttpGet]
+        [Route("procurements/{id}/vendor-invoices/{invoiceId}/download")]
+        [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.NotFound)]
+        [AuthorizePermission(PermissionCode.ProcurementView)]
+        public async Task<IActionResult> GetProcurementVendorInvoiceFileAsync(Guid id, Guid invoiceId)
+            => Ok(await _procurementService.GetProcurementVendorInvoiceFileAsync(id, invoiceId));
+
+        /// <summary>
+        /// Get Procurement Vendor Invoices file by Zip
+        /// </summary>
+        /// <param name="id">The id of the entity procurement.</param>
+        /// <returns>Attachment Zip file</returns>
+        [HttpGet]
+        [Route("procurements/{id}/vendor-invoices/download")]
+        [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.NotFound)]
+        [AuthorizePermission(PermissionCode.ProcurementView)]
+        public async Task<IActionResult> GetProcurementVendorInvoicesByZipAsync(Guid id)
+            => Ok(await _procurementService.GetProcurementVendorInvoicesByZipAsync(id));
+        #endregion
     }
 }
