@@ -757,14 +757,17 @@ namespace Coengineer.Portal.Administration.Domain
                     var updateContentList = new Dictionary<string, string>
                         {
                             { "order_no", patchChanges.OrderNo },
+                            { "supplier_name", patchChanges.LineItem.Description },
+                            { "po_description", patchChanges.Description },
                             { "code", patchChanges.LineItem.Code },
-                            { "description", patchChanges.LineItem.Description },
-                            { "allocation", patchChanges.LineItem.AccountAllocation.ToString()},
+                            { "item_description", patchChanges.LineItem.Description },
+                            { "allocation", patchChanges.LineItem.AccountAllocation.ToFormattedString()},
                             { "quantity", patchChanges.LineItem.Quantity.ToString()},
                             { "unit_price", patchChanges.LineItem.UnitPrice.ToString("F")},
                             { "amount", patchChanges.LineItem.TotalAmount.ToString("F")},
                             { "status", patchChanges.LineItem.Status.ToString() },
-                            { "processed_by", UserContext.FullName}
+                            { "processed_by", UserContext.FullName},
+                            { "currency_code", patchChanges.CurrencyCode }
                         };
 
                     // [Portal] (PO/Reference) - Title/Brief Description (max 20 chars) or PO-Item
@@ -772,7 +775,7 @@ namespace Coengineer.Portal.Administration.Domain
                     emailSubject.AppendFormat("[{0}] ({1}) - {2}",
                         ApiConstants.EmailSubjectPortal,
                         patchChanges.OrderNo,
-                        patchChanges.LineItem.Code);
+                        patchChanges.LineItem.Description);
 
                     var updateStatus = new EmailMessage(
                         EmailType.ProcurementStatus,

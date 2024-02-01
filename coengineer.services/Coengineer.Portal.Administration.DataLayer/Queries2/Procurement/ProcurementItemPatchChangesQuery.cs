@@ -26,6 +26,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             var procurement = context.Procurements.AsNoTracking()
                 .Include(p => p.Requestors)
+                .Include(p => p.Vendor)
+                .Include(p => p.Currency)
                 .Where(p => p.Id == _criteria.BeforeChangeLineItemData.ProcurementId)
                 .FirstOrDefault();
 
@@ -60,6 +62,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                 new ProcurementItemPatchChangesResponse
                 {
                     OrderNo = procurement.OrderNo,
+                    Description = procurement.Description,
+                    SupplierName = procurement.Vendor.Name,
+                    CurrencyCode = procurement.Currency.Code,
                     LineItem = new ProcurementLineItemDto
                     {
                         Id = procurementLineItem.Id,
@@ -90,6 +95,10 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         /* For Notification */
         public string OrderNo { get; set; }
+        public string Description { get; set; }
+        public string SupplierName { get; set; }
+        public string CurrencyCode { get; set; }
+
         public ProcurementLineItemDto LineItem { get; set; }
         public string ProcessedBy { get; set; }
         public List<string> NotificationEmails { get; set; }
