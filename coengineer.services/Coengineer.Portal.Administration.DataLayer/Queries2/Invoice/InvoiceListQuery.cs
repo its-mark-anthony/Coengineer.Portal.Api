@@ -77,7 +77,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             return query
                 .OrderBy(entity => entity.InvoiceNo)
                 .Select(entity => InvoiceMapping.MapToInvoiceDto(
-                    entity, currentUserApprover, currentUserApprovalPath, taxPercentage));
+                    entity, currentUserApprover, currentUserApprovalPath, taxPercentage, UserContext));
         }
 
         private decimal GetTaxPercentage()

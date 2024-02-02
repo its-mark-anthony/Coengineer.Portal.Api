@@ -11,7 +11,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         public static InvoiceDto MapToInvoiceDto(Invoice entity,
             Approver currentUserApprover,
             IEnumerable<ApprovalPath> usersApprovalPaths,
-            decimal taxPercent)
+            decimal taxPercent,
+            IUserContext userContext)
         {
             return new InvoiceDto
             {
@@ -71,7 +72,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                                     entity.ApprovalStatus == ApprovalStatus.WaitingForApproval && currentUserApprover != null &&
                                     currentUserApprover.Id != entity.LatestHistory?.Approver?.Id,
                     IsUnderMyApproval = usersApprovalPaths.Any(path =>
-                        entity.EntityModuleApprovalPaths?.Any(modulePath => modulePath.ApprovalPathId == path.Id) ?? false)
+                        entity.EntityModuleApprovalPaths?.Any(modulePath => modulePath.ApprovalPathId == path.Id) ?? false),
+                    IsUserView = entity.CreatorId == userContext.UserId
                 },
                 HasApprovalPath = entity.EntityModuleApprovalPaths?
                     .Any(path => path.TargetEntityType == EntityType.Invoice) ?? false,
