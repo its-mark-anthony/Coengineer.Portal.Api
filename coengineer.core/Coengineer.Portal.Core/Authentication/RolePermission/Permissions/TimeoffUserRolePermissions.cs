@@ -19,6 +19,7 @@ namespace Coengineer.Portal.Core
                 PermissionCode.UserEdit,
                 PermissionCode.UserView,
                 PermissionCode.ClientView,
+                PermissionCode.AttachmentView
             };
         }
     }
