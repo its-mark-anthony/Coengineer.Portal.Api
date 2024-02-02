@@ -757,7 +757,7 @@ namespace Coengineer.Portal.Administration.Domain
                     var updateContentList = new Dictionary<string, string>
                         {
                             { "order_no", patchChanges.OrderNo },
-                            { "supplier_name", patchChanges.LineItem.Description },
+                            { "supplier_name", patchChanges.SupplierName },
                             { "po_description", patchChanges.Description },
                             { "code", patchChanges.LineItem.Code },
                             { "item_description", patchChanges.LineItem.Description },
