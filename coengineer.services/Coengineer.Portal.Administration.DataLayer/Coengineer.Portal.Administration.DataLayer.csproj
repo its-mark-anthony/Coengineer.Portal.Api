@@ -133,6 +133,7 @@
     <EmbeddedResource Include="Scripts\Project\202312220951_Create-Project-User-Favorite.sql" />
     <EmbeddedResource Include="Scripts\Procurement\202401242340_Create-procurement-vendor-invoices.sql" />
     <EmbeddedResource Include="Scripts\Procurement\202401301726_Create-procurement-status-histories.sql" />
+    <EmbeddedResource Include="Scripts\Procurement\202402051056_Update-procurement-delivered-to-status.sql" />
   </ItemGroup>
 
   <ItemGroup>
