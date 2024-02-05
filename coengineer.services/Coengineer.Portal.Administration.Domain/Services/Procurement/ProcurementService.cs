@@ -33,6 +33,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IProcurementItemQuery _lineItemQuery;
         private readonly IProcurementItemPatchChangesQuery lineItemPatchChangesQuery;
         private readonly IProcurementSummaryQuery summaryQuery;
+        private readonly IProcurementStatusQuery statusQuery;
 
         private readonly IProcurementCreateCommand _createCommand;
         private readonly IProcurementUpdateCommand _updateCommand;
@@ -64,6 +65,7 @@ namespace Coengineer.Portal.Administration.Domain
             IProcurementItemQuery lineItemQuery,
             IProcurementItemPatchChangesQuery lineItemPatchChangesQuery,
             IProcurementSummaryQuery summaryQuery,
+            IProcurementStatusQuery statusQuery,
 
             IProcurementCreateCommand createCommand,
             IProcurementUpdateCommand updateCommand,
@@ -90,6 +92,7 @@ namespace Coengineer.Portal.Administration.Domain
             _lineItemQuery = lineItemQuery;
             this.lineItemPatchChangesQuery = lineItemPatchChangesQuery;
             this.summaryQuery = summaryQuery;
+            this.statusQuery = statusQuery;
 
             _createCommand = createCommand;
             _updateCommand = updateCommand;
@@ -441,6 +444,8 @@ namespace Coengineer.Portal.Administration.Domain
 
                 await SendNotification(lineItemResponse.Data);
 
+                await CheckLineItemAndUpdateToDelivered(procurementId);
+
                 return resultResponse;
             }
             catch (Exception ex)
@@ -740,7 +745,7 @@ namespace Coengineer.Portal.Administration.Domain
         #endregion
 
         #region Private Methods
-        public async Task SendNotification(ProcurementLineItemDto beforeChangeLineItem)
+        private async Task SendNotification(ProcurementLineItemDto beforeChangeLineItem)
         {
             // Get Changes on Patch
             var patchChanges = await Task.Run(() => lineItemPatchChangesQuery
@@ -786,6 +791,47 @@ namespace Coengineer.Portal.Administration.Domain
                     // Send Notification Update to subscribe users
                     await emailService.SendEmailAsync(updateStatus);
                 }
+            }
+        }
+
+        private async Task CheckLineItemAndUpdateToDelivered(Guid procurementId)
+        {
+            try
+            {
+                // Get data of procurement with regards to status
+                var procurement = await statusQuery
+                    .GetQuery(new ProcurementStatusCriteria() { Id = procurementId })
+                    .FirstOrDefaultAsync();
+                if (procurement == null)
+                {
+                    Logger.LogError($"Procurement with ID: {procurementId} is not found under CheckLineItemAndUpdateToDelivered method.");
+                    return;
+                }
+
+                // Don't update when approval status is not approved, no line items or a line item not yet received
+                if (procurement.ApprovalStatus != ApprovalStatus.Approved ||
+                    procurement.LineItems.IsNullOrEmpty() ||
+                    procurement.LineItems.Any(item => item.Status == DeliveryStatus.Draft || item.Status == DeliveryStatus.None))
+                {
+                    return;
+                }
+
+                // Update Procurement status to Delivered when deliveres status is not yet existing
+                if (procurement.StatusHistories.IsNullOrEmpty() ||
+                    !procurement.StatusHistories.Any(p => p.Status == ProcurementStatus.Delivered))
+                {
+                    await statusHistoryCreateCommand.ExecuteAsync(new()
+                    {
+                        ProcurementId = procurementId,
+                        Status = ProcurementStatus.Delivered,
+                        Remarks = "All Items have been received.",
+                        Type = CreationType.Automatic
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, $"Error on updating procurement status to delivered, ProcurementId:{procurementId}");
             }
         }
         #endregion

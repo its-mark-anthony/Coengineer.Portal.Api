@@ -11,7 +11,6 @@ namespace Coengineer.Portal.Shared
         Approved = 3,
         Reopened = 4,
         Cancelled = 5,
-        Rejected = 6,
-        Delivered = 7
+        Rejected = 6
     }
 }

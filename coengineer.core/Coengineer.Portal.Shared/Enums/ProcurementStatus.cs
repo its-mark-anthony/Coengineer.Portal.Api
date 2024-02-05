@@ -12,6 +12,7 @@ namespace Coengineer.Portal.Shared
         OrderPlaced,
         Received,
         ApprovedForPayment,
-        Billed
+        Billed,
+        Delivered
     }
 }

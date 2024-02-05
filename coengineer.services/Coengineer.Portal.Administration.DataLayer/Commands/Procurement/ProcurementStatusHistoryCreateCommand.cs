@@ -3,6 +3,7 @@ using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.DataLayer
@@ -40,7 +41,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var context = (DbContext as AdministrationDbContext);
             var procurement = context.Procurements
-                .FirstOrDefaultAsync(entity => entity.Id == _cmd.ProcurementId);
+                .FirstOrDefault(entity => entity.Id == _cmd.ProcurementId);
 
             return procurement != null &&
                 !_cmd.ProcurementId.Equals(Guid.Empty);
