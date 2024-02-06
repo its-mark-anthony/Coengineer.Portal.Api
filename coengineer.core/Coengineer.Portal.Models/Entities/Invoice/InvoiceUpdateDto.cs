@@ -8,6 +8,8 @@ namespace Coengineer.Portal.Models
     {
         public string Title { get; set; }
 
+        public string OrderReference { get; set; }
+
         public DateOnly? PaymentDate { get; set; }
 
         public IEnumerable<InvoiceLineItemSaveDto> LineItems { get; set; }

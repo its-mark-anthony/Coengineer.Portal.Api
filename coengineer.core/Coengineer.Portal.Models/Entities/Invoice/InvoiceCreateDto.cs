@@ -12,8 +12,6 @@ namespace Coengineer.Portal.Models
 
         public EntityType EntityType { get; set; }
 
-        public string OrderReference { get; set; }
-
         public DateOnly? InvoiceDate { get; set; }
     }
 
