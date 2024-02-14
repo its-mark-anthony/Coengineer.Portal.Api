@@ -203,7 +203,19 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.ProjectManage)]
         public async Task<IActionResult> GetProjectSummaryAsync(Guid id)
             => ApiResponse(await _apiProjectService.GetProjectSummaryAsync(id));
+        #endregion
 
+        #region Project Invoices
+        /// <summary>
+        /// Gets the project invoices summary
+        /// </summary>
+        /// <param name="id">Id of the entity to obtain.</param>
+        [HttpGet]
+        [Route("projects/{id}/invoices/summary")]
+        [ProducesResponseType(typeof(Response<ProjectInvoiceSummaryDto>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.ProjectManage)]
+        public async Task<IActionResult> GetProjectInvoicesSummaryAsync(Guid id)
+            => ApiResponse(await _apiProjectService.GetProjectInvoicesSummaryAsync(id));
         #endregion
     }
 }

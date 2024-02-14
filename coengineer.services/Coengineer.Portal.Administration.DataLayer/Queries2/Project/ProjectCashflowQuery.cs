@@ -93,7 +93,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 {
                     Id = i.Id,
                     EntityId = i.EntityId,
-                    Status = i.Status,
                     PaymentDate = i.PaymentDate,
                     LineItems = i.LineItems,
                     ApprovalHistories = i.ApprovalHistories,

@@ -23,8 +23,6 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public DateOnly? PaymentDate { get; set; }
 
-        public InvoiceStatus Status { get; set; }
-
         public Guid EntityId { get; set; }
 
         public EntityType EntityType { get; set; }
@@ -45,6 +43,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         public virtual InvoiceVendor Vendor { get; set; }
 
         public virtual ICollection<Attachment> Attachments { get; set; }
+
+        public virtual ICollection<InvoiceStatusHistory> StatusHistories { get; set; }
 
         /* NotMapped Properties */
         [NotMapped]

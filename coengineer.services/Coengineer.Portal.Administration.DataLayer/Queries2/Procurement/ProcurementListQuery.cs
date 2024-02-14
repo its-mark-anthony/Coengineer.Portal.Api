@@ -168,8 +168,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Description = entity.Description,
                 EntityId = entity.EntityId,
                 EntityType = entity.EntityType,
-                ApprovalStatus = entity.ApprovalStatus,
-                SubStatus = entity.LatestHistory?.LatestStatus?.SubStatus,
                 TaxPercent = taxPercentage,
                 RequestorUserIds = !entity.Requestors.IsNullOrEmpty() ?
                     entity.Requestors?.Where(r => r.UserId.HasValue).Select(r => r.UserId.Value) : null,
@@ -228,6 +226,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 },
                 HasApprovalPath = entity.EntityModuleApprovalPaths?
                     .Any(path => path.TargetEntityType == EntityType.Procurement) ?? false,
+                ApprovalStatus = entity.ApprovalStatus,
+                SubStatus = entity.LatestHistory?.LatestStatus?.SubStatus,
                 CreatedOn = entity.CreatedOn,
                 CreatorId = entity.CreatorId,
                 ProjectCode = entity.Project.Code,

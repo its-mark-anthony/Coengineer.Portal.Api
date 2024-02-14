@@ -23,6 +23,8 @@ namespace Coengineer.Portal.ApiClient
              Guid id,
              InvoicePatchDto payload);
 
+        Task<Response<IdResponseDto>> RaiseInvoiceAsync(Guid id);
+
         Task<Response<bool>> DeleteInvoiceAsync(Guid id);
 
         Task<Response<List<InvoiceLineItemDto>>> GetInvoiceLineItemsAsync(Guid invoiceId);

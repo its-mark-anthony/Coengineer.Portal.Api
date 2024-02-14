@@ -126,6 +126,17 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
+        /// Raise the invoice and submit for approval
+        /// </summary>
+        /// <param name="id">The id of the entity invoice.</param>
+        [HttpPost]
+        [Route("invoices/{id}/raise")]
+        [AuthorizePermission(PermissionCode.InvoiceEdit)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> RaiseInvoiceAsync(Guid id)
+            => Ok(await _apiInvoiceService.RaiseInvoiceAsync(id));
+
+        /// <summary>
         /// Deletes the Invoice by Id
         /// </summary>
         /// <param name="id">Id of the Invoice</param>

@@ -7,10 +7,14 @@ namespace Coengineer.Portal.Models
     {
         public string Title { get; set; }
 
+        public string OrderReference { get; set; }
+
         public string InvoiceTo { get; set; }
 
         public DateOnly? InvoiceDate { get; set; }
 
         public Guid? InvoiceToContactId { get; set; }
+
+        public InvoiceStatus? Status { get; set; }
     }
 }

@@ -34,11 +34,12 @@ namespace Coengineer.Portal.Administration.DataLayer
                 PaymentDate = _cmd.PaymentDate ?? _cmd.InvoiceDate?.AddDays(30),
                 EntityId = _cmd.EntityId,
                 EntityType = _cmd.EntityType,
-                Status = InvoiceStatus.Draft,
                 VendorId = _invoiceVendor?.Id,
                 Vendor = _invoiceVendor == null ? 
                     InvoiceMapping.MapInvoiceVendorSaveDtoToVendor(_cmd.InvoiceVendorDetails) : null,
-                LineItems = CreateLineItems()
+                LineItems = CreateLineItems(),
+                StatusHistories = new List<InvoiceStatusHistory>() {
+                    new() { Status = InvoiceStatus.Draft }},
             };
 
             await DbContext.AddAsync(_createEntityRef);

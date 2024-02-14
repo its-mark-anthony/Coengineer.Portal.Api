@@ -24,11 +24,13 @@ namespace Coengineer.Portal.Administration.DataLayer
                 InvoiceToContactId = entity.InvoiceToContactId,
                 Contact = ContactMapping.MapToContactDto(entity.Contact),
                 Title = entity.Title,
-                Status = entity.Status,
                 InvoiceDate = entity.InvoiceDate,
                 TaxPercent = taxPercent,
                 EntityId = entity.EntityId,
                 EntityType = entity.EntityType,
+                Status = entity.StatusHistories.Any() ? entity.StatusHistories
+                        .OrderByDescending(history => history.CreatedOn).Take(1)
+                        .FirstOrDefault().Status : null,
                 LineItems = entity.LineItems?
                     .OrderBy(lineItem => lineItem.CreatedOn)
                     .Select(lineItem => MapToInvoiceLineItemDto(lineItem))
