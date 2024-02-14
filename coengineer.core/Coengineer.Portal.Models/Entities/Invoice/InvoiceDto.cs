@@ -20,7 +20,7 @@ namespace Coengineer.Portal.Models
 
         public string Title { get; set; }
 
-        public InvoiceStatus Status { get; set; }
+        public InvoiceStatus? Status { get; set; }
 
         public Guid EntityId { get; set; }
 
@@ -30,8 +30,10 @@ namespace Coengineer.Portal.Models
 
         public decimal TaxPercent { get; set; }
 
-        public decimal TotalAmount =>
-            LineItems?.Sum(details => details.Amount) ?? 0M;
+        public decimal InvoiceAmount => LineItems?.Sum(details => details.Amount) ?? 0M;
+
+        // Prepartion for with Retention
+        public decimal TotalAmount => InvoiceAmount;
 
         public ICollection<InvoiceLineItemDto> LineItems { get; set; }
 
@@ -45,9 +47,9 @@ namespace Coengineer.Portal.Models
 
         public string CreatedBy { get; set; }
 
-        public decimal TotalGSTAmount => (TaxPercent / 100) * TotalAmount;
+        public decimal TotalGSTAmount => (TaxPercent / 100) * InvoiceAmount;
 
-        public decimal InvoiceTotalAmount => TotalAmount + TotalGSTAmount;
+        public decimal TotalAmountWithGST => InvoiceAmount + TotalGSTAmount;
 
         public InvoiceVendorDto Vendor { get; set; }
 

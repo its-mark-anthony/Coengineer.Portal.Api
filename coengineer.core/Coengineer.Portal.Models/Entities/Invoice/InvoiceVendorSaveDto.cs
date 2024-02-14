@@ -22,7 +22,6 @@ namespace Coengineer.Portal.Models
         {
             RuleFor(x => x.ClientId).NotEqual(Guid.Empty);
             RuleFor(x => x.Name).NotEmpty();
-            RuleFor(x => x.SupplierReference).NotEmpty();
             RuleFor(x => x.Address).SetValidator(x => new AddressSaveDtoValidator());
         }
     }

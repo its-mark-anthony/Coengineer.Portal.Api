@@ -105,6 +105,17 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             => Ok(await _invoiceService.DeleteInvoiceAsync(id));
 
         /// <summary>
+        /// Raise the invoice and submit for approval
+        /// </summary>
+        /// <param name="id">The id of the entity invoice.</param>
+        [HttpPost]
+        [Route("invoices/{id}/raise")]
+        [AuthorizePermission(PermissionCode.InvoiceEdit)]
+        [ProducesResponseType(typeof(Response<InvoiceDetailSummaryDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> RaiseInvoiceAsync(Guid id)
+            => Ok(await _invoiceService.RaiseInvoiceAsync(id));
+
+        /// <summary>
         /// Gets the Invoice Line Items List
         /// </summary>
         /// <param name="id">Id of the entity to obtain.</param>
@@ -204,5 +215,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [ProducesResponseType(typeof(Response<InvoiceDetailSummaryDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetInvoiceDetailSummaryAsync(Guid id)
             => Ok(await _invoiceService.GetInvoiceDetailSummaryAsync(id));
+
+
     }
 }

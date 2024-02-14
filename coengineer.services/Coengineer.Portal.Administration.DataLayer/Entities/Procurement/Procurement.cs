@@ -58,10 +58,6 @@ namespace Coengineer.Portal.Administration.DataLayer
         [NotMapped]
         public ApprovalStatus LatestStatus => LatestHistory?.EntityStatus ?? ApprovalStatus.None;
 
-        //[NotMapped]
-        //public bool IsPartialOrDelivered => !LineItems?
-        //    .Any(item => item.Status == DeliveryStatus.Draft || item.Status == DeliveryStatus.None) ?? false;
-
         [NotMapped]
         public ApprovalStatus ApprovalStatus => LatestStatus;
 

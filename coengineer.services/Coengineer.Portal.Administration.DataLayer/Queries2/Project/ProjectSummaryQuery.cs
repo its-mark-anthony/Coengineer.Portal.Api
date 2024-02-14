@@ -79,7 +79,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 {
                     EntityId = i.EntityId,
                     ApprovalHistories = i.ApprovalHistories,
-                    Status = i.Status,
                     PaymentDate = i.PaymentDate,
                 }).ToList();
 

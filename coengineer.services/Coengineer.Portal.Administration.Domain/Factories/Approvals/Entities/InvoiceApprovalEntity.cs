@@ -25,7 +25,7 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<bool> ValidateEntryAsync(Guid entityId)
         {
-            var invoice = await _invoiceService.GetInvoiceAsync(entityId);
+            var invoice = await _invoiceService.GetInvoiceAsync(entityId, false);
 
             if (invoice.Data != null &&
                 !invoice.Data.LineItems.IsNullOrEmpty()) return true;
@@ -35,7 +35,7 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<Guid> GetEntityReferenceId(Guid entityId)
         {
-            var invoice = await _invoiceService.GetInvoiceAsync(entityId);
+            var invoice = await _invoiceService.GetInvoiceAsync(entityId, false);
             return invoice?.Data?.EntityId ?? Guid.Empty;
         }
     }

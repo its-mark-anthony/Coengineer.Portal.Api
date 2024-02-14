@@ -39,5 +39,7 @@ namespace Coengineer.Portal.Administration.Domain
         Task<Response<List<ProjectSummaryDto>>> GetProjectSummariesAsync(ProjectSummaryCriteriaDto criteria);
 
         Task<Response<ProjectSummaryDto>> GetProjectSummaryAsync(Guid id);
+
+        Task<Response<ProjectInvoiceSummaryDto>> GetProjectInvoicesSummaryAsync(Guid id);
     }
 }

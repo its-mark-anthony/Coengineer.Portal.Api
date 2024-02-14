@@ -14,5 +14,7 @@ namespace Coengineer.Portal.Models
         public DateOnly? InvoiceDate { get; set; }
 
         public Guid? InvoiceToContactId { get; set; }
+
+        public InvoiceStatus? Status { get; set; }
     }
 }

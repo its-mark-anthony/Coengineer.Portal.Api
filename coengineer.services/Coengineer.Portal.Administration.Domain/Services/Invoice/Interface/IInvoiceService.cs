@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Administration.Domain
         Task<Response<List<InvoiceDto>>> GetInvoicesAsync(
             InvoicesCriteriaDto criteria);
 
-        Task<Response<InvoiceDto>> GetInvoiceAsync(Guid id);
+        Task<Response<InvoiceDto>> GetInvoiceAsync(Guid id, bool downloadAttachment = true);
 
         Task<Response<IdResponseDto>> CreateInvoiceAsync(InvoiceCreateDto createPayload);
 
@@ -23,6 +23,8 @@ namespace Coengineer.Portal.Administration.Domain
         Task<Response<IdResponseDto>> PatchInvoiceAsync(
             Guid id,
             InvoicePatchDto payload);
+
+        Task<Response<IdResponseDto>> RaiseInvoiceAsync(Guid id);
 
         Task<Response<bool>> DeleteInvoiceAsync(Guid id);
 

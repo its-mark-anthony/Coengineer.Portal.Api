@@ -7,8 +7,9 @@ namespace Coengineer.Portal.Shared
     {
         None = 0,
         Draft = 1,
-        Issued = 2,
-        Superseded = 3,
-        Paid = 4,
+        SubmittedToClient = 2,
+        InProgress = 3,
+        InvoiceRaised = 4,
+        ReworkRequired = 5,
     }
 }

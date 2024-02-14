@@ -26,6 +26,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IProjectRevenueQuery _projectRevenueQuery;
         private readonly IProjectSummaryQuery _projectSummaryQuery;
         private readonly IProjectUserFavoriteQuery projectUserFavoriteQuery;
+        private readonly IProjectInvoiceSummaryQuery projectInvoiceSummaryQuery;
 
         private readonly IProjectCreateCommand _createCommand;
         private readonly IProjectUpdateCommand _updateCommand;
@@ -44,6 +45,7 @@ namespace Coengineer.Portal.Administration.Domain
             IProjectRevenueQuery projectRevenueQuery,
             IProjectSummaryQuery projectSummaryQuery,
             IProjectUserFavoriteQuery projectUserFavoriteQuery,
+            IProjectInvoiceSummaryQuery projectInvoiceSummaryQuery,
 
             IProjectCreateCommand createCommand,
             IProjectUpdateCommand updateCommand,
@@ -66,6 +68,7 @@ namespace Coengineer.Portal.Administration.Domain
             _projectRevenueQuery = projectRevenueQuery;
             _projectSummaryQuery = projectSummaryQuery;
             this.projectUserFavoriteQuery = projectUserFavoriteQuery;
+            this.projectInvoiceSummaryQuery = projectInvoiceSummaryQuery;
 
             _createCommand = createCommand;
             _updateCommand = updateCommand;
@@ -450,6 +453,26 @@ namespace Coengineer.Portal.Administration.Domain
                     $"Error while retrieving project summary.");
             }
         }
+        #endregion
+
+        #region Project Invoice
+        public async Task<Response<ProjectInvoiceSummaryDto>> GetProjectInvoicesSummaryAsync(Guid id)
+        {
+            try
+            {
+                var result = await Task.Run(() => projectInvoiceSummaryQuery.GetQuery(
+                    new ProjectInvoiceSummaryQueryFilter { ProjectId = id }).FirstOrDefault());
+
+                return Response<ProjectInvoiceSummaryDto>.Success(result);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, $"Error while retrieving project invoices summary, id:{id}.");
+                return Response<ProjectInvoiceSummaryDto>.BadRequestError(
+                    $"Error while retrieving project invoices summary.");
+            }
+        }
+
         #endregion
 
         #region Private Methods

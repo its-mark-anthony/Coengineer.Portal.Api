@@ -39,6 +39,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(invoice => invoice.Contact)
                 .Include(invoice => invoice.Vendor)
                 .Include(invoice => invoice.Attachments)
+                .Include(invoice => invoice.StatusHistories)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     invoice => invoice.Id.Equals(_criteria.Id))
                 .ConditionalWhereContains(() =>
@@ -56,8 +57,17 @@ namespace Coengineer.Portal.Administration.DataLayer
                     invoice => invoice.PaymentDate.Equals(_criteria.PaymentDate.Value.ToDateOnly()))
                 .ConditionalWhere(() => _criteria.EntityType.HasValue,
                     invoice => invoice.EntityType.Equals(_criteria.EntityType.Value))
-                .WherePropertyExists(_criteria.Statuses,
-                    (source => source.Status, targetId => targetId))
+                .ConditionalWhere(() => !_criteria.Statuses.IsNullOrEmpty(),
+                    procurement => procurement.StatusHistories
+                        .OrderByDescending(history => history.CreatedOn).Take(1)
+                        .Any(history => _criteria.Statuses.Contains(history.Status)))
+                .ConditionalWhere(() => !_criteria.ApprovalStatuses.IsNullOrEmpty(),
+                    procurement => procurement.ApprovalHistories
+                        .Where(history =>
+                            history.BatchNumber == procurement.ApprovalHistories.Max(approval => approval.BatchNumber))
+                        .OrderByDescending(history => history.CreatedOn)
+                        .Take(1)
+                        .Any(history => _criteria.ApprovalStatuses.Contains(history.EntityStatus)))
                 .OrderBy(entity => entity.OrderReference)
                 .OrderBy(entity => entity.CreatedOn);
 
@@ -137,5 +147,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public EntityType? EntityType { get; set; }
 
         public IEnumerable<InvoiceStatus> Statuses { get; set; }
+
+        public IEnumerable<ApprovalStatus> ApprovalStatuses { get; set; }
     }
 }

@@ -22,6 +22,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IInvoiceListQuery _invoicelistQuery;
         private readonly IInvoiceLineItemQuery _lineItemQuery;
         private readonly IInvoiceSummaryQuery summaryQuery;
+        private readonly IInvoiceStatusQuery statusQuery;
 
         private readonly IInvoiceCreateCommand _createCommand;
         private readonly IInvoiceUpdateCommand _updateCommand;
@@ -29,6 +30,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IInvoiceLineItemCreateCommand _lineItemCreateCommand;
         private readonly IInvoiceLineItemUpdateCommand _lineItemUpdateCommand;
         private readonly IInvoiceLineItemDeleteCommand _lineItemDeleteCommand;
+        private readonly IInvoiceStatusHistoryCreateCommand statusHistoryCreateCommand;
 
         public InvoiceService(
             AdministrationDbContext context,
@@ -41,13 +43,15 @@ namespace Coengineer.Portal.Administration.Domain
             IInvoiceListQuery invoicelistQuery,
             IInvoiceLineItemQuery lineItemQuery,
             IInvoiceSummaryQuery summaryQuery,
+            IInvoiceStatusQuery statusQuery,
 
             IInvoiceCreateCommand createCommand,
             IInvoiceUpdateCommand updateCommand,
             IInvoiceDeleteCommand deleteCommand,
             IInvoiceLineItemCreateCommand lineItemCreateCommand,
             IInvoiceLineItemUpdateCommand lineItemUpdateCommand,
-            IInvoiceLineItemDeleteCommand lineItemDeleteCommand)
+            IInvoiceLineItemDeleteCommand lineItemDeleteCommand,
+            IInvoiceStatusHistoryCreateCommand statusHistoryCreateCommand)
             : base(context, context.UserContext, mapper, logger)
         {
             _approvalService = approvalService;
@@ -56,6 +60,7 @@ namespace Coengineer.Portal.Administration.Domain
             _invoicelistQuery = invoicelistQuery;
             _lineItemQuery = lineItemQuery;
             this.summaryQuery = summaryQuery;
+            this.statusQuery = statusQuery;
 
             _createCommand = createCommand;
             _updateCommand = updateCommand;
@@ -63,6 +68,7 @@ namespace Coengineer.Portal.Administration.Domain
             _lineItemCreateCommand = lineItemCreateCommand;
             _lineItemUpdateCommand = lineItemUpdateCommand;
             _lineItemDeleteCommand = lineItemDeleteCommand;
+            this.statusHistoryCreateCommand = statusHistoryCreateCommand;
         }
 
         public async Task<Response<List<InvoiceDto>>> GetInvoicesAsync(
@@ -86,7 +92,7 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
-        public async Task<Response<InvoiceDto>> GetInvoiceAsync(Guid id)
+        public async Task<Response<InvoiceDto>> GetInvoiceAsync(Guid id, bool downloadAttachment = true)
         {
             try
             {
@@ -102,7 +108,10 @@ namespace Coengineer.Portal.Administration.Domain
 
                 await GetInvoiceStatusAsync(invoice);
 
-                await GetRelatedAttachmentsAsync(invoice);
+                if (downloadAttachment)
+                { 
+                    await GetRelatedAttachmentsAsync(invoice);
+                }
 
                 return Response<InvoiceDto>.Success(invoice);
             }
@@ -200,13 +209,75 @@ namespace Coengineer.Portal.Administration.Domain
                     return Response<IdResponseDto>.UnprocessableEntityError(
                         Resource.GetString(CoreResource.UnprocessableEntityError));
 
-                return await ApplyPatchAsync<Invoice>(id, patch);
+                var patchResponse = await ApplyPatchAsync<Invoice>(id, patch);
+
+                if (patch.Status.HasValue)
+                {
+                    // Update Invoice Status
+                    await statusHistoryCreateCommand.ExecuteAsync(new()
+                    {
+                        InvoiceId = id,
+                        Status = patch.Status.Value,
+                        Type = CreationType.Manual
+                    });
+                }
+
+                return patchResponse; 
             }
             catch (Exception ex)
             {
                 Logger.LogError(ex.Message);
                 return Response<IdResponseDto>.BadRequestError(
                     $"Error while patching invoice with id: {id}.");
+            }
+        }
+
+        public async Task<Response<IdResponseDto>> RaiseInvoiceAsync(Guid id)
+        {
+            try
+            {
+                var invoice = await statusQuery
+                    .GetQuery(new InvoiceStatusQueryCriteria { Id = id })
+                    .FirstOrDefaultAsync(); 
+                if (invoice == null)
+                {
+                    Logger.LogError("Invoice with ID: {id} is not found.", id);
+                    return Response<IdResponseDto>.NotFoundError(
+                        $"Invoice with id {id} is not found.");
+                }
+
+                // Update status to Invoice Raised
+                if (invoice.StatusHistories.IsNullOrEmpty() ||
+                    invoice.StatusHistories.OrderByDescending(i => i.CreatedOn)
+                        .FirstOrDefault().Status != InvoiceStatus.InvoiceRaised)
+                {
+                    await statusHistoryCreateCommand.ExecuteAsync(new()
+                    {
+                        InvoiceId = id,
+                        Status = InvoiceStatus.InvoiceRaised,
+                        Remarks = "Invoice have been submitted for approval.",
+                        Type = CreationType.Automatic
+                    });
+                }
+
+                // Dispatch Submit Approval History
+                await _approvalService.DispatchApprovalActionByUserAsync(
+                    new ApprovalActionRequestDto
+                    {
+                        Action = ApprovalAction.Submit,
+                        EntityId = id,
+                        EntityReferenceId = invoice.EntityId,
+                        EntityType = EntityType.Invoice,
+                        EntityUserId = UserContext.UserId,
+                    });
+
+                return Response<IdResponseDto>.Success(new IdResponseDto { Id = invoice.Id });
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while raising invoice with id: {id}.");
             }
         }
 

@@ -22,5 +22,7 @@ namespace Coengineer.Portal.Models
         public EntityType? EntityType { get; set; }
 
         public IEnumerable<InvoiceStatus> Statuses { get; set; }
+
+        public IEnumerable<ApprovalStatus> ApprovalStatuses { get; set; }
     }
 }

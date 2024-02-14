@@ -831,6 +831,12 @@
             <param name="id">Id of the target entity to be patched.</param>
             <param name="payload">Payload to patched the entity.</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.InvoicesController.RaiseInvoiceAsync(System.Guid)">
+            <summary>
+            Raise the invoice and submit for approval
+            </summary>
+            <param name="id">The id of the entity invoice.</param>
+        </member>
         <member name="M:Coengineer.Portal.Api.Controllers.InvoicesController.DeleteAsync(System.Guid)">
             <summary>
             Deletes the Invoice by Id
@@ -1546,6 +1552,12 @@
         <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetProjectSummaryAsync(System.Guid)">
             <summary>
             Gets the target project id summary
+            </summary>
+            <param name="id">Id of the entity to obtain.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetProjectInvoicesSummaryAsync(System.Guid)">
+            <summary>
+            Gets the project invoices summary
             </summary>
             <param name="id">Id of the entity to obtain.</param>
         </member>
