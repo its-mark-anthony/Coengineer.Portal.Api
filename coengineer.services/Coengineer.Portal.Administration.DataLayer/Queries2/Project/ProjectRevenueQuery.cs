@@ -27,12 +27,31 @@ namespace Coengineer.Portal.Administration.DataLayer
             var context = (DbContext as AdministrationDbContext);
 
             // Can be filtered by project selected
-            var projects = context.Projects.AsNoTracking()
+            var queryProjects = context.Projects.AsNoTracking()
                 // Filter by Tenant and Company
                 .Where(p => p.TenantId == UserContext.TenantId && p.CompanyId == UserContext.CompanyId)
-                .Where(p => p.Status == ProjectStatus.Open)
-                .ConditionalWhere(() => !_criteria.ProjectIds.IsNullOrEmpty(),
-                    p => _criteria.ProjectIds.Contains(p.Id))
+                .Where(p => p.Status == ProjectStatus.Open);
+
+            var filteredProjects = _criteria.ProjectIds ?? new List<Guid>();
+            if (_criteria.ShowFavoriteProjectsData.HasValue &&
+                _criteria.ShowFavoriteProjectsData.Value)
+            {
+                // Filter by Favorites
+                var projectUserFavorites = context.ProjectUserFavorites.AsNoTracking()
+                    .Where(entity => entity.UserId == UserContext.UserId)
+                    .Select(entity => entity.ProjectId);
+
+                filteredProjects.AddRange(projectUserFavorites);
+                filteredProjects = filteredProjects.Distinct().ToList();
+            }
+            else if (_criteria.ProjectIds.IsNullOrEmpty())
+            {
+                // Show all project data
+                filteredProjects.AddRange(queryProjects.Select(p => p.Id));
+            }
+
+            var projects = queryProjects
+                .Where(p => filteredProjects.Contains(p.Id))
                 .AsEnumerable();
 
             var projectIds = projects.Select(p => p.Id);
@@ -47,8 +66,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(i => i.Project)
                 .Include(i => i.LineItems)
                     .ThenInclude(i => i.Item)
-                .ConditionalWhere(() => !projectIds.IsNullOrEmpty(),
-                    i => projectIds.Contains(i.EntityId))
+                .Where(i => projectIds.Contains(i.EntityId))
                 .Select(i => new Invoice
                 {
                     Id = i.Id,
@@ -100,5 +118,6 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         public List<Guid> ProjectIds { get; set; }
         public List<MonthlyType> TargetMonths { get; set; }
+        public bool? ShowFavoriteProjectsData { get; set; }
     }
 }
