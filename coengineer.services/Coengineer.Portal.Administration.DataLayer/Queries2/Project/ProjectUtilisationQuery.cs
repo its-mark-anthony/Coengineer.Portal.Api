@@ -32,9 +32,28 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             var projects = context.Projects.AsNoTracking()
                 .Include(p => p.Tasks)
-                .Where(p => p.TenantId == UserContext.TenantId && p.CompanyId == UserContext.CompanyId)
-                .ConditionalWhere(() => !_criteria.ProjectIds.IsNullOrEmpty(),
-                    p => _criteria.ProjectIds.Contains(p.Id));
+                .Where(p => p.TenantId == UserContext.TenantId && p.CompanyId == UserContext.CompanyId);
+
+            var filteredProjects = _criteria.ProjectIds ?? new List<Guid>();
+            if (_criteria.ShowFavoriteProjectsData.HasValue &&
+                _criteria.ShowFavoriteProjectsData.Value)
+            {
+                // Filter by Favorites
+                var projectUserFavorites = context.ProjectUserFavorites.AsNoTracking()
+                    .Where(entity => entity.UserId == UserContext.UserId)
+                    .Select(entity => entity.ProjectId);
+
+                filteredProjects.AddRange(projectUserFavorites);
+                filteredProjects = filteredProjects.Distinct().ToList();
+            }
+            else if (_criteria.ProjectIds.IsNullOrEmpty())
+            {
+                // Show all project data
+                filteredProjects.AddRange(projects.Select(p => p.Id));
+            }
+
+            // Filter by Selected Project Ids
+            projects = projects.Where(p => filteredProjects.Contains(p.Id));
 
             var taskIds = projects.SelectMany(p => p.Tasks.Select(t => t.Id))
                 .Distinct();
@@ -86,6 +105,7 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
        public List<Guid> ProjectIds { get; set; }
        public List<MonthlyType> TargetMonths { get; set; }
+       public bool? ShowFavoriteProjectsData { get; set; }
     }
 
     public class ProjectUtilisationQueryResult
