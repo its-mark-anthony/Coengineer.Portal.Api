@@ -11,9 +11,9 @@
         public decimal RetainedAmount { get; set; }
         public decimal InvoicedPercentage => (InvoiceToDate == 0M || AdjustedContractValue == 0M) ?
             0M : InvoiceToDate / AdjustedContractValue * 100;
-        public decimal RemainingInvoicePerccentage => (RemainingForInvoice == 0M || AdjustedContractValue == 0M) ?
+        public decimal RemainingInvoicePercentage => (RemainingForInvoice == 0M || AdjustedContractValue == 0M) ?
             0M : RemainingForInvoice / AdjustedContractValue * 100;
-        public decimal MaxRetentionPercentage => (MaxRetention == 0M || AdjustedContractValue == 0M) ?
-            0M : MaxRetention / AdjustedContractValue * 100;
+        public decimal MaxRetentionPercentage => (RetainedAmount == 0M || MaxRetention == 0M) ?
+            0M : RetainedAmount / MaxRetention * 100;
     }
 }

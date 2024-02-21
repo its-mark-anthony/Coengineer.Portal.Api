@@ -136,6 +136,7 @@
     <EmbeddedResource Include="Scripts\Procurement\202402051056_Update-procurement-delivered-to-status.sql" />
     <EmbeddedResource Include="Scripts\Invoice\202402070935_Create-invoice-status-histories.sql" />
     <EmbeddedResource Include="Scripts\Approval\202402120130_Add-approval-histories-index.sql" />
+    <EmbeddedResource Include="Scripts\Project\202402201207_Add-Retention-Variation-Contract-Value.sql" />
   </ItemGroup>
 
   <ItemGroup>

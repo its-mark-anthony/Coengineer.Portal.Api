@@ -12,6 +12,8 @@ namespace Coengineer.Portal.Models
 
         public DateOnly? PaymentDate { get; set; }
 
+        public decimal? Retention { get; set; }
+
         public IEnumerable<InvoiceLineItemSaveDto> LineItems { get; set; }
 
         public IEnumerable<AttachmentRequestDto> Attachments { get; set; }

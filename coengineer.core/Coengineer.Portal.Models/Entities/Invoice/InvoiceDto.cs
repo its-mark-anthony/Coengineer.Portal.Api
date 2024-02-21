@@ -30,10 +30,11 @@ namespace Coengineer.Portal.Models
 
         public decimal TaxPercent { get; set; }
 
+        public decimal? Retention { get; set; }
+
         public decimal InvoiceAmount => LineItems?.Sum(details => details.Amount) ?? 0M;
 
-        // Prepartion for with Retention
-        public decimal TotalAmount => InvoiceAmount;
+        public decimal TotalAmount => InvoiceAmount - (Retention ?? 0M);
 
         public ICollection<InvoiceLineItemDto> LineItems { get; set; }
 

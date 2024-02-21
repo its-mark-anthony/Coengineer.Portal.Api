@@ -43,6 +43,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Cost = _cmd.Cost,
                 Billing = _cmd.Billing,
                 DisplayOrder = _cmd.DisplayOrder,
+                Retention = _cmd.Retention,
+                Variation = _cmd.Variation,
+                ContractValue = _cmd.ContractValue,
             };
 
             await DbContext.AddAsync(_createEntityRef);
@@ -114,6 +117,12 @@ namespace Coengineer.Portal.Administration.DataLayer
         public decimal? Billing { get; set; }
 
         public int? DisplayOrder { get; set; }
+
+        public decimal? Retention { get; set; } // Original Contract Value
+
+        public decimal? Variation { get; set; }
+
+        public decimal? ContractValue { get; set; } //Adjusted Contract Value
 
         public ProjectApprovalPathSaveDto ApprovalPath { get; set; }
     }

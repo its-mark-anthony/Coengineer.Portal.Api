@@ -32,7 +32,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                 {
                     Id = p.Id,
                     TotalContractValue = p.TotalContractValue,
-                });
+                    ContractValue = p.ContractValue,
+                    Retention = p.Retention,
+                }).AsEnumerable();
 
             var query = context.Invoices.AsNoTracking()
                 .Include(i => i.Project)
@@ -44,6 +46,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Select(i => new Invoice
                 {
                     Id = i.Id,
+                    Retention = i.Retention,
                     LineItems = i.LineItems,
                     ApprovalHistories = i.ApprovalHistories,
                 });
@@ -58,10 +61,10 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 new ProjectInvoiceSummaryDto
                 {
-                    OriginalContractValue = projects.Sum(p => p.TotalContractValue ?? 0M),
-                    Variations = 0M, //query.Sum(i => i.Variation ?? 0M),
-                    AdjustedContractValue = projects.Sum(p => p.TotalContractValue ?? 0M), //projects.Sum(p => p.ContractValue ?? 0M),
-                    MaxRetention = 0M, //projects.Sum(p => p.Retention ?? 0M),
+                    OriginalContractValue = projects.Sum(p => p.TotalContractValue) ?? 0M,
+                    Variations = projects.Sum(p => p.Variation) ?? 0M,
+                    AdjustedContractValue = projects.Sum(p => p.ContractValue) ?? 0M,
+                    MaxRetention = projects.Sum(p => p.Retention) ?? 0M,
                     InvoiceToDate = query.Where(i => raisedInvoiceStatus
                             .Contains(i.ApprovalHistories.Where(h => h.BatchNumber == i.ApprovalHistories.Max(ah => ah.BatchNumber))
                             .OrderByDescending(h => h.CreatedOn).Take(1).FirstOrDefault().EntityStatus))
@@ -70,7 +73,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                             .Contains(i.ApprovalHistories.Where(h => h.BatchNumber == i.ApprovalHistories.Max(ah => ah.BatchNumber))
                             .OrderByDescending(h => h.CreatedOn).Take(1).FirstOrDefault().EntityStatus))
                         .Sum(i => i.LineItems.Sum(item => item.UnitPrice * item.Quantity)),
-                    RetainedAmount = 0M, // query.Sum(i => i.Retention ?? 0M),
+                    RetainedAmount = query.Sum(i => i.Retention) ?? 0M,
                 }
             }.AsQueryable();
         }

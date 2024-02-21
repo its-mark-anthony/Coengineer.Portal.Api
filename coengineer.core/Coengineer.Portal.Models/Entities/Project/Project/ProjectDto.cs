@@ -1,8 +1,8 @@
-﻿using System;
+﻿using Coengineer.Portal.Shared;
+using NodaTime;
+using System;
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
-using Coengineer.Portal.Shared;
-using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
@@ -44,9 +44,15 @@ namespace Coengineer.Portal.Models
 
         public decimal? EstimatedHours { get; set; }
 
-        public decimal? TotalContractValue { get; set; }
+        public decimal? TotalContractValue { get; set; } // Original Contract Value
 
         public bool IsStarred { get; set; }
+
+        public decimal? Retention { get; set; }
+
+        public decimal? Variation { get; set; }
+
+        public decimal? ContractValue { get; set; } //Adjusted Contract Value
 
         [JsonIgnore]
         public ICollection<ProjectTaskDto> Tasks { get; set; }

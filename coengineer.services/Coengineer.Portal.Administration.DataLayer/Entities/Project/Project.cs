@@ -1,8 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
 using NodaTime;
+using System;
+using System.Collections.Generic;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -26,7 +26,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public BillingType? BillingType { get; set; }
 
-        public decimal? TotalContractValue { get; set; }
+        public decimal? TotalContractValue { get; set; } // Orginal Contract Value
 
         public Guid? ClientId { get; set; }
 
@@ -37,6 +37,12 @@ namespace Coengineer.Portal.Administration.DataLayer
         public decimal? Billing { get; set; }
 
         public int? DisplayOrder { get; set; }
+
+        public decimal? Retention { get; set; }
+
+        public decimal? Variation { get; set; }
+
+        public decimal? ContractValue { get; set; } // Adjusted Contract Value
 
         public virtual ICollection<ProjectTask> Tasks { get; set; }
 

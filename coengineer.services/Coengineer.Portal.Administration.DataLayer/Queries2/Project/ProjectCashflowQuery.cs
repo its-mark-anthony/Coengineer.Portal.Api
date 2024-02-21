@@ -53,15 +53,10 @@ namespace Coengineer.Portal.Administration.DataLayer
                 filteredProjects.AddRange(projectUserFavorites);
                 filteredProjects = filteredProjects.Distinct().ToList();
             }
-            else if (_criteria.ProjectIds.IsNullOrEmpty())
-            {
-                // Show all project data
-                filteredProjects.AddRange(queryProjects.Select(p => p.Id));
-            }
 
             // Filter by Selected Project Ids
             var projects = queryProjects
-                .Where(p => filteredProjects.Contains(p.Id))
+                .ConditionalWhere(() => !filteredProjects.IsNullOrEmpty(), p => filteredProjects.Contains(p.Id))
                 .Select(p => new Project
                 {
                     Id = p.Id,
