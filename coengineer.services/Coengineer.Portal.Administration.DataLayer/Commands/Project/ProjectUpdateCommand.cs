@@ -46,6 +46,9 @@ namespace Coengineer.Portal.Administration.DataLayer
             _project.TotalContractValue = _cmd.TotalContractValue;
             _project.ProjectManagerId = _cmd.ProjectManagerId;
             _project.Cost = _cmd.Cost;
+            _project.Retention = _cmd.Retention;
+            _project.Variation = _cmd.Variation;
+            _project.ContractValue = _cmd.ContractValue;
 
             DbContext.UpdateRange(_project);
             _result.Id = _project.Id;
@@ -119,11 +122,17 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public BillingType? BillingType { get; set; }
 
-        public decimal? TotalContractValue { get; set; }
+        public decimal? TotalContractValue { get; set; } // Original Contract Value
 
         public Guid? ProjectManagerId { get; set; }
 
         public decimal? Cost { get; set; }
+
+        public decimal? Retention { get; set; }
+
+        public decimal? Variation { get; set; }
+
+        public decimal? ContractValue { get; set; } //Adjusted Contract Value
 
         public ProjectApprovalPathSaveDto ApprovalPath { get; set; }
     }

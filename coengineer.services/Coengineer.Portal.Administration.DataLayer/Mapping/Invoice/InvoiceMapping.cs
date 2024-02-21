@@ -25,6 +25,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Contact = ContactMapping.MapToContactDto(entity.Contact),
                 Title = entity.Title,
                 InvoiceDate = entity.InvoiceDate,
+                Retention = entity.Retention,
                 TaxPercent = taxPercent,
                 EntityId = entity.EntityId,
                 EntityType = entity.EntityType,

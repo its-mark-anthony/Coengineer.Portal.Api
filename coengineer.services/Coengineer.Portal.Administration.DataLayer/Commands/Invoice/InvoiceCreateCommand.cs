@@ -32,6 +32,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 OrderReference = _cmd.OrderReference,
                 InvoiceDate = _cmd.InvoiceDate,
                 PaymentDate = _cmd.PaymentDate ?? _cmd.InvoiceDate?.AddDays(30),
+                Retention = _cmd.Retention,
                 EntityId = _cmd.EntityId,
                 EntityType = _cmd.EntityType,
                 VendorId = _invoiceVendor?.Id,
@@ -121,6 +122,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public string InvoiceNo { get; set; }
         public string Title { get; set; }
         public string OrderReference { get; set; }
+        public decimal? Retention { get; set; }
         public DateOnly? InvoiceDate { get; set; }
         public DateOnly? PaymentDate { get; set; }
         public Guid EntityId { get; set; }

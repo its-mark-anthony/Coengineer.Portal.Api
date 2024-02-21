@@ -33,7 +33,7 @@ namespace Coengineer.Portal.Models
         public BillingType? BillingType { get; set; }
 
         [DefaultValue(0)]
-        public decimal? TotalContractValue { get; set; }
+        public decimal? TotalContractValue { get; set; } // Original Contract Value
 
         [DefaultValue(null)]
         public Guid? ProjectManagerId { get; set; }
@@ -43,6 +43,12 @@ namespace Coengineer.Portal.Models
 
         [DefaultValue(null)]
         public decimal? Billing { get; set; }
+
+        public decimal? Retention { get; set; }
+
+        public decimal? Variation { get; set; }
+
+        public decimal? ContractValue { get; set; } //Adjusted Contract Value
 
         public ProjectApprovalPathSaveDto ApprovalPath { get; set; }
     }

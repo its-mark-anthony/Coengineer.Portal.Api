@@ -29,6 +29,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public Guid? VendorId { get; set; }
 
+        public decimal? Retention { get; set; }
+
         /* Navigations */
         public virtual ICollection<InvoiceLineItem> LineItems { get; set; }
 

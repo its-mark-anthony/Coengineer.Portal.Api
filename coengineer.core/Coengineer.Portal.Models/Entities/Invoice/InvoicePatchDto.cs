@@ -16,5 +16,7 @@ namespace Coengineer.Portal.Models
         public Guid? InvoiceToContactId { get; set; }
 
         public InvoiceStatus? Status { get; set; }
+
+        public decimal? Retention { get; set; }
     }
 }
