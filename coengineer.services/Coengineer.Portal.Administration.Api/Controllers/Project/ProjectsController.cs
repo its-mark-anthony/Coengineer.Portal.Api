@@ -194,6 +194,17 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [AuthorizePermission(PermissionCode.ProjectManage)]
         public async Task<IActionResult> GetProjectInvoicesSummaryAsync(Guid id)
             => Ok(await _projectService.GetProjectInvoicesSummaryAsync(id));
+
+        /// <summary>
+        /// Gets the project income summary based on the invoices
+        /// </summary>
+        /// <param name="id">Id of the entity to obtain.</param>
+        [HttpGet]
+        [Route("projects/{id}/income-summary")]
+        [ProducesResponseType(typeof(Response<List<ProjectIncomeSummaryDto>>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.ProjectView)]
+        public async Task<IActionResult> GetProjectIncomeSummaryAsync(Guid id)
+            => Ok(await _projectService.GetProjectIncomeSummaryAsync(id));
         #endregion
     }
 }
