@@ -27,6 +27,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IProjectSummaryQuery _projectSummaryQuery;
         private readonly IProjectUserFavoriteQuery projectUserFavoriteQuery;
         private readonly IProjectInvoiceSummaryQuery projectInvoiceSummaryQuery;
+        private readonly IProjectIncomeSummaryQuery projectIncomeSummaryQuery;
 
         private readonly IProjectCreateCommand _createCommand;
         private readonly IProjectUpdateCommand _updateCommand;
@@ -46,6 +47,7 @@ namespace Coengineer.Portal.Administration.Domain
             IProjectSummaryQuery projectSummaryQuery,
             IProjectUserFavoriteQuery projectUserFavoriteQuery,
             IProjectInvoiceSummaryQuery projectInvoiceSummaryQuery,
+            IProjectIncomeSummaryQuery projectIncomeSummaryQuery,
 
             IProjectCreateCommand createCommand,
             IProjectUpdateCommand updateCommand,
@@ -69,6 +71,7 @@ namespace Coengineer.Portal.Administration.Domain
             _projectSummaryQuery = projectSummaryQuery;
             this.projectUserFavoriteQuery = projectUserFavoriteQuery;
             this.projectInvoiceSummaryQuery = projectInvoiceSummaryQuery;
+            this.projectIncomeSummaryQuery = projectIncomeSummaryQuery;
 
             _createCommand = createCommand;
             _updateCommand = updateCommand;
@@ -87,10 +90,10 @@ namespace Coengineer.Portal.Administration.Domain
                 if (UserContext.HasAccessOnAllProjects())
                     listCriteria.ShowAllByTenant = true;
 
-                var projects = await Task.Run(() => _listQuery
+                var projects = _listQuery
                     .GetQuery(listCriteria)
                     .Cast<ProjectDto>()
-                    .ToList());
+                    .ToList();
 
                 // Sort by logged in user favorite list
                 if (!projects.IsNullOrEmpty())
@@ -123,13 +126,13 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var projectDetails = await Task.Run(() => _listQuery
+                var projectDetails = _listQuery
                     .GetQuery(new ProjectListCriteria() {
                         Id = id,
                         ShowAllByTenant = true,
                         ShowAllProjects = true
                     })
-                    .FirstOrDefault());
+                    .FirstOrDefault();
                 if (projectDetails == null)
                     return Response<ProjectDetailsDto>.UnprocessableEntityError(
                         $"Error while retrieving project with id: {id}. Please try again.");
@@ -332,9 +335,9 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var queryFilter = Mapper.Map<ProjectSummaryQueryFilter>(criteria);
-                var result = await Task.Run(() => _projectSummaryQuery
+                var result = _projectSummaryQuery
                     .GetQuery(queryFilter)
-                    .ToList());
+                    .ToList();
 
                 return Response<List<ProjectSummaryDto>>.Success(result, result.Count);
             }
@@ -350,12 +353,12 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var result = await Task.Run(() => _projectSummaryQuery
+                var result = _projectSummaryQuery
                     .GetQuery(new ProjectSummaryQueryFilter
                     {
                         Id = id
                     })
-                    .FirstOrDefault());
+                    .FirstOrDefault();
                 if (result == null)
                     return Response<ProjectSummaryDto>.UnprocessableEntityError(
                         $"Error while retrieving summary project with id: {id}. Please try again.");
@@ -376,9 +379,9 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var queryFilter = Mapper.Map<ProjectCashflowQueryFilter>(criteria);
-                var projectCashflow = await Task.Run(() => _projectCashflowQuery
+                var projectCashflow = _projectCashflowQuery
                     .GetQuery(queryFilter)
-                    .FirstOrDefault());
+                    .FirstOrDefault();
                 projectCashflow ??= new ProjectCashflowDto();
 
                 return Response<ProjectCashflowDto>.Success(projectCashflow);
@@ -396,7 +399,7 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var queryFilter = Mapper.Map<ProjectUtilisationQueryFilter>(criteria);
-                var result = await Task.Run(() => _projectUtilisationQuery.GetQuery(queryFilter).ToList());
+                var result = _projectUtilisationQuery.GetQuery(queryFilter).ToList();
 
                 var projectUserBillings = new List<ProjectUtilisationDto>();
                 if (!result.IsNullOrEmpty())
@@ -440,9 +443,9 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var queryFilter = Mapper.Map<ProjectRevenueQueryFilter>(criteria);
-                var result = await Task.Run(() => _projectRevenueQuery
+                var result = _projectRevenueQuery
                     .GetQuery(queryFilter)
-                    .ToList());
+                    .ToList();
 
                 return Response<List<ProjectRevenueDto>>.Success(result, result.Count);
             }
@@ -460,8 +463,8 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var result = await Task.Run(() => projectInvoiceSummaryQuery.GetQuery(
-                    new ProjectInvoiceSummaryQueryFilter { ProjectId = id }).FirstOrDefault());
+                var result = projectInvoiceSummaryQuery.GetQuery(
+                    new ProjectInvoiceSummaryQueryFilter { ProjectId = id }).FirstOrDefault();
 
                 return Response<ProjectInvoiceSummaryDto>.Success(result);
             }
@@ -469,6 +472,24 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 Logger.LogError(ex, $"Error while retrieving project invoices summary, id:{id}.");
                 return Response<ProjectInvoiceSummaryDto>.BadRequestError(
+                    $"Error while retrieving project invoices summary.");
+            }
+        }
+
+        public async Task<Response<List<ProjectIncomeSummaryDto>>> GetProjectIncomeSummaryAsync(Guid id)
+        {
+            try
+            {
+                var result = projectIncomeSummaryQuery
+                    .GetQuery(new() { ProjectId = id })
+                    .ToList();
+
+                return Response<List<ProjectIncomeSummaryDto>>.Success(result);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, $"Error while retrieving project income summary, id:{id}.");
+                return Response<List<ProjectIncomeSummaryDto>>.BadRequestError(
                     $"Error while retrieving project invoices summary.");
             }
         }

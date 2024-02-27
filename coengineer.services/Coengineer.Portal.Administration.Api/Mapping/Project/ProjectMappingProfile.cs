@@ -23,6 +23,7 @@ namespace Coengineer.Portal.Administration.Api
             CreateMap<ProjectUtilisationCriteriaDto, ProjectUtilisationQueryFilter>(MemberList.Destination);
             CreateMap<ProjectRevenueCriteriaDto, ProjectRevenueQueryFilter>(MemberList.Destination);
             CreateMap<ProjectSummaryCriteriaDto, ProjectSummaryQueryFilter>(MemberList.Destination);
+            CreateMap<ProjectInvoiceSummaryDto, ProjectIncomeSummaryQueryFilter>(MemberList.Destination);
 
             CreateMap<ProjectUserFavoritePatchDto, ProjectUserFavoritesSaveCommandModel>(MemberList.Destination);
         }
