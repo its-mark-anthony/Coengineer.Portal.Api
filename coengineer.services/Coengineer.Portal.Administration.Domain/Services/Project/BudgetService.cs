@@ -176,7 +176,7 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var commandModel = new BaseCriteria() { Id = id };
-                var summary = await Task.Run(() => _summaryQuery.GetQuery(commandModel).FirstOrDefault());
+                var summary = _summaryQuery.GetQuery(commandModel).FirstOrDefault();
 
                 return Response<ProjectBudgetSummaryDto>.Success(summary);
             }

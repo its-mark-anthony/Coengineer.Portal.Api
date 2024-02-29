@@ -98,7 +98,7 @@ namespace Coengineer.Portal.Administration.Domain
                 };
                 _eventBus.Publish(eventPayload);
 
-                return await Task.Run(() => Response<JobSummaryDto>.Success(eventPayload.JobDataSummary));
+                return Response<JobSummaryDto>.Success(eventPayload.JobDataSummary);
             }
             catch (Exception exception)
             {
@@ -337,7 +337,7 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var listing = Mapper.Map<ApprovalHistoryListCriteria>(criteria);
-                var approvalHistory = await Task.Run(() => _approvalHistoryListQuery.GetQuery(listing).ToList());
+                var approvalHistory = await _approvalHistoryListQuery.GetQuery(listing).ToListAsync();
                 var totalCount = _approvalHistoryListQuery.GetTotalCount();
 
                 return Response<List<ApprovalHistoryDto>>.Success(approvalHistory, totalCount);
@@ -616,9 +616,9 @@ namespace Coengineer.Portal.Administration.Domain
                     Id = userId,
                     IgnoreCaseEmail = email
                 };
-                var userResult = await Task.Run(() => _userQuery
+                var userResult = await _userQuery
                     .GetQuery(queryFilter)
-                    .FirstOrDefault());
+                    .FirstOrDefaultAsync();
 
                 return userResult;
             }
@@ -655,9 +655,9 @@ namespace Coengineer.Portal.Administration.Domain
                     EntityId = request.EntityReferenceId,
                     TargetEntityType = request.EntityType
                 };
-                var approvalPathQuery = await Task.Run(() => _entityModuleApprovalPathQuery
+                var approvalPathQuery = await _entityModuleApprovalPathQuery
                     .GetQuery(approvalPathCriteria)
-                    .FirstOrDefault());
+                    .FirstOrDefaultAsync();
                 return approvalPathQuery?.ApprovalPath;
             }
             catch (Exception)

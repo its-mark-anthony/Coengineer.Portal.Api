@@ -54,9 +54,9 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 var listCriteria = Mapper.Map<ProjectResourceCriteria>(criteria);
                 listCriteria.ProjectId = projectId;
-                var resourceSummary = await Task.Run(() => _listQuery
+                var resourceSummary = await _listQuery
                     .GetQuery(listCriteria)
-                    .ToList());
+                    .ToListAsync();
 
                 if (!resourceSummary.IsNullOrEmpty())
                 {

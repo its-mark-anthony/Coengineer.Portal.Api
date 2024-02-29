@@ -49,9 +49,9 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var attachment = await Task.Run(() => _attachmentQuery
+                var attachment = await _attachmentQuery
                     .GetQuery(new AttachmentListCriteria { Id = id })
-                    .FirstOrDefault());
+                    .FirstOrDefaultAsync();
                 var storageData = await _blobStorage.GetContentAsync(new()
                 {
                     Name = attachment.SavedFileName,
@@ -120,6 +120,10 @@ namespace Coengineer.Portal.Administration.Domain
                     EntityType = uploadPayload.EntityType
                 },
                 uploadPayload.Content);
+                if (!storageInfo.Succeeded)
+                {
+
+                }
 
                 var commandModel = Mapper.Map<AttachmentSaveCommandModel>(uploadPayload);
                 commandModel.FileUrl = storageInfo.FileUrl;
@@ -156,7 +160,7 @@ namespace Coengineer.Portal.Administration.Domain
             };
             _eventBus.Publish(eventPayload);
 
-            return await Task.Run(() => Response<JobSummaryDto>.Success(eventPayload.JobDataSummary));
+            return Response<JobSummaryDto>.Success(eventPayload.JobDataSummary);
         }
 
         public async Task<Response<bool>> DeleteAttachmentAsync(Guid id)

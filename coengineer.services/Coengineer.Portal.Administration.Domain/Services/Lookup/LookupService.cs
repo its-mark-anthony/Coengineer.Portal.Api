@@ -206,12 +206,12 @@ namespace Coengineer.Portal.Administration.Domain
                 var projects = await _cacheOperation.GetAsync<List<ProjectDto>>(CacheConstants.ProjectList);
                 if (projects.IsNullOrEmpty())
                 {
-                    projects = await Task.Run(() => _projectQuery.GetQuery(new ProjectListCriteria()
+                    projects = _projectQuery.GetQuery(new ProjectListCriteria()
                     {
                         ShowNotClosedProject = true,
                         ShowAllProjects = true,
                         ShowAllByTenant = true,
-                    }).Cast<ProjectDto>().ToList());
+                    }).Cast<ProjectDto>().ToList();
                     await _cacheOperation.StoreAsync(CacheConstants.ProjectList, projects);
                 }
 
@@ -250,9 +250,9 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var purchaseOrders = await Task.Run(() => _purchaseOrderQuery
+                var purchaseOrders = await _purchaseOrderQuery
                     .GetQuery(new ProjectClientPurchaseOrderListCriteria() { ProjectId = projectId })
-                    .ToList());
+                    .ToListAsync();
 
                 var totalCount = _purchaseOrderQuery.GetTotalCount();
                 return Response<List<ProjectClientPurchaseOrderDto>>.Success(purchaseOrders, totalCount);
@@ -321,9 +321,9 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var listCriteria = Mapper.Map<ContactListCriteria>(criteria);
-                var contactList = await Task.Run(() => _contactQuery
+                var contactList = await _contactQuery
                     .GetQuery(listCriteria)
-                    .ToList());
+                    .ToListAsync();
                 var totalCount = _userQuery.GetTotalCount();
 
                 return Response<List<ContactDto>>.Success(contactList, totalCount);
@@ -367,12 +367,12 @@ namespace Coengineer.Portal.Administration.Domain
                 var projects = await _cacheOperation.GetAsync<List<ProjectDto>>(CacheConstants.ProjectList);
                 if (projects.IsNullOrEmpty())
                 {
-                    projects = await Task.Run(() => _projectQuery.GetQuery(new ProjectListCriteria()
+                    projects = _projectQuery.GetQuery(new ProjectListCriteria()
                     {
                         ShowNotClosedProject = true,
                         ShowAllProjects = true,
                         ShowAllByTenant = true,
-                    }).Cast<ProjectDto>().ToList());
+                    }).Cast<ProjectDto>().ToList();
                     await _cacheOperation.StoreAsync(CacheConstants.ProjectList, projects);
                 }
 

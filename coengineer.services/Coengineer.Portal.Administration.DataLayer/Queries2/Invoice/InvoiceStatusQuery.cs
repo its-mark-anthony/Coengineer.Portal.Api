@@ -22,6 +22,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var context = (DbContext as AdministrationDbContext);
             var query = context.Invoices.AsNoTracking()
+                .Include(invoice => invoice.Vendor)
                 .Include(invoice => invoice.LineItems)
                 .Include(invoice => invoice.ApprovalHistories)
                     .ThenInclude(history => history.ApprovalStatuses)
@@ -35,6 +36,14 @@ namespace Coengineer.Portal.Administration.DataLayer
                 LineItems = p.LineItems,
                 ApprovalHistories = p.ApprovalHistories,
                 StatusHistories = p.StatusHistories,
+                // Notification
+                InvoiceNo = p.InvoiceNo,
+                OrderReference = p.OrderReference,
+                Title = p.Title,
+                InvoiceDate = p.InvoiceDate,
+                PaymentDate = p.PaymentDate,
+                InvoiceTo = p.InvoiceTo,
+                Vendor = p.Vendor,
             });
         }
     }

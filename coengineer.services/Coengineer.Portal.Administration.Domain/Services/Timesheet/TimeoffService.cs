@@ -69,14 +69,13 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var timeoffRange = await Task.Run(() => _rangeListQuery
+                var timeoffRange = _rangeListQuery
                     .GetQuery(new TimeoffRangeListCriteria
                     {
                         Id = id,
                         ShowAllByTenant = option?.ShowAllByTenant ?? false
                     })
-                    .FirstOrDefault()
-                );
+                    .FirstOrDefault();
 
                 // Get Attachments
                 if (option == null || option.SkipAttachmentDownload == false)
@@ -99,9 +98,9 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var listCriteria = Mapper.Map<TimeoffRangeListCriteria>(criteria);
-                var timeoffRanges = await Task.Run(() => _rangeListQuery
+                var timeoffRanges = _rangeListQuery
                 .GetQuery(listCriteria)
-                .ToList());
+                .ToList();
                 var totalCount = _rangeListQuery.GetTotalCount();
 
                 return Response<List<TimeoffRangeDto>>.Success(timeoffRanges, totalCount);
@@ -128,7 +127,7 @@ namespace Coengineer.Portal.Administration.Domain
                     UserId = userId ?? UserContext.UserId,
                 };
 
-                var timeoffRanges = await Task.Run(() => _rangeListQuery.GetQuery(listCriteria).ToList());
+                var timeoffRanges = _rangeListQuery.GetQuery(listCriteria).ToList();
                 var totalCount = _rangeListQuery.GetTotalCount();
 
                 return Response<List<TimeoffRangeDto>>.Success(timeoffRanges, totalCount);
@@ -239,9 +238,9 @@ namespace Coengineer.Portal.Administration.Domain
                         Resource.GetString(CoreResource.RequestUnauthorized));
 
                 var listCriteria = Mapper.Map<TimeoffStatusMonthCriteria>(criteria);
-                var timeoffRanges = await Task.Run(() => _statusMonthQuery
+                var timeoffRanges = _statusMonthQuery
                 .GetQuery(listCriteria)
-                .ToList());
+                .ToList();
                 var totalCount = _statusMonthQuery.GetTotalCount();
 
                 return Response<List<TimeoffStatusDto>>.Success(timeoffRanges, totalCount);

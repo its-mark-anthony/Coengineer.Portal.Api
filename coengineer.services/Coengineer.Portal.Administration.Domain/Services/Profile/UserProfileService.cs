@@ -30,9 +30,9 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var userDetail = await Task.Run(() => _userDetailsQuery
+                var userDetail = _userDetailsQuery
                     .GetQuery(new UserDetailsCriteria() { Id = UserContext.UserId })
-                    .FirstOrDefault());
+                    .FirstOrDefault();
 
                 return Response<UserDetailsDto>.Success(userDetail);
             }

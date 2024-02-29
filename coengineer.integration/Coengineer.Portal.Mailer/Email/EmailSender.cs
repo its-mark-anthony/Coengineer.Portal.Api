@@ -29,6 +29,7 @@ namespace Coengineer.Portal.Mailer.Email
                 { EmailType.ConfirmEmail, GetResourceNameByFileName("confirm-email.html") },
                 { EmailType.ResetPassword, GetResourceNameByFileName("reset-password.html") },
                 { EmailType.ProcurementStatus, GetResourceNameByFileName("procurement-status.html") },
+                { EmailType.InvoiceRaised, GetResourceNameByFileName("invoice-raised.html") },
             };
 
             _emailMap = new Dictionary<EmailType, Func<EmailMessage, MimeMessage>>()
@@ -36,6 +37,7 @@ namespace Coengineer.Portal.Mailer.Email
                 { EmailType.ConfirmEmail, CreateConfirmEmailAsync },
                 { EmailType.ResetPassword, CreateResetPasswordAsync },
                 { EmailType.ProcurementStatus, EmailContentGenerationAsync },
+                { EmailType.InvoiceRaised, EmailContentGenerationAsync },
             };
         }
 
@@ -118,6 +120,13 @@ namespace Coengineer.Portal.Mailer.Email
 
                 bodyBuilder.HtmlBody = htmlContent;
             }
+
+            if (message.FileData != null)
+            {
+                // Implement Attachments
+
+            }
+
             emailMessage.Body = bodyBuilder.ToMessageBody();
             return emailMessage;
         }

@@ -68,9 +68,9 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var approvalPathResult = await Task.Run(() => _approvalPathListQuery
+                var approvalPathResult = await _approvalPathListQuery
                     .GetQuery(new ApprovalPathListCriteria { Id = id })
-                    .FirstOrDefault());
+                    .FirstOrDefaultAsync();
                 return Response<ApprovalPathDetailsDto>.Success(approvalPathResult);
             }
             catch (Exception ex)
@@ -88,10 +88,10 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var listCriteria = Mapper.Map<ApprovalPathListCriteria>(criteria);
-                var approvalPathResult = await Task.Run(() => _approvalPathListQuery
+                var approvalPathResult = await _approvalPathListQuery
                     .GetQuery<ApprovalPathDto>(listCriteria, entity => entity)
                     .Cast<ApprovalPathDto>()
-                    .ToList());
+                    .ToListAsync();
                 var totalCount = _approvalPathListQuery.GetTotalCount();
                 return Response<List<ApprovalPathDto>>.Success(approvalPathResult, totalCount);
             }
@@ -282,9 +282,9 @@ namespace Coengineer.Portal.Administration.Domain
 
             try
             {
-                var approvalPathItemsResult = await Task.Run(() => _approvalPathItemListQuery
+                var approvalPathItemsResult = await _approvalPathItemListQuery
                     .GetQuery(new ApprovalPathItemListCriteria { ApproverId = approverId })
-                    .ToList());
+                    .ToListAsync();
                 if (approvalPathItemsResult.IsNullOrEmpty())
                     return Response<List<ApprovalPathDetailsDto>>.Success(new List<ApprovalPathDetailsDto>());
 
@@ -293,9 +293,9 @@ namespace Coengineer.Portal.Administration.Domain
                     .Distinct()
                     .ToList();
 
-                var approvalPathsResult = await Task.Run(() => _approvalPathListQuery
+                var approvalPathsResult = await _approvalPathListQuery
                     .GetQuery(new ApprovalPathListCriteria { Ids = approvalPathIds })
-                    .ToList());
+                    .ToListAsync();
                 var totalCount = _approvalPathListQuery.GetTotalCount();
 
                 return Response<List<ApprovalPathDetailsDto>>.Success(approvalPathsResult, totalCount);
@@ -334,12 +334,12 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var approvalPathResult = await Task.Run(() => _approvalPathListQuery
+                var approvalPathResult = await _approvalPathListQuery
                     .GetQuery(new ApprovalPathListCriteria
                     {
                         EntityType = entityType,
                         UserId = UserContext.UserId
-                    }).FirstOrDefault());
+                    }).FirstOrDefaultAsync();
 
                 return Response<ApprovalPathDetailsDto>.Success(approvalPathResult);
             }
@@ -357,7 +357,7 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var listCriteria = Mapper.Map<EntityModuleApprovalPathListCriteria>(criteria);
-                var entityModules = await Task.Run(() => _entityModuleApprovalPathListQuery.GetQuery(listCriteria).ToList());
+                var entityModules = await _entityModuleApprovalPathListQuery.GetQuery(listCriteria).ToListAsync();
                 var totalCount = _entityModuleApprovalPathListQuery.GetTotalCount();
 
                 return Response<List<EntityModuleApprovalPathDto>>.Success(entityModules, totalCount);

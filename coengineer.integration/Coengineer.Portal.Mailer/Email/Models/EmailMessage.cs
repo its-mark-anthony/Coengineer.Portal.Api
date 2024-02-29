@@ -1,4 +1,5 @@
-﻿using MimeKit;
+﻿using Coengineer.Portal.Shared;
+using MimeKit;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -18,14 +19,17 @@ namespace Coengineer.Portal.Mailer.Email
 
         public Dictionary<string, string> ContentValueList { get; set; }
 
+        public FileData FileData { get; set; }
+
         public EmailMessage(
             EmailType emailType,
             IList<string> to,
             string subject,
             Dictionary<string, string> content,
-            string actionUrl)
+            string actionUrl,
+            FileData fileData = null)
         {
-            Initialize(emailType, to, subject, content, actionUrl);
+            Initialize(emailType, to, subject, content, actionUrl, fileData);
         }
 
         public EmailMessage(
@@ -35,7 +39,7 @@ namespace Coengineer.Portal.Mailer.Email
             Dictionary<string, string> content,
             string actionUrl)
         {
-            Initialize(emailType, new List<string>() { to }, subject, content, actionUrl);
+            Initialize(emailType, new List<string>() { to }, subject, content, actionUrl, null);
         }
 
         public EmailMessage(
@@ -43,14 +47,15 @@ namespace Coengineer.Portal.Mailer.Email
             string to,
             string actionUrl)
         {
-            Initialize(emailType, new List<string>() { to }, string.Empty, null, actionUrl);
+            Initialize(emailType, new List<string>() { to }, string.Empty, null, actionUrl, null);
         }
 
         private void Initialize(EmailType emailType,
             IList<string> to,
             string subject,
             Dictionary<string, string> content,
-            string actionUrl)
+            string actionUrl,
+            FileData fileData)
         {
             EmailType = emailType;
             To = new List<MailboxAddress>();
@@ -59,6 +64,7 @@ namespace Coengineer.Portal.Mailer.Email
             Subject = subject;
             ContentValueList = content;
             ActionUrl = actionUrl;
+            FileData = fileData;
         }
     }
 }
