@@ -10,6 +10,7 @@ using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
 using System.Diagnostics.Contracts;
+using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.Domain
 {
@@ -67,8 +68,8 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var listCriteria = Mapper.Map<ProjectClientPurchaseOrderListCriteria>(criteria);
-                var purchaseOrders = await Task.Run(() => _purchaseOrderListQuery
-                    .GetQuery(listCriteria).ToList());
+                var purchaseOrders = await _purchaseOrderListQuery
+                    .GetQuery(listCriteria).ToListAsync();
 
                 foreach (var record in purchaseOrders)
                     record.Attachments = await GetRelatedAttachmentsAsync(record.Id);
@@ -90,9 +91,9 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var purchaseOrders = await Task.Run(() => _purchaseOrderListQuery
+                var purchaseOrders = await _purchaseOrderListQuery
                     .GetQuery(new ProjectClientPurchaseOrderListCriteria() { ProjectId = id, Id = purchaseOrderId })
-                    .ToList());
+                    .ToListAsync();
 
                 var mappedEntity = purchaseOrders.FirstOrDefault();
                 mappedEntity.Attachments = await GetRelatedAttachmentsAsync(mappedEntity.Id);
@@ -200,8 +201,8 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var listCriteria = Mapper.Map<ProjectClientContractListCriteria>(criteria);
-                var contracts = await Task.Run(() => _contractListQuery
-                    .GetQuery(listCriteria).ToList());
+                var contracts = await _contractListQuery
+                    .GetQuery(listCriteria).ToListAsync();
 
                 foreach (var record in contracts)
                     record.Attachments = await GetRelatedAttachmentsAsync(record.Id);
@@ -223,9 +224,9 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var contracts = await Task.Run(() => _contractListQuery
+                var contracts = await _contractListQuery
                     .GetQuery(new ProjectClientContractListCriteria() { ProjectId = id, Id = contractId })
-                    .ToList());
+                    .ToListAsync();
 
                 var mappedEntity = contracts.FirstOrDefault();
                 mappedEntity.Attachments = await GetRelatedAttachmentsAsync(mappedEntity.Id);

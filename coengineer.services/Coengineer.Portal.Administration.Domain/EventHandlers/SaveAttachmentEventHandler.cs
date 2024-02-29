@@ -7,6 +7,7 @@ using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.EventBus;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.Domain
 {
@@ -88,8 +89,8 @@ namespace Coengineer.Portal.Administration.Domain
                 if (!userId.HasValue)
                     return null;
 
-                var userQueryCommand = await Task.Run(() => _userQuery
-                    .GetQuery(new UserListCriteria() { Id = userId }).FirstOrDefault());
+                var userQueryCommand = await _userQuery
+                    .GetQuery(new UserListCriteria() { Id = userId }).FirstOrDefaultAsync();
 
                 if (Equals(userQueryCommand, null))
                     return null;

@@ -9,6 +9,7 @@ using Coengineer.Portal.Shared;
 using Coengineer.Portal.Administration.DataLayer;
 using System.Linq;
 using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.Domain
 {
@@ -129,9 +130,9 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var userList = await Task.Run(() => _userQuery
+                var userList = await _userQuery
                     .GetQuery(new UserListCriteria() { AvailableForApprover = true })
-                    .ToList());
+                    .ToListAsync();
                 var totalCount = _userQuery.GetTotalCount();
 
                 return Response<List<UserDto>>.Success(userList, totalCount);

@@ -43,9 +43,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     (() => !string.IsNullOrWhiteSpace(_criteria.UserName),
                         _criteria.UserName, user => user.FirstName),
                     (() => !string.IsNullOrWhiteSpace(_criteria.UserName),
-                        _criteria.UserName, user => user.LastName),
-                    (() => !string.IsNullOrWhiteSpace(_criteria.PositionName),
-                        _criteria.PositionName, user => user.Position.Name))
+                        _criteria.UserName, user => user.LastName))
                 .ConditionalWhere(() => !_criteria.Emails.IsNullOrEmpty(),
                     user => _criteria.Emails.Contains(user.Email))
                 .AsNoTracking()

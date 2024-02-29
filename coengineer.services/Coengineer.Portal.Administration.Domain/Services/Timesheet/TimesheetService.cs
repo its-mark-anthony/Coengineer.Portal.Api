@@ -176,7 +176,7 @@ namespace Coengineer.Portal.Administration.Domain
                 criteria.UserId ??= UserContext.UserId;
 
                 // Get all timesheet
-                var timesheetOverdueSummary = await Task.Run(() => _overdueQuery
+                var timesheetOverdueSummary = _overdueQuery
                     .SkipPagination()
                     .SkipCount()
                     .GetQuery(new TimesheetOverdueCriteria
@@ -185,7 +185,7 @@ namespace Coengineer.Portal.Administration.Domain
                     DateFrom = criteria.DateFrom,
                     DateTo = criteria.DateTo,
                     WeekStartEntry = criteria.WeekStartEntry,
-                }).FirstOrDefault());
+                }).FirstOrDefault();
 
                 if (timesheetOverdueSummary != null)
                 {
@@ -303,8 +303,8 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var timesheet = await Task.Run(() => _query.GetQuery(
-                    new TimesheetCriteria() { Id = id }).FirstOrDefault());
+                var timesheet = await _query.GetQuery(
+                    new TimesheetCriteria() { Id = id }).FirstOrDefaultAsync();
                 if (timesheet == null)
                     return Response<TimesheetDto>.UnprocessableEntityError(
                         Resource.GetString(CoreResource.EntityNotFound, id));
@@ -391,7 +391,7 @@ namespace Coengineer.Portal.Administration.Domain
                         Resource.GetString(CoreResource.RequestUnauthorized));
 
                 var summaryCriteria = Mapper.Map<TimesheetStatusMonthCriteria>(criteria);
-                var summary = await Task.Run(() => _statusMonthQuery.GetQuery(summaryCriteria).ToList());
+                var summary = _statusMonthQuery.GetQuery(summaryCriteria).ToList();
                 var totalCount = _statusMonthQuery.GetTotalCount();
 
                 return Response<List<TimesheetStatusDto>>.Success(summary, totalCount);

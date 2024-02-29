@@ -98,7 +98,7 @@ namespace Coengineer.Portal.Administration.Domain
                     holidayList.AddRange(companyHoliday);
             }
 
-            return await Task.Run(() => Response<List<HolidayDto>>.Success(holidayList, holidayList.Count));
+            return Response<List<HolidayDto>>.Success(holidayList, holidayList.Count);
         }
 
         public async Task<Response<List<CompanyHolidayDto>>> GetCompanyHolidaysAsync(Guid? companyId = null)

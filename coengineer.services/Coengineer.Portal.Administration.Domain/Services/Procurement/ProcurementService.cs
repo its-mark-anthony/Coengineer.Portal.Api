@@ -346,8 +346,8 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var criteria = new ProcurementItemListCriteria { Id = lineItemId, ProcurementId = procurementId };
-                var lineItem = await Task.Run(() => _lineItemQuery
-                    .GetQuery(criteria).FirstOrDefault());
+                var lineItem = await _lineItemQuery
+                    .GetQuery(criteria).FirstOrDefaultAsync();
                 if (lineItem == null)
                 {
                     Logger.LogError("Procurement line item with ID: {lineItemId} is not found.", lineItemId);
@@ -748,9 +748,9 @@ namespace Coengineer.Portal.Administration.Domain
         private async Task SendNotification(ProcurementLineItemDto beforeChangeLineItem)
         {
             // Get Changes on Patch
-            var patchChanges = await Task.Run(() => lineItemPatchChangesQuery
+            var patchChanges = lineItemPatchChangesQuery
                 .GetQuery(new ProcurementItemPatchChangesQueryFilter { BeforeChangeLineItemData = beforeChangeLineItem })
-                .FirstOrDefault());
+                .FirstOrDefault();
 
             // If status is changed
             if (patchChanges.IsStatusChanged && !patchChanges.NotificationEmails.IsNullOrEmpty())

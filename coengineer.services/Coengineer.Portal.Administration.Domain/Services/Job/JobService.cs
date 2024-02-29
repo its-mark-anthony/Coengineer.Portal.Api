@@ -8,6 +8,7 @@ using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Config;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using NodaTime;
 
@@ -59,8 +60,8 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var listCriteria = Mapper.Map<JobsListCriteria>(criteria);
-                var jobs = await Task.Run(() => _jobsQuery
-                    .GetQuery(listCriteria).ToList());
+                var jobs = await _jobsQuery
+                    .GetQuery(listCriteria).ToListAsync();
                 var totalCount = _jobsQuery.GetTotalCount();
 
                 return Response<List<JobDto>>.Success(jobs, totalCount);

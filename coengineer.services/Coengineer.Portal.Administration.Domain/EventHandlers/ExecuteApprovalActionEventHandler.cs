@@ -3,6 +3,7 @@ using Coengineer.Portal.Core;
 using Coengineer.Portal.EventBus;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
 using NodaTime;
 using System;
 using System.Linq;
@@ -100,8 +101,8 @@ namespace Coengineer.Portal.Administration.Domain
                 if (string.IsNullOrEmpty(email))
                     return null;
 
-                var userQueryCommand = await Task.Run(() => _userQuery
-                    .GetQuery(new UserListCriteria() { IgnoreCaseEmail = email }).FirstOrDefault());
+                var userQueryCommand = await _userQuery
+                    .GetQuery(new UserListCriteria() { IgnoreCaseEmail = email }).FirstOrDefaultAsync();
 
                 if (Equals(userQueryCommand, null))
                     return null;

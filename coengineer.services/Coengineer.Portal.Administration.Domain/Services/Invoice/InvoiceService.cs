@@ -2,6 +2,9 @@
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
+using Coengineer.Portal.FeatureManagement;
+using Coengineer.Portal.Mailer;
+using Coengineer.Portal.Mailer.Email;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
@@ -9,6 +12,7 @@ using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.Domain
@@ -16,8 +20,12 @@ namespace Coengineer.Portal.Administration.Domain
     public class InvoiceService
         : EntityServiceBase<AdministrationDbContext>, IInvoiceService
     {
+        private readonly IFeatureOperation featureOperation;
         private readonly IApprovalService _approvalService;
         private readonly IAttachmentService _attachmentService;
+        private readonly ISettingService settingService;
+        private readonly IEmailService emailService;
+        private readonly IUserService userService;
 
         private readonly IInvoiceListQuery _invoicelistQuery;
         private readonly IInvoiceLineItemQuery _lineItemQuery;
@@ -37,8 +45,12 @@ namespace Coengineer.Portal.Administration.Domain
             IMapper mapper,
             ILogger<InvoiceService> logger,
 
+            IFeatureOperation featureOperation,
             IApprovalService approvalService,
             IAttachmentService attachmentService,
+            ISettingService settingService,
+            IEmailService emailService,
+            IUserService userService,
 
             IInvoiceListQuery invoicelistQuery,
             IInvoiceLineItemQuery lineItemQuery,
@@ -54,8 +66,12 @@ namespace Coengineer.Portal.Administration.Domain
             IInvoiceStatusHistoryCreateCommand statusHistoryCreateCommand)
             : base(context, context.UserContext, mapper, logger)
         {
+            this.featureOperation = featureOperation;
             _approvalService = approvalService;
             _attachmentService = attachmentService;
+            this.settingService = settingService;
+            this.emailService = emailService;
+            this.userService = userService;
 
             _invoicelistQuery = invoicelistQuery;
             _lineItemQuery = lineItemQuery;
@@ -271,6 +287,16 @@ namespace Coengineer.Portal.Administration.Domain
                         EntityUserId = UserContext.UserId,
                     });
 
+                var companySettingResponse = await settingService.GetCompanySettingAsync();
+                if (companySettingResponse.Succeeded)
+                {
+                    var settingCompany = companySettingResponse.Data;
+                    if (settingCompany != null && !settingCompany.Value.InvoiceUserIds.IsNullOrEmpty())
+                    {
+                        await SendNotification(invoice, settingCompany.Value.InvoiceUserIds);
+                    }
+                }
+
                 return Response<IdResponseDto>.Success(new IdResponseDto { Id = invoice.Id });
             }
             catch (Exception ex)
@@ -329,8 +355,8 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var criteria = new InvoiceItemListCriteria { Id = lineItemId, InvoiceId = invoiceId };
-                var invoiceLineItem = await Task.Run(() => _lineItemQuery
-                    .GetQuery(criteria).FirstOrDefault());
+                var invoiceLineItem = await _lineItemQuery
+                    .GetQuery(criteria).FirstOrDefaultAsync();
 
                 return Response<InvoiceLineItemDto>.Success(invoiceLineItem);
             }
@@ -493,6 +519,55 @@ namespace Coengineer.Portal.Administration.Domain
                 Logger.LogError(ex, $"Error on obtaining invoice summary, InvoiceId:{id}");
                 return Response<InvoiceDetailSummaryDto>.BadRequestError(
                     $"Error on obtaining invoice summary with id: {id}.");
+            }
+        }
+        #endregion
+
+        #region Private Methods
+        private async Task SendNotification(Invoice invoice, IEnumerable<Guid> invoiceUserIds)
+        {
+            // If status is changed
+            var featureFlags = await featureOperation.GetEnabledFeaturesAsync(UserContext.Email);
+            if (featureFlags.Any(flag => flag == "enable_invoice_raised_notification"))
+            {
+
+                var usersResponse = await userService.GetUsersAsync(new UsersCriteriaDto
+                {
+                    Ids = invoiceUserIds.ToList()
+                });
+                if (!usersResponse.Succeeded)
+                {
+                    Logger.LogError("Error while retrieving users for invoice notification.");
+                    return;
+                }
+
+                var contentList = new Dictionary<string, string>
+                {
+                    { "order_reference", invoice.OrderReference},
+                    { "description", invoice.Title},
+                    { "invoice_number", invoice.InvoiceNo },
+                    { "client", invoice.Vendor != null ? invoice.Vendor.Name : invoice.InvoiceTo },
+                    { "invoice_date", invoice.InvoiceDate.Value.ToString(ApiConstants.DefaultDateFormat) },
+                    { "payment_date", invoice.PaymentDate.Value.ToString(ApiConstants.DefaultDateFormat) },
+                    { "amount", invoice.LineItems.Sum(item => item.UnitPrice * item.Quantity).ToString("F")},
+                    { "processed_by", UserContext.FullName},
+                };
+
+                // [Portal] (Order Reference) - Title
+                var emailSubject = new StringBuilder();
+                emailSubject.AppendFormat("[{0}] ({1}) - {2}",
+                    ApiConstants.EmailSubjectPortal,
+                    invoice.OrderReference,
+                    invoice.Title);
+
+                var updateStatus = new EmailMessage(
+                    EmailType.InvoiceRaised,
+                    usersResponse.Data.Select(u => u.Email).ToList(),
+                    emailSubject.ToString(),
+                    contentList, null);
+
+                // Send Notification Update to subscribe users
+                await emailService.SendEmailAsync(updateStatus);
             }
         }
         #endregion
