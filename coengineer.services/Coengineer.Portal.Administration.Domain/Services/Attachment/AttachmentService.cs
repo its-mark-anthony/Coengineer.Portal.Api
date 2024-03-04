@@ -122,7 +122,9 @@ namespace Coengineer.Portal.Administration.Domain
                 uploadPayload.Content);
                 if (!storageInfo.Succeeded)
                 {
-
+                    var message = $"Error uploading attachment to the cloud. Filename:{uploadPayload.FileName}";
+                    Logger.LogError("{error_message}", message);
+                    return Response<AttachmentDto>.UnprocessableEntityError(new Error(ErrorCode.UnprocessableEntity, message));
                 }
 
                 var commandModel = Mapper.Map<AttachmentSaveCommandModel>(uploadPayload);
