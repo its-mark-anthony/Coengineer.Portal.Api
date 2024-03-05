@@ -31,7 +31,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 InvoiceNo = _cmd.InvoiceNo, //GenerateOrderNo(),
                 OrderReference = _cmd.OrderReference,
                 InvoiceDate = _cmd.InvoiceDate,
-                PaymentDate = _cmd.PaymentDate ?? _cmd.InvoiceDate?.AddDays(30),
+                PaymentDate = _cmd.PaymentDate,
                 Retention = _cmd.Retention,
                 EntityId = _cmd.EntityId,
                 EntityType = _cmd.EntityType,

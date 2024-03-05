@@ -28,6 +28,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             _invoice.Title = _cmd.Title;
             _invoice.PaymentDate = _cmd.PaymentDate;
+            _invoice.InvoiceDate = _cmd.InvoiceDate;
             _invoice.OrderReference = _cmd.OrderReference;
             _invoice.Retention = _cmd.Retention;
 
@@ -104,6 +105,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public string Title { get; set; }
         public string OrderReference { get; set; }
         public DateOnly? PaymentDate { get; set; }
+        public DateOnly? InvoiceDate { get; set; }
         public decimal? Retention { get; set; }
 
         public InvoiceVendorSaveDto InvoiceVendorDetails { get; set; }
