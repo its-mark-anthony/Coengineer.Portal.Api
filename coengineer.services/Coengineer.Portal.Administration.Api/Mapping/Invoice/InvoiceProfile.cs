@@ -18,10 +18,7 @@ namespace Coengineer.Portal.Administration.Api
             CreateMap<InvoiceLineItemSaveDto, InvoiceLineItemCreateCommandModel>(MemberList.Destination);
             CreateMap<InvoiceLineItemSaveDto, InvoiceLineItemUpdateCommandModel>(MemberList.Destination);
 
-            CreateMap<InvoicePatchDto, Invoice>(MemberList.Destination)
-                .ForPath(destination => destination.PaymentDate,
-                    opt => opt.MapFrom(source => source.InvoiceDate.Value.AddDays(30)))
-                .ForPatchableMembers();
+            CreateMap<InvoicePatchDto, Invoice>(MemberList.Destination).ForPatchableMembers();
             CreateMap<InvoiceLineItemPatchDto, InvoiceLineItem>(MemberList.Destination).ForPatchableMembers();
 
             CreateMap<InvoiceVendorSaveDto, InvoiceVendor>(MemberList.Destination)
