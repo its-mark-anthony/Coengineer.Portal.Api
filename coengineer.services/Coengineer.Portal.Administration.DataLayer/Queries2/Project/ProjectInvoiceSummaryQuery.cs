@@ -61,9 +61,9 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 new ProjectInvoiceSummaryDto
                 {
-                    OriginalContractValue = projects.Sum(p => p.TotalContractValue) ?? 0M,
+                    OriginalContractValue = projects.Sum(p => p.ContractValue) ?? 0M,
                     Variations = projects.Sum(p => p.Variation) ?? 0M,
-                    AdjustedContractValue = projects.Sum(p => p.ContractValue) ?? 0M,
+                    AdjustedContractValue = projects.Sum(p => p.TotalContractValue) ?? 0M,
                     MaxRetention = projects.Sum(p => p.Retention) ?? 0M,
                     InvoiceToDate = query.Where(i => raisedInvoiceStatus
                             .Contains(i.ApprovalHistories.Where(h => h.BatchNumber == i.ApprovalHistories.Max(ah => ah.BatchNumber))
