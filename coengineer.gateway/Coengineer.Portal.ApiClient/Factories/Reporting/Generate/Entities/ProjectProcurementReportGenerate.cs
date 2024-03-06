@@ -102,10 +102,10 @@ namespace Coengineer.Portal.ApiClient
                 htmlContent = htmlContent.Replace("{{order_no}}", procurements.OrderNo);
                 htmlContent = htmlContent.Replace("{{reference}}", procurements.Description);
                 htmlContent = htmlContent.Replace("{{table_line_items}}", ConvertLineItemsToTable(procurements.LineItems, procurements.Currency.Code));
-                htmlContent = htmlContent.Replace("{{sub_total_amount}}", procurements.SubTotalAmount.ToString("#,##0.00"));
+                htmlContent = htmlContent.Replace("{{sub_total_amount}}", procurements.SubTotalAmount.ToString("N3"));
                 htmlContent = htmlContent.Replace("{{gst_percent}}", procurements.GSTPercent.ToString("0.##"));
-                htmlContent = htmlContent.Replace("{{total_gst_amount}}", procurements.TotalGSTAmount.ToString("#,##0.00"));
-                htmlContent = htmlContent.Replace("{{order_total_amount}}", procurements.OrderTotalAmount.ToString("#,##0.00"));
+                htmlContent = htmlContent.Replace("{{total_gst_amount}}", procurements.TotalGSTAmount.ToString("N3"));
+                htmlContent = htmlContent.Replace("{{order_total_amount}}", procurements.OrderTotalAmount.ToString("N3"));
                 htmlContent = htmlContent.Replace("{{currency_code}}", procurements.Currency.Code);
                 htmlContent = htmlContent.Replace("{{delivery_to_street}}", procurements.Delivery.Address.Street);
                 htmlContent = htmlContent.Replace("{{delivery_to_city}}", procurements.Delivery.Address.City);
@@ -153,9 +153,9 @@ namespace Coengineer.Portal.ApiClient
             foreach (ProcurementLineItemDto item in lineItems)
                 content.AppendFormat("<tr><td class=\"description\">{0}</td><td class=\"quantity\">{1}</td><td class=\"price\">{2}</td><td class=\"amount\">{3}</td></tr>",
                     item.DisplayedItem,
-                    item.Quantity.ToString("0.00"),
-                    item.UnitPrice.ToString("#,##0.00"),
-                    item.TotalAmount.ToString("#,##0.00"));
+                    item.Quantity.ToString("F3"),
+                    item.UnitPrice.ToString("N3"),
+                    item.TotalAmount.ToString("N3"));
 
             return content.ToString();
         }
