@@ -13,7 +13,7 @@ image:
 service:
   type: ClusterIP
   clusterPort: 80 # Expose port from kubernetes cluster
-  containerPort: 80 # Target container port
+  containerPort: 8080 # Target container port
 
 ingress:
   enabled: true
@@ -69,7 +69,7 @@ administration:
   imageName: coengineercontainerregistry.azurecr.io/coengineer/portal-administration-api
   imagePullPolicy: Always
   clusterPort: 6000
-  containerPort: 80
+  containerPort: 8080
 
 engineeringdb:
   name: "portal-engineeringdb-api"
@@ -78,7 +78,7 @@ engineeringdb:
   imageName: coengineercontainerregistry.azurecr.io/coengineer/portal-engineeringdb-api
   imagePullPolicy: Always
   clusterPort: 7000
-  containerPort: 80
+  containerPort: 8080
 
 auth:
   name: "portal-auth-api"
@@ -86,7 +86,7 @@ auth:
   imageName: coengineercontainerregistry.azurecr.io/coengineer/portal-auth-api
   imagePullPolicy: Always
   clusterPort: 8000
-  containerPort: 80
+  containerPort: 8080
   ingress:
     enabled: true
     annotations:
