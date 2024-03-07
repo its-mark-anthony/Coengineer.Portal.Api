@@ -1,11 +1,11 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net6.0</TargetFramework>
+    <TargetFramework>net8.0</TargetFramework>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Nager.Date" Version="1.33.1" />
+    <PackageReference Include="Nager.Date" Version="1.48.0" />
   </ItemGroup>
 
   <ItemGroup>
