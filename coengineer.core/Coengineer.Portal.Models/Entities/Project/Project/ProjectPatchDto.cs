@@ -42,6 +42,14 @@ namespace Coengineer.Portal.Models
 
         public decimal? ContractValue { get; set; } //Adjusted Contract Value
 
+        public string Abn { get; set; }
+
+        public string Trading_As { get; set; }
+
+        public Guid? PrincipalEngineerId { get; set; }
+
+        public Guid? TsApprovalPathId { get; set; }
+
         public ProjectApprovalPathSaveDto ApprovalPath { get; set; }
     }
 }

@@ -1,6 +1,8 @@
 ﻿using System;
 using System.ComponentModel;
 using Coengineer.Portal.Shared;
+using FluentValidation;
+
 using NodaTime;
 
 namespace Coengineer.Portal.Models
@@ -30,5 +32,19 @@ namespace Coengineer.Portal.Models
 
         [DefaultValue(Shared.BillingRate.None)]
         public BillingRate? BillingRate { get; set; }
+    }
+
+    public class ProjectCloneDtoValidator : AbstractValidator<ProjectCloneDto>
+    {
+        public ProjectCloneDtoValidator()
+        {
+            RuleFor(x => x.Name).NotEmpty();
+            RuleFor(x => x.StartDate).NotEmpty().WithMessage("Start Date is Required.");
+            RuleFor(x => x.EndDate).NotEmpty().WithMessage("End Date is Required.")
+                .GreaterThanOrEqualTo(x => x.StartDate.Value).WithMessage("End date must be after Start Date.")
+                .When(x => x.StartDate.HasValue);
+            RuleFor(x => x.Status).NotEmpty();
+            RuleFor(x => x.ContractModal).NotEmpty();
+        }
     }
 }

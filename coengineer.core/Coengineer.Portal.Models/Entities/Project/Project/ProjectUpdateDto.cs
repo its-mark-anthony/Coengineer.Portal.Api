@@ -1,7 +1,9 @@
 ﻿using System;
-using System.ComponentModel;
-using Coengineer.Portal.Shared;
+
+using FluentValidation;
 using NodaTime;
+
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
@@ -9,15 +11,12 @@ namespace Coengineer.Portal.Models
     {
         public string Name { get; set; }
 
-        [DefaultValue(null)]
         public string Description { get; set; }
 
         public string Code { get; set; }
 
-        [DefaultValue(null)]
         public Instant? StartDate { get; set; }
 
-        [DefaultValue(null)]
         public Instant? EndDate { get; set; }
 
         public ProjectStatus Status { get; set; }
@@ -26,22 +25,16 @@ namespace Coengineer.Portal.Models
 
         public ContractModal ContractModal { get; set; }
 
-        [DefaultValue(Shared.BillingRate.None)]
         public BillingRate? BillingRate { get; set; }
 
-        [DefaultValue(Shared.BillingType.None)]
         public BillingType? BillingType { get; set; }
 
-        [DefaultValue(0)]
         public decimal? TotalContractValue { get; set; } // Original Contract Value
 
-        [DefaultValue(null)]
         public Guid? ProjectManagerId { get; set; }
 
-        [DefaultValue(null)]
         public decimal? Cost { get; set; }
 
-        [DefaultValue(null)]
         public decimal? Billing { get; set; }
 
         public decimal? Retention { get; set; }
@@ -50,6 +43,35 @@ namespace Coengineer.Portal.Models
 
         public decimal? ContractValue { get; set; } //Adjusted Contract Value
 
+        public string Abn { get; set; }
+
+        public string Trading_As { get; set; }
+
+        public Guid? PrincipalEngineerId { get; set; }
+
+        public Guid? TsApprovalPathId { get; set; }
+
         public ProjectApprovalPathSaveDto ApprovalPath { get; set; }
+
+        public ProjectContactSaveDto ProjectContact { get; set; }
+        public ProjectContactSaveDto AccountContact { get; set; }
+    }
+
+    public class ProjectUpdateDtoValidator : AbstractValidator<ProjectUpdateDto>
+    {
+        public ProjectUpdateDtoValidator()
+        {
+            RuleFor(x => x.Name).NotEmpty();
+            RuleFor(x => x.Code).NotEmpty();
+            RuleFor(x => x.StartDate).NotEmpty().WithMessage("Start Date is Required");
+            RuleFor(x => x.EndDate).NotEmpty().WithMessage("End Date is Required")
+                .GreaterThanOrEqualTo(x => x.StartDate.Value).WithMessage("End date must be after Start Date")
+                .When(x => x.StartDate.HasValue);
+            RuleFor(x => x.Status).NotEmpty();
+            RuleFor(x => x.ClientId).NotEmpty();
+            RuleFor(x => x.ContractModal).NotEmpty();
+            RuleFor(x => x.ProjectContact).SetValidator(x => new ProjectContactSaveDtoValidator());
+            RuleFor(x => x.AccountContact).SetValidator(x => new ProjectContactSaveDtoValidator());
+        }
     }
 }

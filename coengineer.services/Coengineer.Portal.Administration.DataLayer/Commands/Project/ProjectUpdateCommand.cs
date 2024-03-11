@@ -49,6 +49,13 @@ namespace Coengineer.Portal.Administration.DataLayer
             _project.Retention = _cmd.Retention;
             _project.Variation = _cmd.Variation;
             _project.ContractValue = _cmd.ContractValue;
+            _project.Abn = _cmd.Abn;
+            _project.Trading_As = _cmd.Trading_As;
+            _project.PrincipalEngineerId = _cmd.PrincipalEngineerId;
+            _project.TsApprovalPathId = _cmd.TsApprovalPathId;
+
+            // Recreate the project contacts
+            _project.ProjectContacts = ApplyProjectContact(_project.ProjectContacts?.ToList());
 
             DbContext.UpdateRange(_project);
             _result.Id = _project.Id;
@@ -75,10 +82,63 @@ namespace Coengineer.Portal.Administration.DataLayer
             }
         }
 
+        public List<ProjectContact> ApplyProjectContact(List<ProjectContact> projectContacts)
+        {
+            projectContacts ??= new List<ProjectContact>();
+            foreach (var contact in projectContacts)
+            {
+                if (_cmd.ProjectContact != null && contact.Category == ProjectContactCategory.Main)
+                {
+                    contact.Name = _cmd.ProjectContact.Name;
+                    contact.Title = _cmd.ProjectContact.Title;
+                    contact.Email = _cmd.ProjectContact.Email;
+                    contact.PhoneNumber1 = _cmd.ProjectContact.PhoneNumber1;
+                    contact.PhoneNumber2 = _cmd.ProjectContact.PhoneNumber2;
+                }
+                else if (_cmd.AccountContact != null && contact.Category == ProjectContactCategory.Account)
+                {
+                    contact.Name = _cmd.AccountContact.Name;
+                    contact.Title = _cmd.AccountContact.Title;
+                    contact.Email = _cmd.AccountContact.Email;
+                    contact.PhoneNumber1 = _cmd.AccountContact.PhoneNumber1;
+                    contact.PhoneNumber2 = _cmd.AccountContact.PhoneNumber2;
+                }
+            }
+
+            if (_cmd.ProjectContact != null &&
+                !projectContacts.Any(c => c.Category == ProjectContactCategory.Main))
+            {
+                projectContacts.Add(new ProjectContact()
+                {
+                    Name = _cmd.ProjectContact.Name,
+                    Title = _cmd.ProjectContact.Title,
+                    Email = _cmd.ProjectContact.Email,
+                    PhoneNumber1 = _cmd.ProjectContact.PhoneNumber1,
+                    PhoneNumber2 = _cmd.ProjectContact.PhoneNumber2,
+                    Category = ProjectContactCategory.Main,
+                });
+            }
+            if (_cmd.AccountContact != null &&
+                !projectContacts.Any(c => c.Category == ProjectContactCategory.Account))
+            {
+                projectContacts.Add(new ProjectContact()
+                {
+                    Name = _cmd.AccountContact.Name,
+                    Title = _cmd.AccountContact.Title,
+                    Email = _cmd.AccountContact.Email,
+                    PhoneNumber1 = _cmd.AccountContact.PhoneNumber1,
+                    PhoneNumber2 = _cmd.AccountContact.PhoneNumber2,
+                    Category = ProjectContactCategory.Account,
+                });
+            }
+            return projectContacts;
+        }
+
         protected override bool ValidateModel()
         {
             var context = (DbContext as AdministrationDbContext);
             _project = context.Projects
+                .Include(p => p.ProjectContacts)
                 .SingleOrDefault(project => project.Id == _cmd.ProjectId);
 
             var exists = context.Projects.AsNoTracking()
@@ -135,5 +195,17 @@ namespace Coengineer.Portal.Administration.DataLayer
         public decimal? ContractValue { get; set; } //Adjusted Contract Value
 
         public ProjectApprovalPathSaveDto ApprovalPath { get; set; }
+
+        public string Abn { get; set; }
+
+        public string Trading_As { get; set; }
+
+        public Guid? PrincipalEngineerId { get; set; }
+
+        public Guid? TsApprovalPathId { get; set; }
+
+        public ProjectContactSaveDto ProjectContact { get; set; }
+        public ProjectContactSaveDto AccountContact { get; set; }
+
     }
 }

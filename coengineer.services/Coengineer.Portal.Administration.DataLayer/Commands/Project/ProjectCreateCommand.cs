@@ -26,6 +26,33 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         protected override async Task BuildCommandAsync()
         {
+            // Project Contacts
+            var projectContacts = new List<ProjectContact>();
+            if (_cmd.ProjectContact != null)
+            {
+                projectContacts.Add(new ProjectContact()
+                {
+                    Name = _cmd.ProjectContact.Name,
+                    Title = _cmd.ProjectContact.Title,
+                    Email = _cmd.ProjectContact.Email,
+                    PhoneNumber1 = _cmd.ProjectContact.PhoneNumber1,
+                    PhoneNumber2 = _cmd.ProjectContact.PhoneNumber2,
+                    Category = ProjectContactCategory.Main,
+                });
+            }
+            if (_cmd.AccountContact != null)
+            {
+                projectContacts.Add(new ProjectContact()
+                {
+                    Name = _cmd.AccountContact.Name,
+                    Title = _cmd.AccountContact.Title,
+                    Email = _cmd.AccountContact.Email,
+                    PhoneNumber1 = _cmd.AccountContact.PhoneNumber1,
+                    PhoneNumber2 = _cmd.AccountContact.PhoneNumber2,
+                    Category = ProjectContactCategory.Account,
+                });
+            }
+
             _createEntityRef = new Project()
             {
                 ClientId = _cmd.ClientId,
@@ -46,6 +73,11 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Retention = _cmd.Retention,
                 Variation = _cmd.Variation,
                 ContractValue = _cmd.ContractValue,
+                Abn = _cmd.Abn,
+                Trading_As = _cmd.Trading_As,
+                PrincipalEngineerId = _cmd.PrincipalEngineerId,
+                TsApprovalPathId = _cmd.TsApprovalPathId,
+                ProjectContacts = projectContacts.IsNullOrEmpty() ? null : projectContacts,
             };
 
             await DbContext.AddAsync(_createEntityRef);
@@ -125,5 +157,16 @@ namespace Coengineer.Portal.Administration.DataLayer
         public decimal? ContractValue { get; set; } //Adjusted Contract Value
 
         public ProjectApprovalPathSaveDto ApprovalPath { get; set; }
+
+        public string Abn { get; set; }
+
+        public string Trading_As { get; set; }
+
+        public Guid? PrincipalEngineerId { get; set; }
+
+        public Guid? TsApprovalPathId { get; set; }
+
+        public ProjectContactSaveDto ProjectContact { get; set; }
+        public ProjectContactSaveDto AccountContact { get; set; }
     }
 }

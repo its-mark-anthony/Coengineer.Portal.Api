@@ -45,6 +45,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ToList();
 
             var query = context.Projects.AsNoTracking()
+                .Include(p => p.ProjectContacts)
                 .ConditionalInclude(() => !(_criteria.IsListingOnly.HasValue && _criteria.IsListingOnly.Value),
                     project => project.Budgets, budget => budget.Task, task => task.TimesheetEntries)
                 .Include(project => project.EntityModuleApprovalPaths)

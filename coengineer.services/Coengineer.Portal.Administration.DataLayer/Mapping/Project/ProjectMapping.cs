@@ -94,8 +94,30 @@ namespace Coengineer.Portal.Administration.DataLayer
                             entity => entity.Id == project.ClientId)),
                 ProjectManager = ProjectManagerMapping.MapToProjectManagerDetailsDto(projectManagers?.FirstOrDefault(
                             entity => entity.Id == project.ProjectManagerId)),
+                Abn = project.Abn,
+                Trading_As = project.Trading_As,
+                PrincipalEngineer = UserMapping.MapToUserDto(projectManagers?.FirstOrDefault(
+                            entity => entity.Id == project.PrincipalEngineerId)?.User),
+                TsApprovalPathId = project.TsApprovalPathId,
+                ProjectContact = MapToProjectContactDto(project.ProjectContacts?.FirstOrDefault(
+                            entity => entity.Category == ProjectContactCategory.Main)),
+                AccountContact = MapToProjectContactDto(project.ProjectContacts?.FirstOrDefault(
+                            entity => entity.Category == ProjectContactCategory.Account)),
                 TenantId = project.TenantId,
                 CompanyId = project.CompanyId,
+            };
+        }
+
+        public static ProjectContactDto MapToProjectContactDto(ProjectContact projectContact)
+        {
+            return projectContact == null ? null : new ProjectContactDto
+            {
+                Id = projectContact.Id,
+                Name = projectContact.Name,
+                Title = projectContact.Title,
+                Email = projectContact.Email,
+                PhoneNumber1 = projectContact.PhoneNumber1,
+                PhoneNumber2 = projectContact.PhoneNumber2,
             };
         }
     }

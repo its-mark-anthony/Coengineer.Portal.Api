@@ -44,6 +44,14 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public decimal? ContractValue { get; set; } // Adjusted Contract Value
 
+        public string Abn { get; set; }
+
+        public string Trading_As { get; set; }
+
+        public Guid? PrincipalEngineerId { get; set; }
+
+        public Guid? TsApprovalPathId { get; set; }
+
         public virtual ICollection<ProjectTask> Tasks { get; set; }
 
         public virtual ICollection<ProjectBudget> Budgets { get; set; }
@@ -53,6 +61,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         public virtual ICollection<UserProject> UserProjects { get; set; }
 
         public virtual IEnumerable<EntityModuleApprovalPath> EntityModuleApprovalPaths { get; set; }
+
+        public virtual ICollection<ProjectContact> ProjectContacts { get; set; }
 
         /* Multi-Tenancy */ 
         public Guid TenantId { get; set; }
