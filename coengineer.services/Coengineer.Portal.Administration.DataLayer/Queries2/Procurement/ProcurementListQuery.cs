@@ -40,7 +40,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(procurement => procurement.VendorInvoices)
                 .Include(procurement => procurement.StatusHistories)
                 .ConditionalInclude(() => _criteria.IncludeDetails,
-                    procurement => procurement.Delivery)
+                    procurement => procurement.Contact)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     procurement => procurement.Id.Equals(_criteria.Id.Value))
                 .ConditionalWhere(() => !_criteria.ProjectIds.IsNullOrEmpty(),
@@ -179,7 +179,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .OrderBy(item => item.CreatedOn)
                     .Select(lineItem => ProcurementMapping.MapToProcurementLineItemDto(projectBudgets, lineItem))
                     .ToArray(),
-                Delivery = DeliveryMapping.MapToDeliveryDto(entity.Delivery),
+                Contact = ProcurementMapping.MapToProcurementContactDto(entity.Contact),
                 Vendor = ProcurementMapping.MapToProcurementVendorDto(entity.Vendor),
                 VendorInvoices = entity.VendorInvoices?
                     .Select(vendorInvoice => ProcurementMapping.MapToVendorInvoicesDto(vendorInvoice))

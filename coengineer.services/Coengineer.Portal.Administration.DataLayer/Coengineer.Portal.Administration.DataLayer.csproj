@@ -138,6 +138,7 @@
     <EmbeddedResource Include="Scripts\Approval\202402120130_Add-approval-histories-index.sql" />
     <EmbeddedResource Include="Scripts\Project\202402201207_Add-Retention-Variation-Contract-Value.sql" />
     <EmbeddedResource Include="Scripts\Project\202403051234_Add-project-contacts.sql" />
+    <EmbeddedResource Include="Scripts\Procurement\202403081328_Create-procurement-contact.sql" />
   </ItemGroup>
 
   <ItemGroup>

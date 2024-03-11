@@ -6,10 +6,6 @@ namespace Coengineer.Portal.Models
     {
         public ClientDto Client { get; set; }
 
-        public ProjectManagerDetailsDto ProjectManager { get; set; }
-
-        public UserDto User { get; set; }
-
         public ProjectContactDto ProjectContact { get; set; }
 
         public ProjectContactDto AccountContact { get; set; }
@@ -17,6 +13,8 @@ namespace Coengineer.Portal.Models
         public string Abn { get; set; }
 
         public string Trading_As { get; set; }
+
+        public UserDto ProjectManager { get; set; }
 
         public UserDto PrincipalEngineer { get; set; }
 

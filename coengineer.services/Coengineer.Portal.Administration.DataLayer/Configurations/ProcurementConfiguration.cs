@@ -21,10 +21,10 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .OnDelete(DeleteBehavior.NoAction);
 
             builder
-                .HasOne(procurement => procurement.Delivery)
+                .HasOne(procurement => procurement.Contact)
                 .WithOne()
-                .HasPrincipalKey<Delivery>(deliveryDetail => deliveryDetail.Id)
-                .HasForeignKey<Procurement>(procurement => procurement.DeliveryId)
+                .HasPrincipalKey<ProcurementContact>(contact => contact.Id)
+                .HasForeignKey<Procurement>(procurement => procurement.ContactId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             builder

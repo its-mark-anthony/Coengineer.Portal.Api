@@ -25,7 +25,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public virtual ICollection<ProcurementLineItem> LineItems { get; set; }
 
-        public Guid DeliveryId { get; set; }
+        public Guid ContactId { get; set; }
 
         public Guid VendorId { get; set; }
 
@@ -33,7 +33,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public virtual Currency Currency { get; set; }
 
-        public virtual Delivery Delivery { get; set; }
+        public virtual ProcurementContact Contact { get; set; }
 
         public virtual ProcurementVendor Vendor { get; set; }
 

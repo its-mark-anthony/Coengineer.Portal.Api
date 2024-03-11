@@ -211,5 +211,15 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [AuthorizePermission(PermissionCode.CurrencyView)]
         public async Task<IActionResult> GetCurrenciesAsync()
             => Ok(await _lookupService.GetCurrenciesAsync());
+
+        /// <summary>
+        /// Gets the list of delivery contacts
+        /// </summary>
+        [HttpGet]
+        [Route("lookup/deliveries")]
+        [ProducesResponseType(typeof(Response<List<DeliveryDto>>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.DeliveryView)]
+        public async Task<IActionResult> GetDeliveriesAsync([FromQuery] DeliveryCriteriaDto criteria)
+            => Ok(await _lookupService.GetDeliveriesAsync(criteria));
     }
 }

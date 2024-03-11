@@ -14,17 +14,14 @@ namespace Coengineer.Portal.Administration.DataLayer
         IDbCommand2<ProcurementCreateCommandModel, Procurement>
     { }
 
-    public class ProcurementCreateCommand :
-        DbCommandBase2<ProcurementCreateCommandModel, Procurement>,
+    public class ProcurementCreateCommand(AdministrationDbContext dbContext) :
+        DbCommandBase2<ProcurementCreateCommandModel, Procurement>(dbContext, dbContext.UserContext),
         IProcurementCreateCommand
     {
         private ICollection<Procurement> _procurements;
         private Procurement _createEntityRef;
         private ProcurementVendor _procurementVendor;
-
-        public ProcurementCreateCommand(AdministrationDbContext dbContext)
-            : base(dbContext, dbContext.UserContext)
-        { }
+        private ProcurementContact _procurementContact;
 
         protected override async Task BuildCommandAsync()
         {
@@ -39,10 +36,12 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Description = _cmd.Description,
                 EntityId = _cmd.EntityId,
                 EntityType = _cmd.EntityType,
-                Delivery = DeliveryMapping.MapDeliverySaveDtotoDelivery(_cmd.Delivery),
                 VendorId = _procurementVendor == null ? Guid.Empty : _procurementVendor.Id,
                 Vendor = _procurementVendor == null ?
                     ProcurementMapping.MapProcurementVendorSaveDtoToVendor(_cmd.ProcurementVendorDetails) : null,
+                ContactId = _procurementContact == null ? Guid.Empty : _procurementContact.Id,
+                Contact = _procurementContact == null ?
+                    ProcurementMapping.MapProcurementContactSaveDtoToVendor(_cmd.ProcurementContactDetails) : null,
                 LineItems = CreateLineItems(),
                 Requestors = !_cmd.RequestorUserIds.IsNullOrEmpty() ? 
                     _cmd.RequestorUserIds.Select(userId => new ProcurementRequestor ()
@@ -53,31 +52,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 StatusHistories = new List<ProcurementStatusHistory>() {
                     new() { Status = ProcurementStatus.DraftInProgress }},
             };
-
-            // Update existing Delivery
-            if (!Equals(_cmd.Delivery?.Id, null) && _cmd.Delivery.Id != Guid.Empty)
-            {
-                var delivery = context.Deliveries
-                    .SingleOrDefault(delivery => delivery.Id == _cmd.Delivery.Id);
-                if (delivery != null)
-                {
-                    delivery = DeliveryMapping.MapDeliverySaveDtotoDelivery(_cmd.Delivery);
-                    await Task.Run(() => DbContext.UpdateRange(delivery));
-                }
-                _createEntityRef.DeliveryId = _cmd.Delivery.Id.Value;
-                _createEntityRef.Delivery = null;
-            }
-
-            // Update user name for User Id
-            if (!Equals(_cmd.Delivery?.ContactUserId, null))
-            {
-                var userInfo = context.Users
-                    .Where(user => user.Id == _cmd.Delivery.ContactUserId)
-                    .ToList();
-                if (!userInfo.IsNullOrEmpty())
-                    _createEntityRef.Delivery.ContactUserName = userInfo.FirstOrDefault()
-                        .GenerateDisplayName();
-            }
 
             await DbContext.AddAsync(_createEntityRef);
             _result = _createEntityRef;
@@ -107,6 +81,19 @@ namespace Coengineer.Portal.Administration.DataLayer
                     i.AddressCountry == _cmd.ProcurementVendorDetails.Address.Country &&
                     i.AddressState == _cmd.ProcurementVendorDetails.Address.State &&
                     i.AddressPostalCode == _cmd.ProcurementVendorDetails.Address.PostalCode)
+                .FirstOrDefault();
+
+            // If same information exists apply same Procurement Contact record
+            _procurementContact = context.ProcurementContacts
+                .Where(i => i.DeliveryId == _cmd.ProcurementContactDetails.DeliveryId &&
+                    i.Name == _cmd.ProcurementContactDetails.Name &&
+                    i.PhoneNumber == _cmd.ProcurementContactDetails.PhoneNumber &&
+                    i.Instruction == _cmd.ProcurementContactDetails.Instructions)
+                .Where(i => i.AddressStreet == _cmd.ProcurementContactDetails.Address.Street &&
+                    i.AddressCity == _cmd.ProcurementContactDetails.Address.City &&
+                    i.AddressCountry == _cmd.ProcurementContactDetails.Address.Country &&
+                    i.AddressState == _cmd.ProcurementContactDetails.Address.State &&
+                    i.AddressPostalCode == _cmd.ProcurementContactDetails.Address.PostalCode)
                 .FirstOrDefault();
 
             if (_cmd.EntityType == EntityType.Project)
@@ -186,8 +173,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public Guid EntityId { get; set; }
         public EntityType EntityType { get; set; }
-        public DeliverySaveDto Delivery { get; set; }
         public ProcurementVendorSaveDto ProcurementVendorDetails { get; set; }
+        public ProcurementContactSaveDto ProcurementContactDetails { get; set; }
         public IEnumerable<ProcurementLineItemCreateCommandModel> LineItems { get; set; }
     }
 }

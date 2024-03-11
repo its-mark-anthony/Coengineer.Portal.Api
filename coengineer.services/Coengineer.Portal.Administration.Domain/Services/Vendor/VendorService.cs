@@ -12,35 +12,28 @@ using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.Domain
 {
-    public class VendorService
-        : EntityServiceBase<AdministrationDbContext>, IVendorService
+    public class VendorService(
+        AdministrationDbContext context,
+        IMapper mapper,
+        ILogger<VendorService> logger,
+
+        IVendorQuery vendorQuery,
+
+        IVendorCreateCommand createCommand) 
+        : EntityServiceBase<AdministrationDbContext>(context, context.UserContext, mapper, logger), IVendorService
     {
-        private readonly IVendorQuery _vendorQuery;
-        private readonly IVendorCreateCommand createCommand;
-
-        public VendorService(
-            AdministrationDbContext context,
-            IMapper mapper,
-            ILogger<VendorService> logger,
-
-            IVendorQuery vendorQuery,
-
-            IVendorCreateCommand createCommand)
-            : base(context, context.UserContext, mapper, logger)
-        {
-            _vendorQuery = vendorQuery;
-            this.createCommand = createCommand;
-        }
+        private readonly IVendorQuery vendorQuery = vendorQuery;
+        private readonly IVendorCreateCommand createCommand = createCommand;
 
         public async Task<Response<List<VendorDto>>> GetVendorsAsync(VendorCriteriaDto criteria)
         {
             try
             {
                 var listingCriteria = Mapper.Map<VendorQueryCriteria>(criteria);
-                var vendors = await _vendorQuery
+                var vendors = await vendorQuery
                     .GetQuery(listingCriteria)
                     .ToListAsync();
-                var totalCount = _vendorQuery.GetTotalCount();
+                var totalCount = vendorQuery.GetTotalCount();
 
                 return Response<List<VendorDto>>.Success(vendors, totalCount);
             }
@@ -56,7 +49,7 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var vendor = await _vendorQuery
+                var vendor = await vendorQuery
                     .GetQuery(new VendorQueryCriteria() { Id = id })
                     .FirstOrDefaultAsync();
                 if (vendor == null)

@@ -18,8 +18,8 @@ namespace Coengineer.Portal.Models
         [DisplayName("Description")]
         public string Description { get; set; }
 
-        [DisplayName("Delivery")]
-        public DeliveryDto Delivery { get; set; }
+        [DisplayName("Contact")]
+        public ProcurementContactDto Contact { get; set; }
 
         [DisplayName("Vendor")]
         public ProcurementVendorDto Vendor { get; set; }

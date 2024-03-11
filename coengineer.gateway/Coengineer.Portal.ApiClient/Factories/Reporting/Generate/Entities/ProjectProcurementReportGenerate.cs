@@ -107,14 +107,14 @@ namespace Coengineer.Portal.ApiClient
                 htmlContent = htmlContent.Replace("{{total_gst_amount}}", procurements.TotalGSTAmount.ToString("N3"));
                 htmlContent = htmlContent.Replace("{{order_total_amount}}", procurements.OrderTotalAmount.ToString("N3"));
                 htmlContent = htmlContent.Replace("{{currency_code}}", procurements.Currency.Code);
-                htmlContent = htmlContent.Replace("{{delivery_to_street}}", procurements.Delivery.Address.Street);
-                htmlContent = htmlContent.Replace("{{delivery_to_city}}", procurements.Delivery.Address.City);
-                htmlContent = htmlContent.Replace("{{delivery_to_state}}", procurements.Delivery.Address.State);
-                htmlContent = htmlContent.Replace("{{delivery_to_postalcode}}", procurements.Delivery.Address.PostalCode);
-                htmlContent = htmlContent.Replace("{{delivery_to_country}}", procurements.Delivery.Address.Country);
-                htmlContent = htmlContent.Replace("{{delivery_contact_name}}", procurements.Delivery.ContactUserName);
-                htmlContent = htmlContent.Replace("{{delivery_contact_number}}", procurements.Delivery.ContactPhone);
-                htmlContent = htmlContent.Replace("{{delivery_instructions}}", procurements.Delivery.Instructions);
+                htmlContent = htmlContent.Replace("{{delivery_to_street}}", procurements.Contact.Address.Street);
+                htmlContent = htmlContent.Replace("{{delivery_to_city}}", procurements.Contact.Address.City);
+                htmlContent = htmlContent.Replace("{{delivery_to_state}}", procurements.Contact.Address.State);
+                htmlContent = htmlContent.Replace("{{delivery_to_postalcode}}", procurements.Contact.Address.PostalCode);
+                htmlContent = htmlContent.Replace("{{delivery_to_country}}", procurements.Contact.Address.Country);
+                htmlContent = htmlContent.Replace("{{delivery_contact_name}}", procurements.Contact.Name);
+                htmlContent = htmlContent.Replace("{{delivery_contact_number}}", procurements.Contact.PhoneNumber);
+                htmlContent = htmlContent.Replace("{{delivery_instructions}}", procurements.Contact.Instruction);
             }
 
             return htmlContent;
@@ -128,7 +128,7 @@ namespace Coengineer.Portal.ApiClient
                 OrderDate = procurement.OrderDate,
                 DeliveryDate = procurement.DeliveryDate,
                 Description = procurement.Description,
-                Delivery = procurement.Delivery,
+                Contact = procurement.Contact,
                 Vendor = procurement.Vendor,
                 GSTPercent = procurement.IsApplyGst ? procurement.TaxPercent : 0M,
                 LineItems = procurement.LineItems,

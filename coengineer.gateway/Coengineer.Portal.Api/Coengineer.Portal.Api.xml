@@ -364,20 +364,41 @@
             <summary>
             Delivery controller class
             </summary>
+            <param name="mapper">Data mapper</param>
+            <param name="logger">Data logger</param>
+            <param name="apiDeliveryService">API Deliveries Service</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.DeliveriesController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.DeliveriesController},Coengineer.Portal.ApiClient.IApiDeliveryService)">
             <summary>
-            Constructor
+            Delivery controller class
             </summary>
             <param name="mapper">Data mapper</param>
             <param name="logger">Data logger</param>
             <param name="apiDeliveryService">API Deliveries Service</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.DeliveriesController.PatchAsync(System.Guid,Coengineer.Portal.Models.DeliveryPatchDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.DeliveriesController.GetDeliveriesAsync(Coengineer.Portal.Models.DeliveryCriteriaDto)">
+            <summary>
+            Get the list of delivery contacts
+            </summary>
+            <param name="criteria">Search Criteria</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.DeliveriesController.GetDeliveryAsync(System.Guid)">
+            <summary>
+            Gets the delivery contact details by id
+            </summary>
+            <param name="id">Id of the entity to obtain.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.DeliveriesController.PatchDeliveryAsync(System.Guid,Coengineer.Portal.Models.DeliveryPatchDto)">
             <summary>
             Patches the Delivery by id
             </summary>
             <param name="id">Id of the target entity to be patched.</param>
+            <param name="payload">Payload to patched the entity.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.DeliveriesController.CreateDeliveryAsync(Coengineer.Portal.Models.DeliveryCreateDto)">
+            <summary>
+            Create delivery contact
+            </summary>
             <param name="payload">Payload to patched the entity.</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.DepartmentsController">
@@ -1020,6 +1041,11 @@
         <member name="M:Coengineer.Portal.Api.Controllers.LookupController.GetCurrenciesAsync">
             <summary>
             Gets the list of currencies
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.LookupController.GetDeliveriesAsync(Coengineer.Portal.Models.DeliveryCriteriaDto)">
+            <summary>
+            Gets the list of Delivery Contacts
             </summary>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.PositionsController">

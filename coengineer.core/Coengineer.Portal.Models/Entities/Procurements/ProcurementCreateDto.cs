@@ -24,7 +24,7 @@ namespace Coengineer.Portal.Models
             RuleFor(x => x.DeliveryDate).NotEmpty()
                 .GreaterThanOrEqualTo(x => x.OrderDate).WithMessage("Delivery Date must be after Order Date");
             RuleFor(x => x.ProcurementVendorDetails).SetValidator(x => new ProcurementVendorSaveDtoValidator());
-            RuleFor(x => x.Delivery).SetValidator(x => new DeliverySaveDtoValidator());
+            RuleFor(x => x.ProcurementContactDetails).SetValidator(new ProcurementContactSaveDtoValidator());
             RuleForEach(x => x.LineItems).SetValidator(x => new ProcurementLineItemSaveDtoValidator());
             RuleFor(x => x.CurrencyId).NotEmpty().NotEqual(Guid.Empty);
         }

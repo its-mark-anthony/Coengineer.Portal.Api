@@ -90,5 +90,44 @@ namespace Coengineer.Portal.Administration.DataLayer
                 FileUrl = vendorInvoice.FileUrl,
             };
         }
+
+        /* Procurement Contact */
+        public static ProcurementContactDto MapToProcurementContactDto(ProcurementContact contact)
+        {
+            return contact == null ? null : new ProcurementContactDto
+            {
+                Id = contact.Id,
+                DeliveryId = contact.DeliveryId,
+                Name = contact.Name,
+                PhoneNumber = contact.PhoneNumber,
+                Instruction = contact.Instruction,
+                Address = new Address
+                {
+                    Street = contact.AddressStreet,
+                    City = contact.AddressCity,
+                    State = contact.AddressState,
+                    Country = contact.AddressCountry,
+                    PostalCode = contact.AddressPostalCode,
+                }
+            };
+        }
+
+        public static ProcurementContact MapProcurementContactSaveDtoToVendor(ProcurementContactSaveDto entity)
+        {
+            return entity == null ? null : new ProcurementContact
+            {
+                Id = Guid.Empty,
+                DeliveryId = entity.DeliveryId,
+                Name = entity.Name,
+                PhoneNumber = entity.PhoneNumber,
+                Instruction = entity.Instructions,
+                AddressStreet = entity.Address?.Street,
+                AddressCity = entity.Address?.City,
+                AddressState = entity.Address?.State,
+                AddressCountry = entity.Address?.Country,
+                AddressPostalCode = entity.Address?.PostalCode
+            };
+        }
+
     }
 }

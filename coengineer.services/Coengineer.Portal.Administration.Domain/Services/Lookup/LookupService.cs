@@ -13,73 +13,55 @@ using Coengineer.Portal.Caching;
 
 namespace Coengineer.Portal.Administration.Domain
 {
-    public class LookupService
-        : EntityServiceBase<AdministrationDbContext>, ILookupService
+    public class LookupService(
+        AdministrationDbContext context,
+        IMapper mapper,
+        ILogger<LookupService> logger,
+        ICacheOperation cacheOperation,
+        IApprovalPathListQuery approvalPathQuery,
+        IClientQuery clientQuery,
+        IProjectClientContractListQuery contractQuery,
+        IDepartmentListQuery departmentQuery,
+        IPositionListQuery positionQuery,
+        IProjectBudgetListQuery projectBudgetQuery,
+        IProjectListQuery projectQuery,
+        IProjectTaskListQuery projectTaskQuery,
+        IProjectClientPurchaseOrderListQuery purchaseOrderQuery,
+        IUserListQuery userQuery,
+        IContactListQuery contactQuery,
+        IVendorQuery vendorQuery,
+        ICurrencyQuery currencyQuery,
+        IProjectUserFavoriteQuery projectUserFavoriteQuery,
+        IDeliveryQuery deliveryQuery)
+        : EntityServiceBase<AdministrationDbContext>(context, context.UserContext, mapper, logger), ILookupService
     {
-        private readonly ICacheOperation _cacheOperation;
+        private readonly ICacheOperation cacheOperation = cacheOperation;
 
-        private readonly IApprovalPathListQuery _approvalPathQuery;
-        private readonly IClientQuery _clientQuery;
-        private readonly IProjectClientContractListQuery _contractQuery;
-        private readonly IDepartmentListQuery _departmentQuery;
-        private readonly IPositionListQuery _positionQuery;
-        private readonly IProjectBudgetListQuery _projectBudgetQuery;
-        private readonly IProjectListQuery _projectQuery;
-        private readonly IProjectTaskListQuery _projectTaskQuery;
-        private readonly IProjectClientPurchaseOrderListQuery _purchaseOrderQuery;
-        private readonly IUserListQuery _userQuery;
-        private readonly IContactListQuery _contactQuery;
-        private readonly IVendorQuery _vendorQuery;
-        private readonly ICurrencyQuery currencyQuery;
-        private readonly IProjectUserFavoriteQuery projectUserFavoriteQuery;
-
-        public LookupService(
-            AdministrationDbContext context,
-            IMapper mapper,
-            ILogger<LookupService> logger,
-            ICacheOperation cacheOperation,
-            IApprovalPathListQuery approvalPathQuery,
-            IClientQuery clientQuery,
-            IProjectClientContractListQuery contractQuery,
-            IDepartmentListQuery departmentQuery,
-            IPositionListQuery positionQuery,
-            IProjectBudgetListQuery projectBudgetQuery,
-            IProjectListQuery projectQuery,
-            IProjectTaskListQuery projectTaskQuery,
-            IProjectClientPurchaseOrderListQuery purchaseOrderQuery,
-            IUserListQuery userQuery,
-            IContactListQuery contactQuery,
-            IVendorQuery vendorQuery,
-            ICurrencyQuery currencyQuery,
-            IProjectUserFavoriteQuery projectUserFavoriteQuery)
-            : base(context, context.UserContext, mapper, logger)
-        {
-            _cacheOperation = cacheOperation;
-            _approvalPathQuery = approvalPathQuery;
-            _clientQuery = clientQuery;
-            _contractQuery = contractQuery;
-            _departmentQuery = departmentQuery;
-            _positionQuery = positionQuery;
-            _projectBudgetQuery = projectBudgetQuery;
-            _projectQuery = projectQuery;
-            _projectTaskQuery = projectTaskQuery;
-            _purchaseOrderQuery = purchaseOrderQuery;
-            _userQuery = userQuery;
-            _contactQuery = contactQuery;
-            _vendorQuery = vendorQuery;
-            this.currencyQuery = currencyQuery;
-            this.projectUserFavoriteQuery = projectUserFavoriteQuery;
-        }
+        private readonly IApprovalPathListQuery approvalPathQuery = approvalPathQuery;
+        private readonly IClientQuery clientQuery = clientQuery;
+        private readonly IProjectClientContractListQuery contractQuery = contractQuery;
+        private readonly IDepartmentListQuery departmentQuery = departmentQuery;
+        private readonly IPositionListQuery positionQuery = positionQuery;
+        private readonly IProjectBudgetListQuery projectBudgetQuery = projectBudgetQuery;
+        private readonly IProjectListQuery projectQuery = projectQuery;
+        private readonly IProjectTaskListQuery projectTaskQuery = projectTaskQuery;
+        private readonly IProjectClientPurchaseOrderListQuery purchaseOrderQuery = purchaseOrderQuery;
+        private readonly IUserListQuery userQuery = userQuery;
+        private readonly IContactListQuery contactQuery = contactQuery;
+        private readonly IVendorQuery vendorQuery = vendorQuery;
+        private readonly ICurrencyQuery currencyQuery = currencyQuery;
+        private readonly IProjectUserFavoriteQuery projectUserFavoriteQuery = projectUserFavoriteQuery;
+        private readonly IDeliveryQuery deliveryQuery = deliveryQuery;
 
         public async Task<Response<List<ApprovalPathDto>>> GetApprovalPathsAsync()
         {
             try
             {
-                var approvalPaths = await _approvalPathQuery
+                var approvalPaths = await approvalPathQuery
                     .GetQuery(new ApprovalPathListCriteria())
                     .Cast<ApprovalPathDto>()
                     .ToListAsync();
-                var totalCount = _approvalPathQuery.GetTotalCount();
+                var totalCount = approvalPathQuery.GetTotalCount();
 
                 return Response<List<ApprovalPathDto>>.Success(approvalPaths, totalCount);
             }
@@ -95,11 +77,11 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var companies = await _clientQuery
+                var companies = await clientQuery
                     .GetQuery(new ClientQueryCriteria { ShowAllByTenant = true })
                     .Cast<ClientDto>()
                     .ToListAsync();
-                var totalCount = _clientQuery.GetTotalCount();
+                var totalCount = clientQuery.GetTotalCount();
 
                 return Response<List<ClientDto>>.Success(companies, totalCount);
             }
@@ -115,10 +97,10 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var contracts = await _contractQuery
+                var contracts = await contractQuery
                     .GetQuery(new ProjectClientContractListCriteria() { ProjectId = projectId })
                     .ToListAsync();
-                var totalCount = _contractQuery.GetTotalCount();
+                var totalCount = contractQuery.GetTotalCount();
 
                 return Response<List<ProjectClientContractDto>>.Success(contracts, totalCount);
             }
@@ -134,10 +116,10 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var departments = await _departmentQuery
+                var departments = await departmentQuery
                     .GetQuery(new DepartmentListCriteria())
                     .ToListAsync();
-                var totalCount = _departmentQuery.GetTotalCount();
+                var totalCount = departmentQuery.GetTotalCount();
 
                 return Response<List<DepartmentDto>>.Success(departments, totalCount);
             }
@@ -153,10 +135,10 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var positions = await _positionQuery
+                var positions = await positionQuery
                     .GetQuery(new PositionListCriteria())
                     .ToListAsync();
-                var totalCount = _positionQuery.GetTotalCount();
+                var totalCount = positionQuery.GetTotalCount();
 
                 return Response<List<PositionDto>>.Success(positions, totalCount);
             }
@@ -172,10 +154,10 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var budgets = await _projectBudgetQuery
+                var budgets = await projectBudgetQuery
                     .GetQuery(new ProjectBudgetListCriteria() { ProjectId = projectId })
                     .ToListAsync();
-                var totalCount = _projectBudgetQuery.GetTotalCount();
+                var totalCount = projectBudgetQuery.GetTotalCount();
 
                 // Create the tree structure of the budgets obtained
                 var treeBuilder = new TreeBuilderCreator<ProjectBudget, ProjectBudgetDto>(
@@ -203,16 +185,16 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var projects = await _cacheOperation.GetAsync<List<ProjectDto>>(CacheConstants.ProjectList);
+                var projects = await cacheOperation.GetAsync<List<ProjectDto>>(CacheConstants.ProjectList);
                 if (projects.IsNullOrEmpty())
                 {
-                    projects = _projectQuery.GetQuery(new ProjectListCriteria()
+                    projects = projectQuery.GetQuery(new ProjectListCriteria()
                     {
                         ShowNotClosedProject = true,
                         ShowAllProjects = true,
                         ShowAllByTenant = true,
                     }).Cast<ProjectDto>().ToList();
-                    await _cacheOperation.StoreAsync(CacheConstants.ProjectList, projects);
+                    await cacheOperation.StoreAsync(CacheConstants.ProjectList, projects);
                 }
 
                 // Check if user don't have access on all project
@@ -250,11 +232,11 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var purchaseOrders = await _purchaseOrderQuery
+                var purchaseOrders = await purchaseOrderQuery
                     .GetQuery(new ProjectClientPurchaseOrderListCriteria() { ProjectId = projectId })
                     .ToListAsync();
 
-                var totalCount = _purchaseOrderQuery.GetTotalCount();
+                var totalCount = purchaseOrderQuery.GetTotalCount();
                 return Response<List<ProjectClientPurchaseOrderDto>>.Success(purchaseOrders, totalCount);
             }
             catch (Exception ex)
@@ -269,7 +251,7 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var tasks = await _projectTaskQuery
+                var tasks = await projectTaskQuery
                     .GetQuery(new ProjectTaskListCriteria() { ProjectId = projectId })
                     .ToListAsync();
 
@@ -285,7 +267,7 @@ namespace Coengineer.Portal.Administration.Domain
                     .TransformTreeNodes(tasks)
                     .ToList();
 
-                var totalCount = _projectTaskQuery.GetTotalCount();
+                var totalCount = projectTaskQuery.GetTotalCount();
                 return Response<List<ProjectTaskDto>>.Success(tasksTree, totalCount);
             }
             catch (Exception ex)
@@ -300,10 +282,10 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var userList = await _userQuery
+                var userList = await userQuery
                     .GetQuery(new UserListCriteria() { IsActive = new List<bool> { true } })
                     .ToListAsync();
-                var totalCount = _userQuery.GetTotalCount();
+                var totalCount = userQuery.GetTotalCount();
 
                 userList = userList.OrderBy(user => user.FullName).ToList();
                 return Response<List<UserDto>>.Success(userList, totalCount);
@@ -321,10 +303,10 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var listCriteria = Mapper.Map<ContactListCriteria>(criteria);
-                var contactList = await _contactQuery
+                var contactList = await contactQuery
                     .GetQuery(listCriteria)
                     .ToListAsync();
-                var totalCount = _userQuery.GetTotalCount();
+                var totalCount = contactQuery.GetTotalCount();
 
                 return Response<List<ContactDto>>.Success(contactList, totalCount);
             }
@@ -341,7 +323,7 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var listCriteria = Mapper.Map<VendorQueryCriteria>(criteria);
-                var vendors = await _vendorQuery
+                var vendors = await vendorQuery
                     .GetQuery(listCriteria)
                     .ToListAsync();
 
@@ -364,16 +346,16 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var projects = await _cacheOperation.GetAsync<List<ProjectDto>>(CacheConstants.ProjectList);
+                var projects = await cacheOperation.GetAsync<List<ProjectDto>>(CacheConstants.ProjectList);
                 if (projects.IsNullOrEmpty())
                 {
-                    projects = _projectQuery.GetQuery(new ProjectListCriteria()
+                    projects = projectQuery.GetQuery(new ProjectListCriteria()
                     {
                         ShowNotClosedProject = true,
                         ShowAllProjects = true,
                         ShowAllByTenant = true,
                     }).Cast<ProjectDto>().ToList();
-                    await _cacheOperation.StoreAsync(CacheConstants.ProjectList, projects);
+                    await cacheOperation.StoreAsync(CacheConstants.ProjectList, projects);
                 }
 
                projects = projects
@@ -407,13 +389,13 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var currencies = await _cacheOperation.GetAsync<List<CurrencyDto>>(CacheConstants.CurrencyList);
+                var currencies = await cacheOperation.GetAsync<List<CurrencyDto>>(CacheConstants.CurrencyList);
                 if (currencies.IsNullOrEmpty())
                 {
                     currencies = await currencyQuery
                         .GetQuery(new CurrencyQueryFilter())
                         .ToListAsync();
-                    await _cacheOperation.StoreAsync(CacheConstants.CurrencyList, currencies);
+                    await cacheOperation.StoreAsync(CacheConstants.CurrencyList, currencies);
                 }
 
                 return Response<List<CurrencyDto>>.Success(currencies, currencies.Count);
@@ -423,6 +405,30 @@ namespace Coengineer.Portal.Administration.Domain
                 Logger.LogError(ex.Message);
                 return Response<List<CurrencyDto>>.BadRequestError(
                     $"Error while retrieving clients.");
+            }
+        }
+
+        public async Task<Response<List<DeliveryDto>>> GetDeliveriesAsync(DeliveryCriteriaDto criteria)
+        {
+            try
+            {
+                var listCriteria = Mapper.Map<DeliveryQueryCriteria>(criteria);
+                var deliveryContacts = await deliveryQuery
+                    .GetQuery(listCriteria)
+                    .ToListAsync();
+
+                deliveryContacts = deliveryContacts
+                    .DistinctBy(d => new { d.ContactUserName })
+                    .OrderBy(d => d.ContactUserName)
+                    .ToList();
+
+                return Response<List<DeliveryDto>>.Success(deliveryContacts, deliveryContacts.Count);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<DeliveryDto>>.BadRequestError(
+                    $"Error while retrieving delivery contacts.");
             }
         }
     }

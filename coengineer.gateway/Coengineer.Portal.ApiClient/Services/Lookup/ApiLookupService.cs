@@ -273,5 +273,23 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorCollectionResponse<CurrencyDto>(exception.Message);
             }
         }
+
+        public async Task<Response<List<DeliveryDto>>> GetDeliveriesAsync(DeliveryCriteriaDto criteria)
+        {
+            try
+            {
+                var apiEndPoint = $"/{ApiRoute}/deliveries{criteria.ToQueryParameter()}";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndPoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndPoint));
+
+                return await MapApiCollectionResponseAsync<DeliveryDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<DeliveryDto>(exception.Message);
+            }
+        }
     }
 }

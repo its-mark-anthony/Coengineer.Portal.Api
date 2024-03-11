@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System;
+using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
 
@@ -15,29 +16,42 @@ namespace Coengineer.Portal.Api.Controllers
     /// <summary>
     /// Delivery controller class
     /// </summary>
+    /// <param name="mapper">Data mapper</param>
+    /// <param name="logger">Data logger</param>
+    /// <param name="apiDeliveryService">API Deliveries Service</param>
     [Authorize]
     [ApiController]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.InternalServerError)]
-    public class DeliveriesController : ApiControllerBase
+    public class DeliveriesController(
+        IMapper mapper,
+        ILogger<DeliveriesController> logger,
+        IApiDeliveryService apiDeliveryService) : ApiControllerBase(logger, mapper)
     {
-        private readonly IApiDeliveryService _apiDeliveryService;
+        private readonly IApiDeliveryService apiDeliveryService = apiDeliveryService;
 
         /// <summary>
-        /// Constructor
+        /// Get the list of delivery contacts
         /// </summary>
-        /// <param name="mapper">Data mapper</param>
-        /// <param name="logger">Data logger</param>
-        /// <param name="apiDeliveryService">API Deliveries Service</param>
-        public DeliveriesController(
-            IMapper mapper,
-            ILogger<DeliveriesController> logger,
-            IApiDeliveryService apiDeliveryService)
-                : base(logger, mapper)
-        {
-            _apiDeliveryService = apiDeliveryService;
-        }
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
+        [Route("deliveries")]
+        [AuthorizePermission(PermissionCode.DeliveryView)]
+        [ProducesResponseType(typeof(Response<List<DeliveryDto>>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetDeliveriesAsync([FromQuery] DeliveryCriteriaDto criteria)
+            => ApiResponse(await apiDeliveryService.GetDeliveriesAsync(criteria));
+
+        /// <summary>
+        /// Gets the delivery contact details by id
+        /// </summary>
+        /// <param name="id">Id of the entity to obtain.</param>
+        [HttpGet]
+        [Route("deliveries/{id}")]
+        [AuthorizePermission(PermissionCode.DeliveryView)]
+        [ProducesResponseType(typeof(Response<DeliveryDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetDeliveryAsync(Guid id)
+            => ApiResponse(await apiDeliveryService.GetDeliveryAsync(id));
 
         /// <summary>
         /// Patches the Delivery by id
@@ -49,12 +63,19 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.DeliveryEdit)]
-        public async Task<IActionResult> PatchAsync(
-            Guid id,
-            [FromBody] DeliveryPatchDto payload)
-        {
-            var response = await _apiDeliveryService.PatchDeliveryAsync(id, payload);
-            return ApiResponse(response);
-        }
+        public async Task<IActionResult> PatchDeliveryAsync(Guid id, [FromBody] DeliveryPatchDto payload)
+            => ApiResponse(await apiDeliveryService.PatchDeliveryAsync(id, payload));
+
+        /// <summary>
+        /// Create delivery contact
+        /// </summary>
+        /// <param name="payload">Payload to patched the entity.</param>
+        [HttpPost]
+        [Route("deliveries")]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.DeliveryEdit)]
+        public async Task<IActionResult> CreateDeliveryAsync([FromBody] DeliveryCreateDto payload)
+            => ApiResponse(await apiDeliveryService.CreateDeliveryAsync(payload));
     }
 }

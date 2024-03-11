@@ -217,6 +217,16 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<List<CurrencyDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.CurrencyView)]
         public async Task<IActionResult> GetCurrenciesAsync()
-            => Ok(await _lookupService.GetCurrenciesAsync());
+            => ApiResponse(await _lookupService.GetCurrenciesAsync());
+
+        /// <summary>
+        /// Gets the list of Delivery Contacts
+        /// </summary>
+        [HttpGet]
+        [Route("lookup/deliveries")]
+        [ProducesResponseType(typeof(Response<List<DeliveryDto>>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.VendorView)]
+        public async Task<IActionResult> GetDeliveriesAsync([FromQuery] DeliveryCriteriaDto criteria)
+            => ApiResponse(await _lookupService.GetDeliveriesAsync(criteria));
     }
 }

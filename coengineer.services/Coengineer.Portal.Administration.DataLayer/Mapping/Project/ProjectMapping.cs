@@ -92,8 +92,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                             project.EntityModuleApprovalPaths?.FirstOrDefault()),
                 Client = ClientMapping.MapToClientDto(clients?.FirstOrDefault(
                             entity => entity.Id == project.ClientId)),
-                ProjectManager = ProjectManagerMapping.MapToProjectManagerDetailsDto(projectManagers?.FirstOrDefault(
-                            entity => entity.Id == project.ProjectManagerId)),
+                ProjectManager = UserMapping.MapToUserDto(projectManagers?.FirstOrDefault(
+                            entity => entity.Id == project.ProjectManagerId)?.User),
                 Abn = project.Abn,
                 Trading_As = project.Trading_As,
                 PrincipalEngineer = UserMapping.MapToUserDto(projectManagers?.FirstOrDefault(

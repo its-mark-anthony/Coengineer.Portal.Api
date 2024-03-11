@@ -24,9 +24,9 @@ namespace Coengineer.Portal.Models
 
         public EntityType EntityType { get; set; }
 
-        public DeliveryDto Delivery { get; set; }
-
         public ProcurementVendorDto Vendor { get; set; }
+
+        public ProcurementContactDto Contact { get; set; }
 
         public decimal TaxPercent { get; set; }
 

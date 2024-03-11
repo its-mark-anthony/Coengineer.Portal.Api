@@ -12,28 +12,24 @@ namespace Coengineer.Portal.Administration.DataLayer
     public interface IProcurementCloneCommand : 
         IDbCommand2<ProcurementCloneCommandModel, Procurement> { }
 
-    public class ProcurementCloneCommand : 
-        DbCommandBase2<ProcurementCloneCommandModel, Procurement>,
+    public class ProcurementCloneCommand(
+        AdministrationDbContext dbContext,
+        IMapper mapper) : 
+        DbCommandBase2<ProcurementCloneCommandModel, Procurement>(dbContext, dbContext.UserContext),
         IProcurementCloneCommand
     {
-        private readonly IMapper _mapper;
+        private readonly IMapper mapper = mapper;
 
         private Procurement _copyEntity;
         private Procurement _cloneEntityRef;
 
-        public ProcurementCloneCommand(
-            AdministrationDbContext dbContext,
-            IMapper mapper)
-            : base(dbContext, dbContext.UserContext)
-        { _mapper = mapper; }
-
         protected override async Task BuildCommandAsync()
         {
-            _cloneEntityRef = _mapper.Map<Procurement>(_copyEntity);
+            _cloneEntityRef = mapper.Map<Procurement>(_copyEntity);
 
             _cloneEntityRef.Id = Guid.Empty;
             _cloneEntityRef.OrderNo = GenerateOrderNo();
-            _cloneEntityRef.DeliveryId = Guid.Empty;
+            _cloneEntityRef.ContactId = Guid.Empty;
             _cloneEntityRef.VendorId = Guid.Empty;
             _cloneEntityRef.StatusHistories = new List<ProcurementStatusHistory> {
                 new() { Status = ProcurementStatus.DraftInProgress }};
@@ -53,7 +49,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             var context = (DbContext as AdministrationDbContext);
 
             _copyEntity = context.Procurements
-                .Include(entity => entity.Delivery)
+                .Include(entity => entity.Contact)
                 .Include(entity => entity.Vendor)
                 .Include(entity => entity.LineItems)
                 .SingleOrDefault(p => p.Id == _cmd.Id);

@@ -20,11 +20,11 @@ namespace Coengineer.Portal.Models
 
         public IEnumerable<AttachmentRequestDto> Attachments { get; set; }
 
-        public DeliverySaveDto Delivery { get; set; }
-
         public ProcurementVendorSaveDto ProcurementVendorDetails { get; set; }
 
         public IEnumerable<ProcurementLineItemSaveDto> LineItems { get; set; }
+
+        public ProcurementContactSaveDto ProcurementContactDetails { get; set; }
     }
 
     public class ProcurementUpdateDtoValidator : AbstractValidator<ProcurementUpdateDto>
@@ -35,7 +35,7 @@ namespace Coengineer.Portal.Models
             RuleFor(x => x.DeliveryDate).NotEmpty()
                 .GreaterThanOrEqualTo(x => x.OrderDate).WithMessage("Delivery Date must be after Order Date.");
             RuleFor(x => x.ProcurementVendorDetails).SetValidator(new ProcurementVendorSaveDtoValidator());
-            RuleFor(x => x.Delivery).SetValidator(new DeliverySaveDtoValidator());
+            RuleFor(x => x.ProcurementContactDetails).SetValidator(new ProcurementContactSaveDtoValidator());
             RuleForEach(x => x.LineItems).SetValidator(new ProcurementLineItemSaveDtoValidator());
             RuleFor(x => x.CurrencyId).NotEmpty().NotEqual(Guid.Empty);
         }
