@@ -28,7 +28,7 @@ namespace Coengineer.Portal.Models
 
         public Guid? ProjectManagerId { get; set; }
 
-        public string ProjectManagerName { get; set; }
+        public Guid? PrincipalEngineerId { get; set; }
 
         public Instant? StartDate { get; set; }
 
@@ -54,12 +54,14 @@ namespace Coengineer.Portal.Models
 
         public decimal? ContractValue { get; set; } //Adjusted Contract Value
 
+        public Guid? PoApprovalPathId { get; set; }
+
+        public Guid? TsApprovalPathId { get; set; }
+
         [JsonIgnore]
         public ICollection<ProjectTaskDto> Tasks { get; set; }
 
         public ICollection<ProjectBudgetDto> Budgets { get; set; }
-
-        public EntityModuleApprovalPathDto EntityModuleApprovalPath { get; set; }
 
         public Guid TenantId { get; set; }
 

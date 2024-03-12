@@ -27,9 +27,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var context = (DbContext as AdministrationDbContext);
 
-            var projectManagers = context.ProjectManagers
+            var users = context.Users
                 .AsNoTracking()
-                .Include(managers => managers.User)
                 .ToList();
 
             var clients = context.Clients
@@ -42,6 +41,10 @@ namespace Coengineer.Portal.Administration.DataLayer
             var projectUserFavorites = context.ProjectUserFavorites.AsNoTracking()
                 .Where(entity => entity.UserId == UserContext.UserId)
                 .Select(entity => entity.ProjectId)
+                .ToList();
+
+            var approvalPaths = context.ApprovalPaths
+                .AsNoTracking()
                 .ToList();
 
             var query = context.Projects.AsNoTracking()
@@ -116,8 +119,13 @@ namespace Coengineer.Portal.Administration.DataLayer
             }
 
             return query
-                .Select(project => ProjectMapping.MapToProjectDetailsDto(project, clients, projectManagers,
-                    budgetsTreeBuilder, projectUserFavorites))
+                .Select(project => ProjectMapping.MapToProjectDetailsDto(
+                    project,
+                    clients,
+                    users,
+                    budgetsTreeBuilder,
+                    projectUserFavorites,
+                    approvalPaths))
                 .AsQueryable();
         }
 

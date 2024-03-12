@@ -6,9 +6,9 @@ begin
     (
       id uuid not null,
       project_id uuid not null,
-      name text not null,
-      title text not null,
-      email text not null,
+      name text,
+      title text,
+      email text,
       phone_number_1 text,
       phone_number_2 text,
       category int not null,

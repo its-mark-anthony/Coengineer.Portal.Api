@@ -1,6 +1,4 @@
-﻿using System;
-
-using FluentValidation;
+﻿using FluentValidation;
 
 namespace Coengineer.Portal.Models
 {
@@ -17,8 +15,6 @@ namespace Coengineer.Portal.Models
     {
         public ProjectContactSaveDtoValidator()
         {
-            RuleFor(x => x.Name).NotEmpty();
-            RuleFor(x => x.Email).NotEmpty().EmailAddress();
         }
     }
 }

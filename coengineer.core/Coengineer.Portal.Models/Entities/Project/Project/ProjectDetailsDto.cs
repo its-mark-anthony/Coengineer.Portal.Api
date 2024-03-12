@@ -18,6 +18,8 @@ namespace Coengineer.Portal.Models
 
         public UserDto PrincipalEngineer { get; set; }
 
-        public Guid? TsApprovalPathId { get; set; }
+        public ApprovalPathDetailsDto PoApprovalPath { get; set; }
+
+        public ApprovalPathDetailsDto TsModuleApprovalPath { get; set; }
     }
 }

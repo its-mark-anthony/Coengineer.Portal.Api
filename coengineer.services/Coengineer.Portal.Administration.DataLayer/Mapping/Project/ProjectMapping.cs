@@ -22,6 +22,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 BillingRate = project.BillingRate,
                 BillingType = project.BillingType,
                 ProjectManagerId = project.ProjectManagerId,
+                PrincipalEngineerId = project.PrincipalEngineerId,
                 StartDate = project.StartDate,
                 EndDate = project.EndDate,
                 Cost = project.Cost,
@@ -33,8 +34,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Retention = project.Retention,
                 Variation = project.Variation,
                 ContractValue = project.ContractValue,
-                EntityModuleApprovalPath = EntityModuleApprovalPathMapping.MapToEntityModuleApprovalPathDto(
-                            project.EntityModuleApprovalPaths?.FirstOrDefault()),
+                PoApprovalPathId = project.EntityModuleApprovalPaths?.FirstOrDefault()?.ApprovalPathId,
+                TsApprovalPathId = project.TsApprovalPathId,
                 TenantId = project.TenantId,
                 CompanyId = project.CompanyId,
             };
@@ -52,9 +53,10 @@ namespace Coengineer.Portal.Administration.DataLayer
         public static ProjectDetailsDto MapToProjectDetailsDto(
             Project project,
             IEnumerable<Client> clients,
-            IEnumerable<ProjectManager> projectManagers,
+            IEnumerable<User> users,
             TreeBuilderCreator<ProjectBudget, ProjectBudgetDto> budgetBuilder,
-            IEnumerable<Guid> projectUserFavorites)
+            IEnumerable<Guid> projectUserFavorites,
+            IEnumerable<ApprovalPath> approvalPaths)
         {
             var budgets = new TreeStructureDirector<ProjectBudget, ProjectBudgetDto>(budgetBuilder)
                                 .TransformTreeNodes(project.Budgets?.ToList())
@@ -72,9 +74,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 ContractModal = project.ContractModal,
                 BillingRate = project.BillingRate,
                 BillingType = project.BillingType,
-                ProjectManagerId = project.ProjectManagerId,
-                ProjectManagerName = projectManagers?.FirstOrDefault(
-                        entity => entity.Id == project.ProjectManagerId)?.UserFullName,
                 StartDate = project.StartDate,
                 EndDate = project.EndDate,
                 Cost = project.Cost,
@@ -88,17 +87,22 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Variation = project.Variation,
                 ContractValue = project.ContractValue,
                 Budgets = budgets,
-                EntityModuleApprovalPath = EntityModuleApprovalPathMapping.MapToEntityModuleApprovalPathDto(
-                            project.EntityModuleApprovalPaths?.FirstOrDefault()),
+                PoApprovalPathId = project.EntityModuleApprovalPaths?.FirstOrDefault()?.ApprovalPathId,
+                PoApprovalPath = ApprovalPathMapping
+                    .MapToApprovalPathDetailsDto(project.EntityModuleApprovalPaths?.FirstOrDefault()?.ApprovalPath),
                 Client = ClientMapping.MapToClientDto(clients?.FirstOrDefault(
                             entity => entity.Id == project.ClientId)),
-                ProjectManager = UserMapping.MapToUserDto(projectManagers?.FirstOrDefault(
-                            entity => entity.Id == project.ProjectManagerId)?.User),
+                ProjectManagerId = project.ProjectManagerId,
+                ProjectManager = UserMapping.MapToUserDto(users?.FirstOrDefault(
+                            uesr => uesr.Id == project.ProjectManagerId)),
                 Abn = project.Abn,
                 Trading_As = project.Trading_As,
-                PrincipalEngineer = UserMapping.MapToUserDto(projectManagers?.FirstOrDefault(
-                            entity => entity.Id == project.PrincipalEngineerId)?.User),
+                PrincipalEngineerId = project.PrincipalEngineerId,
+                PrincipalEngineer = UserMapping.MapToUserDto(users?.FirstOrDefault(
+                            uesr => uesr.Id == project.PrincipalEngineerId)),
                 TsApprovalPathId = project.TsApprovalPathId,
+                TsModuleApprovalPath = ApprovalPathMapping.MapToApprovalPathDetailsDto(approvalPaths?.FirstOrDefault(
+                            entity => entity.Id == project.TsApprovalPathId)),
                 ProjectContact = MapToProjectContactDto(project.ProjectContacts?.FirstOrDefault(
                             entity => entity.Category == ProjectContactCategory.Main)),
                 AccountContact = MapToProjectContactDto(project.ProjectContacts?.FirstOrDefault(
