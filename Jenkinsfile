@@ -30,7 +30,7 @@ def force_delete_instance = params.FORCE_DELETE_INSTANCE;
 
 // Assign local variables
 def git_repository = "github.com/Coengineeer-Pty-Ltd/Coengineer.Portal.Api.git";
-def build_slave_image_name = "coengineer/jnlp-slave-api";
+def build_slave_image_name = "coengineer/jnlp-slave-runner";
 def jenkins_slave_image_name = "${docker_hub_registry}/${build_slave_image_name}:latest"; // NB: Image must be built manually before first jenkins run
 def build_target = "";
 def helm_chart_name = "portal-api";
@@ -39,7 +39,7 @@ def image_namespace = "coengineer";
 def image_version = "";
 def version_prefix = "api";
 def version_max = 10;
-def pod_template_label = "jenkins-slave-runner";
+def pod_template_label = "jnlp-slave-runner";
 def docker_already_logged_in = false;
 
 // Microservices Definitions with Path
