@@ -46,7 +46,6 @@ def docker_already_logged_in = false;
 def getImageDefinitions() {
     return [
         "portal-administration-api: coengineer.services/Coengineer.Portal.Administration.Api",
-        "portal-engineeringdb-api: coengineer.services/Coengineer.Portal.EngineeringDb.Api",
         "portal-auth-api: coengineer.services/Coengineer.Portal.Idp.Api",
         "portal-api: coengineer.gateway/Coengineer.Portal.Api"
     ];
@@ -58,10 +57,12 @@ echo "Using JNLP slave container:"
 echo "\t${jenkins_slave_image_name}"
 
 // Create a Kubernetes Pod Template and run the job steps within the pod
+// See configuration: https://github.com/jenkinsci/kubernetes-plugin
 podTemplate(
     label: pod_template_label,
     serviceAccount: 'default',
     slaveConnectTimeout: 600,
+    activeDeadlineSeconds: 600,    // 10 minutes for the pod to be alive
     containers: [
         containerTemplate(
             name: 'jnlp',
