@@ -39,7 +39,7 @@ def image_namespace = "coengineer";
 def image_version = "";
 def version_prefix = "api";
 def version_max = 10;
-def pod_template_label = "jenkins-slave-api";
+def pod_template_label = "jenkins-slave-runner";
 def docker_already_logged_in = false;
 
 // Microservices Definitions with Path

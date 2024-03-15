@@ -33,7 +33,7 @@ def build_slave_image_name = "coengineer/jnlp-slave-api";
 def jenkins_slave_image_name = "${docker_hub_registry}/${build_slave_image_name}:latest"; // NB: Image must be built manually before first jenkins run
 def image_namespace = "coengineer";
 def image_name = "portal-api";
-def pod_template_label = "jenkins-slave-api";
+def pod_template_label = "jenkins-slave-runner";
 
 echo "Building with the following configuration:"
 echo "Using JNLP slave container:"
