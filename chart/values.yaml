@@ -71,15 +71,6 @@ administration:
   clusterPort: 6000
   containerPort: 8080
 
-engineeringdb:
-  name: "portal-engineeringdb-api"
-  replicaCount: 1
-  rabbitMqQueueName: "engineeringdb"
-  imageName: coengineercontainerregistry.azurecr.io/coengineer/portal-engineeringdb-api
-  imagePullPolicy: Always
-  clusterPort: 7000
-  containerPort: 8080
-
 auth:
   name: "portal-auth-api"
   replicaCount: 1
