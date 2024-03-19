@@ -17,5 +17,7 @@ namespace Coengineer.Portal.Models
         public Guid? CurrencyId { get; set; }
 
         public IEnumerable<Guid> RequestorUserIds { get; set; }
+
+        public ProcurementStatus? ProcurementStatus { get; set; }
     }
 }

@@ -256,6 +256,18 @@ namespace Coengineer.Portal.Administration.Domain
                 });
                 var procurement = requestorPatchCommand.GetResult();
 
+                // Update Procurement Status
+                if (patch.ProcurementStatus.HasValue &&
+                    procurement.ProcurementStatus != patch.ProcurementStatus.Value)
+                {
+                    await statusHistoryCreateCommand.ExecuteAsync(new()
+                    {
+                        ProcurementId = id,
+                        Status = patch.ProcurementStatus.Value,
+                        Type = CreationType.Manual
+                    });
+                }
+
                 return patchResult;
             }
             catch (Exception ex)
