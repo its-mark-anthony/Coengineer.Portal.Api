@@ -1,56 +1,62 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "portal-api.fullname" . }}
+  name: {{ include "app.fullname" . }}
   labels:
-    app: {{ include "portal-api.name" . }}
-    chart: {{ include "portal-api.chart" . }}
+    app: {{ include "app.name" . }}
+    chart: {{ include "app.chart" . }}
     release: {{ .Release.Name }}
     heritage: {{ .Release.Service }}
 spec:
   replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:
-      app: {{ include "portal-api.name" . }}
+      app: {{ include "app.name" . }}
       release: {{ .Release.Name }}
   template:
     metadata:
       labels:
-        app: {{ include "portal-api.name" . }}
+        app: {{ include "app.name" . }}
         release: {{ .Release.Name }}
     spec:
       containers:
-        - name: {{ .Chart.Name }}
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+        - name: {{ include "app.name" . }}
+          image: "{{ .Values.image.repository }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
 
           env:
             - name: ASPNETCORE_ENVIRONMENT
               valueFrom:
                   configMapKeyRef:
-                    name: {{ include "portal-api.configmap" . }}
+                    name: {{ include "app.configmap" . }}
                     key: ASPNETCORE_ENVIRONMENT
 
             - name: AZURE_KEY_VAULT_URL
               valueFrom:
                   configMapKeyRef:
-                    name: {{ include "portal-api.configmap" . }}
+                    name: {{ include "app.configmap" . }}
                     key: AZURE_KEY_VAULT_URL
             - name: AZURE_TENANT_ID
               valueFrom:
                   configMapKeyRef:
-                    name: {{ include "portal-api.configmap" . }}
+                    name: {{ include "app.configmap" . }}
                     key: AZURE_TENANT_ID
             - name: AZURE_CLIENT_ID
               valueFrom:
                   configMapKeyRef:
-                    name: {{ include "portal-api.configmap" . }}
+                    name: {{ include "app.configmap" . }}
                     key: AZURE_CLIENT_ID
             - name: AZURE_CLIENT_SECRET
               valueFrom:
                   configMapKeyRef:
-                    name: {{ include "portal-api.configmap" . }}
+                    name: {{ include "app.configmap" . }}
                     key: AZURE_CLIENT_SECRET
+
+            # - name: GROWTHBOOK_URL
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: {{ include "app.secret" . }}
+            #       key: growthbook-url
 
           ports:
             - containerPort: {{ .Values.service.containerPort }}

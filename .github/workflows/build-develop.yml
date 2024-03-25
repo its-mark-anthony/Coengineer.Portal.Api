@@ -1,0 +1,14 @@
+name: build-develop
+
+on:
+  pull_request:
+    types: [opened, reopened, edited, synchronize]
+    branches: [ "develop" ]
+  workflow_dispatch:
+
+jobs:
+  call-build-and-test:
+    uses: ./.github/workflows/build-and-test.yml
+    with:
+      is_run_test: true
+    secrets: inherit

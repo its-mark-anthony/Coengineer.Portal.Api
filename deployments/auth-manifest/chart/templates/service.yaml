@@ -1,10 +1,10 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ include "portal-api.fullname" . }}
+  name: {{ include "app.fullname" . }}
   labels:
-    app: {{ include "portal-api.name" . }}
-    chart: {{ include "portal-api.chart" . }}
+    app: {{ include "app.name" . }}
+    chart: {{ include "app.chart" . }}
     release: {{ .Release.Name }}
     heritage: {{ .Release.Service }}
 spec:
@@ -13,6 +13,7 @@ spec:
     - port: {{ .Values.service.clusterPort }}
       targetPort: {{ .Values.service.containerPort }}
       protocol: TCP
+      name: http
   selector:
-    app: {{ include "portal-api.name" . }}
+    app: {{ include "app.name" . }}
     release: {{ .Release.Name }}

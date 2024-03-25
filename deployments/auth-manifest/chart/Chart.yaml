@@ -1,6 +1,6 @@
 apiVersion: v2
-name: portal-api
-description: .Net Core for Coengineer Portal Application
+name: auth-api
+description: .Net Core Application
 
 # A chart can be either an 'application' or a 'library' chart.
 #
