@@ -17,6 +17,5 @@ namespace Coengineer.Portal.Shared
         Report,
         Procurement,
         Invoice,
-        ProcurementVendorInvoice,
     }
 }

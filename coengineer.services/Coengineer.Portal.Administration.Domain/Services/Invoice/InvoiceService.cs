@@ -487,7 +487,7 @@ namespace Coengineer.Portal.Administration.Domain
                 {
                     FileName = invoice.OrderReference,
                     EntityId = invoice.Id,
-                    EntityType = EntityType.Invoice
+                    EntityType = AttachmentEntityType.Invoice
                 });
             }
             catch (Exception ex)
@@ -595,7 +595,7 @@ namespace Coengineer.Portal.Administration.Domain
                 new AttachmentsCriteriaDto
                 {
                     EntityId = invoice.Id,
-                    EntityType = EntityType.Invoice,
+                    EntityType = AttachmentEntityType.Invoice,
                 });
 
             invoice.Attachments = attachmentResponse.Data;
@@ -613,7 +613,7 @@ namespace Coengineer.Portal.Administration.Domain
                 .Select(file => new AttachmentUploadDto()
                 {
                     EntityId = invoice.Id,
-                    EntityType = EntityType.Invoice,
+                    EntityType = AttachmentEntityType.Invoice,
                     FileName = file.FileName,
                     SavedFileName = CommonUtility.AddTimeStamp(file.FileName),
                     Content = file.HasContent ?

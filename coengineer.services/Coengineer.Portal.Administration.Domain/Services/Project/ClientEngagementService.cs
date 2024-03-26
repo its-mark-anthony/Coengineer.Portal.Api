@@ -338,7 +338,7 @@ namespace Coengineer.Portal.Administration.Domain
                 new AttachmentsCriteriaDto
                 {
                     EntityId = id,
-                    EntityType = EntityType.Project,
+                    EntityType = AttachmentEntityType.Project,
                 });
 
             return attachmentResponse.Data;
@@ -356,7 +356,7 @@ namespace Coengineer.Portal.Administration.Domain
                 .Select(file => new AttachmentUploadDto()
                 {
                     EntityId = id,
-                    EntityType = EntityType.Project,
+                    EntityType = AttachmentEntityType.Project,
                     FileName = file.FileName,
                     SavedFileName = CommonUtility.AddTimeStamp(file.FileName),
                     Content = file.HasContent ?

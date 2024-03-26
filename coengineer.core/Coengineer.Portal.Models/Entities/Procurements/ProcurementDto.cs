@@ -42,6 +42,10 @@ namespace Coengineer.Portal.Models
 
         public ICollection<ProcurementVendorInvoiceDto> VendorInvoices { get; set; }
 
+        public ICollection<ProcurementDocketDto> Dockets { get; set; }
+
+        public ICollection<ProcurementInvoiceDto> Invoices { get; set; }
+
         public bool HasAttachments => !Attachments.IsNullOrEmpty();
 
         public decimal TotalAmount => TotalItemAmount + (IsApplyGst ? TotalGST : 0M);

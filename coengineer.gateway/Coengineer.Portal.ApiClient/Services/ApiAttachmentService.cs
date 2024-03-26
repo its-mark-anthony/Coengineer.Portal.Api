@@ -92,7 +92,7 @@ namespace Coengineer.Portal.ApiClient
 
         public async Task<Response<List<AttachmentDto>>> CreateAttachmentRequestAsync(
             Guid entityId,
-            EntityType entityType,
+            AttachmentEntityType entityType,
             IEnumerable<AttachmentRequestDto> attachmentCreateList)
         {
             if (attachmentCreateList.IsNullOrEmpty()) return null;
@@ -115,7 +115,7 @@ namespace Coengineer.Portal.ApiClient
 
         public async Task<Response<List<AttachmentDto>>> SaveAttachmentRequestAsync(
              Guid entityId,
-             EntityType entityType,
+             AttachmentEntityType entityType,
              IEnumerable<AttachmentRequestDto> attachments)
         {
             // Delete removed attachments
@@ -130,7 +130,7 @@ namespace Coengineer.Portal.ApiClient
 
         public async Task<Response<List<AttachmentDto>>> DeleteAttachmentRequestAsync(
              Guid entityId,
-             EntityType entityType,
+             AttachmentEntityType entityType,
              IEnumerable<AttachmentRequestDto> attachmentSaveList = null)
         {
             // Get existing attachment of client engagement

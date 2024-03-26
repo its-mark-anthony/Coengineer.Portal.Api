@@ -327,7 +327,7 @@ namespace Coengineer.Portal.ApiClient
                 return Response<AttachmentDto>.Success(new AttachmentDto()
                 {
                     EntityId = id,
-                    EntityType = EntityType.Procurement,
+                    EntityType = AttachmentEntityType.Procurement,
                     Content = (procurementPdf.Content != null && procurementPdf.Content.Length > 0) ?
                         Convert.ToBase64String(procurementPdf.Content) : null,
                     SavedFileName = procurementPdf.FileName,
@@ -397,7 +397,7 @@ namespace Coengineer.Portal.ApiClient
 
         public async Task<Response<IdsResponseDto>> UploadProcurementInvoiceVendorAsync(
             Guid id,
-            ProcurementVendorInvoiceUploadDto payload)
+            AttachmentRequestsDto payload)
         {
             try
             {
@@ -471,5 +471,199 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorEntityResponse<AttachmentDto>(exception.Message);
             }
         }
+
+        #region Docket
+        public async Task<Response<List<ProcurementDocketDto>>> GetProcurementDocketsAsync(Guid id)
+        {
+            try
+            {
+                var apiEndPoint = $"/{ApiRoute}/{id}/dockets";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndPoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndPoint));
+
+                return await MapApiCollectionResponseAsync<ProcurementDocketDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<ProcurementDocketDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<IdsResponseDto>> UploadProcurementDocketAsync(
+            Guid id,
+            AttachmentRequestsDto payload)
+        {
+            try
+            {
+                var apiEndPoint = $"/{ApiRoute}/{id}/dockets";
+                var apiResponse = await ApiHttpClient()
+                    .PostAsync(apiEndPoint, SerializeRequestPayload(payload));
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.CreateEntityError, apiEndPoint));
+
+                return await MapApiEntityResponseAsync<IdsResponseDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<IdsResponseDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<IdResponseDto>> RemoveProcurementDocketAsync(
+            Guid id,
+            Guid docketId)
+        {
+            try
+            {
+                var apiEndPoint = $"/{ApiRoute}/{id}/dockets/{docketId}";
+                var apiResponse = await ApiHttpClient().DeleteAsync(apiEndPoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.DeleteEntityError, apiEndPoint));
+
+                return await MapApiEntityResponseAsync<IdResponseDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<AttachmentDto>> GetProcurementDocketFileAsync(Guid id, Guid docketId)
+        {
+            try
+            {
+                var apiEndPoint = $"/{ApiRoute}/{id}/dockets/{docketId}/download";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndPoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndPoint));
+
+                return await MapApiEntityResponseAsync<AttachmentDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<AttachmentDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<AttachmentDto>> GetProcurementDocketsByZipAsync(Guid id)
+        {
+            try
+            {
+                var apiEndPoint = $"/{ApiRoute}/{id}/dockets/download";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndPoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndPoint));
+
+                return await MapApiEntityResponseAsync<AttachmentDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<AttachmentDto>(exception.Message);
+            }
+        }
+        #endregion
+
+        #region Invoice
+        public async Task<Response<List<ProcurementInvoiceDto>>> GetProcurementInvoicesAsync(Guid id)
+        {
+            try
+            {
+                var apiEndPoint = $"/{ApiRoute}/{id}/invoices";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndPoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndPoint));
+
+                return await MapApiCollectionResponseAsync<ProcurementInvoiceDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<ProcurementInvoiceDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<IdsResponseDto>> UploadProcurementInvoiceAsync(
+            Guid id,
+            AttachmentRequestsDto payload)
+        {
+            try
+            {
+                var apiEndPoint = $"/{ApiRoute}/{id}/invoices";
+                var apiResponse = await ApiHttpClient()
+                    .PostAsync(apiEndPoint, SerializeRequestPayload(payload));
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.CreateEntityError, apiEndPoint));
+
+                return await MapApiEntityResponseAsync<IdsResponseDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<IdsResponseDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<IdResponseDto>> RemoveProcurementInvoiceAsync(
+            Guid id,
+            Guid invoiceId)
+        {
+            try
+            {
+                var apiEndPoint = $"/{ApiRoute}/{id}/invoices/{invoiceId}";
+                var apiResponse = await ApiHttpClient().DeleteAsync(apiEndPoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.DeleteEntityError, apiEndPoint));
+
+                return await MapApiEntityResponseAsync<IdResponseDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<AttachmentDto>> GetProcurementInvoiceFileAsync(Guid id, Guid invoiceId)
+        {
+            try
+            {
+                var apiEndPoint = $"/{ApiRoute}/{id}/invoices/{invoiceId}/download";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndPoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndPoint));
+
+                return await MapApiEntityResponseAsync<AttachmentDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<AttachmentDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<AttachmentDto>> GetProcurementInvoicesByZipAsync(Guid id)
+        {
+            try
+            {
+                var apiEndPoint = $"/{ApiRoute}/{id}/invoices/download";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndPoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndPoint));
+
+                return await MapApiEntityResponseAsync<AttachmentDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<AttachmentDto>(exception.Message);
+            }
+        }
+        #endregion
     }
 }

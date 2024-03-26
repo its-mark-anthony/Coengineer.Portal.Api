@@ -9,6 +9,6 @@ namespace Coengineer.Portal.Models
 
         public Guid EntityId { get; set; }
 
-        public EntityType EntityType { get; set; }
+        public AttachmentEntityType EntityType { get; set; }
     }
 }

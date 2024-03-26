@@ -327,7 +327,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<IdsResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdsResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.ProcurementManage)]
-        public async Task<IActionResult> UploadProcurementInvoiceVendorAsync(Guid id, [FromBody] ProcurementVendorInvoiceUploadDto payload)
+        public async Task<IActionResult> UploadProcurementInvoiceVendorAsync(Guid id, [FromBody] AttachmentRequestsDto payload)
             => ApiResponse(await _apiProcurementService.UploadProcurementInvoiceVendorAsync(id, payload));
 
         /// <summary>
@@ -355,7 +355,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.ProcurementView)]
         public async Task<IActionResult> GetProcurementVendorInvoiceFileAsync(Guid id, Guid invoiceId)
-            => Ok(await _apiProcurementService.GetProcurementVendorInvoiceFileAsync(id, invoiceId));
+            => ApiResponse(await _apiProcurementService.GetProcurementVendorInvoiceFileAsync(id, invoiceId));
 
         /// <summary>
         /// Get Procurement Vendor Invoices file by Zip
@@ -368,6 +368,140 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.ProcurementView)]
         public async Task<IActionResult> GetProcurementVendorInvoicesByZipAsync(Guid id)
-            => Ok(await _apiProcurementService.GetProcurementVendorInvoicesByZipAsync(id));
+            => ApiResponse(await _apiProcurementService.GetProcurementVendorInvoicesByZipAsync(id));
+
+        #region Dockets
+        /// <summary>
+        /// Get Procurement Dockets
+        /// </summary>
+        /// <param name="id">The id of the entity procurement.</param>
+        /// <returns>Procurement Docket listing</returns>
+        [HttpGet]
+        [Route("procurements/{id}/dockets")]
+        [ProducesResponseType(typeof(Response<List<ProcurementDocketDto>>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.ProcurementView)]
+        public async Task<IActionResult> GetProcurementDocketsAsync(Guid id)
+            => ApiResponse(await _apiProcurementService.GetProcurementDocketsAsync(id));
+
+        /// <summary>
+        /// Upload Procurement Dockets
+        /// </summary>
+        /// <param name="id">The id of the entity procurement.</param>
+        /// <param name="payload">Entity payload to upload dockets.</param>
+        [HttpPost]
+        [Route("procurements/{id}/dockets")]
+        [ProducesResponseType(typeof(Response<IdsResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdsResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.ProcurementManage)]
+        public async Task<IActionResult> UploadProcurementDocketAsync(Guid id, [FromBody] AttachmentRequestsDto payload)
+            => ApiResponse(await _apiProcurementService.UploadProcurementDocketAsync(id, payload));
+
+        /// <summary>
+        /// Remove Procurement Docket
+        /// </summary>
+        /// <param name="id">The id of the entity procurement.</param>
+        /// <param name="docketId">The id of the entity docket.</param>
+        [HttpDelete]
+        [Route("procurements/{id}/dockets/{docketId}")]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.ProcurementManage)]
+        public async Task<IActionResult> RemoveProcurementDocketAsync(Guid id, Guid docketId)
+            => ApiResponse(await _apiProcurementService.RemoveProcurementDocketAsync(id, docketId));
+
+        /// <summary>
+        /// Get Procurement Docket file
+        /// </summary>
+        /// <param name="id">The id of the entity procurement.</param>
+        /// <param name="docketId">The id of the entity procurement docket.</param>
+        /// <returns>Attachment file</returns>
+        [HttpGet]
+        [Route("procurements/{id}/dockets/{docketId}/download")]
+        [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.NotFound)]
+        [AuthorizePermission(PermissionCode.ProcurementView)]
+        public async Task<IActionResult> GetProcurementDocketFileAsync(Guid id, Guid docketId)
+            => ApiResponse(await _apiProcurementService.GetProcurementDocketFileAsync(id, docketId));
+
+        /// <summary>
+        /// Get Procurement Dockets file by Zip
+        /// </summary>
+        /// <param name="id">The id of the entity procurement.</param>
+        /// <returns>Attachment Zip file</returns>
+        [HttpGet]
+        [Route("procurements/{id}/dockets/download")]
+        [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.NotFound)]
+        [AuthorizePermission(PermissionCode.ProcurementView)]
+        public async Task<IActionResult> GetProcurementDocketsByZipAsync(Guid id)
+            => ApiResponse(await _apiProcurementService.GetProcurementDocketsByZipAsync(id));
+        #endregion
+
+        #region Invoices
+        /// <summary>
+        /// Get Procurement Invoices
+        /// </summary>
+        /// <param name="id">The id of the entity procurement.</param>
+        /// <returns>Procurement Invoice listing</returns>
+        [HttpGet]
+        [Route("procurements/{id}/invoices")]
+        [ProducesResponseType(typeof(Response<List<ProcurementInvoiceDto>>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.ProcurementView)]
+        public async Task<IActionResult> GetProcurementInvoicesAsync(Guid id)
+            => ApiResponse(await _apiProcurementService.GetProcurementInvoicesAsync(id));
+
+        /// <summary>
+        /// Upload Procurement Dockets
+        /// </summary>
+        /// <param name="id">The id of the entity procurement.</param>
+        /// <param name="payload">Entity payload to upload dockets.</param>
+        [HttpPost]
+        [Route("procurements/{id}/invoices")]
+        [ProducesResponseType(typeof(Response<IdsResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdsResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.ProcurementManage)]
+        public async Task<IActionResult> UploadProcurementInvoiceAsync(Guid id, [FromBody] AttachmentRequestsDto payload)
+            => ApiResponse(await _apiProcurementService.UploadProcurementInvoiceAsync(id, payload));
+
+        /// <summary>
+        /// Remove Procurement Invoice
+        /// </summary>
+        /// <param name="id">The id of the entity procurement.</param>
+        /// <param name="invoiceId">The id of the entity procurement invoice.</param>
+        [HttpDelete]
+        [Route("procurements/{id}/invoices/{invoiceId}")]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.ProcurementManage)]
+        public async Task<IActionResult> RemoveProcurementInvoiceAsync(Guid id, Guid invoiceId)
+            => ApiResponse(await _apiProcurementService.RemoveProcurementInvoiceAsync(id, invoiceId));
+
+        /// <summary>
+        /// Get Procurement Invoice file
+        /// </summary>
+        /// <param name="id">The id of the entity procurement.</param>
+        /// <param name="invoiceId">The id of the entity procurement invoice.</param>
+        /// <returns>Attachment file</returns>
+        [HttpGet]
+        [Route("procurements/{id}/invoices/{invoiceId}/download")]
+        [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.NotFound)]
+        [AuthorizePermission(PermissionCode.ProcurementView)]
+        public async Task<IActionResult> GetProcurementInvoiceFileAsync(Guid id, Guid invoiceId)
+            => ApiResponse(await _apiProcurementService.GetProcurementInvoiceFileAsync(id, invoiceId));
+
+        /// <summary>
+        /// Get Procurement Invoices file by Zip
+        /// </summary>
+        /// <param name="id">The id of the entity procurement.</param>
+        /// <returns>Attachment Zip file</returns>
+        [HttpGet]
+        [Route("procurements/{id}/invoices/download")]
+        [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.NotFound)]
+        [AuthorizePermission(PermissionCode.ProcurementView)]
+        public async Task<IActionResult> GetProcurementInvoicesByZipAsync(Guid id)
+            => ApiResponse(await _apiProcurementService.GetProcurementInvoicesByZipAsync(id));
+        #endregion
     }
 }

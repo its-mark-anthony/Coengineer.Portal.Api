@@ -51,6 +51,10 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public virtual ICollection<EntityModuleApprovalPath> EntityModuleApprovalPaths { get; set; }
 
+        public virtual ICollection<ProcurementDocket> Dockets { get; set; }
+
+        public virtual ICollection<ProcurementInvoice> Invoices { get; set; }
+
         [NotMapped]
         public ApprovalHistory LatestHistory => ApprovalHistories?
             .GroupBy(history => history.EntityId)
