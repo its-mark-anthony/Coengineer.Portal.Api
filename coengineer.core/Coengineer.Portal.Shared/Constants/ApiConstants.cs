@@ -142,7 +142,7 @@
         public const int HoursPerDay = 24;
 
         public const string DefaultTimeZone = "Australia/Sydney";
-        public const string DefaultCountyCode = "AUS-NSW";
+        public const string DefaultCountyCode = "AU-NSW";
         #endregion
 
         #region DB Search Setup
