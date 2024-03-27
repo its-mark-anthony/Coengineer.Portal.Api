@@ -1659,11 +1659,12 @@
             </summary>
             <param name="id">Id of the entity to obtain.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetProjectIncomeSummaryAsync(System.Guid)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetProjectIncomeSummaryAsync(System.Guid,Coengineer.Portal.Models.ProjectIncomeSummaryFilterDto)">
             <summary>
             Gets the project income summary based on the invoices
             </summary>
             <param name="id">Id of the entity to obtain.</param>
+            <param name="filter">Filter for the project income summary.</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ProjectTasksController">
             <summary>
