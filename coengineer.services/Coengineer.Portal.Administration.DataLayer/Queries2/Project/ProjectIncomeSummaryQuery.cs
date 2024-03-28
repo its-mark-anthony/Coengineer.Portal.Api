@@ -42,9 +42,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                     ApprovalHistories = i.ApprovalHistories,
                 }).AsEnumerable();
 
-            if (query.IsNullOrEmpty())
-                return new List<ProjectIncomeSummaryDto>().AsQueryable();
-
             var dateRanges = new List<DateOnlyRange>();
             if (!_criteria.TargetMonths.IsNullOrEmpty())
                 dateRanges = MonthlyTypeUtility.ConvertToDateOnlyRanges(_criteria.TargetMonths, _criteria.Year);
