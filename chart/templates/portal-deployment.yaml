@@ -1,0 +1,97 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "portal-api.fullname" . }}
+  labels:
+    app: {{ include "portal-api.name" . }}
+    chart: {{ include "portal-api.chart" . }}
+    release: {{ .Release.Name }}
+    heritage: {{ .Release.Service }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ include "portal-api.name" . }}
+      release: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app: {{ include "portal-api.name" . }}
+        release: {{ .Release.Name }}
+    spec:
+      containers:
+        - name: {{ .Chart.Name }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              valueFrom:
+                  configMapKeyRef:
+                    name: {{ include "portal-api.configmap" . }}
+                    key: ASPNETCORE_ENVIRONMENT
+
+            - name: AZURE_KEY_VAULT_URL
+              valueFrom:
+                  configMapKeyRef:
+                    name: {{ include "portal-api.configmap" . }}
+                    key: AZURE_KEY_VAULT_URL
+            - name: AZURE_TENANT_ID
+              valueFrom:
+                  configMapKeyRef:
+                    name: {{ include "portal-api.configmap" . }}
+                    key: AZURE_TENANT_ID
+            - name: AZURE_CLIENT_ID
+              valueFrom:
+                  configMapKeyRef:
+                    name: {{ include "portal-api.configmap" . }}
+                    key: AZURE_CLIENT_ID
+            - name: AZURE_CLIENT_SECRET
+              valueFrom:
+                  configMapKeyRef:
+                    name: {{ include "portal-api.configmap" . }}
+                    key: AZURE_CLIENT_SECRET
+
+          ports:
+            - containerPort: {{ .Values.service.containerPort }}
+              protocol: TCP
+
+          # {{- if .Values.readinessProbe.enabled }}
+          # readinessProbe:
+          #   httpGet:
+          #     path: /
+          #     port: {{ .Values.service.clusterPort }}
+          #   initialDelaySeconds: {{ .Values.readinessProbe.initialDelaySeconds }}
+          #   periodSeconds: {{ .Values.readinessProbe.periodSeconds }}
+          #   timeoutSeconds: {{ .Values.readinessProbe.timeoutSeconds }}
+          #   failureThreshold: {{ .Values.readinessProbe.failureThreshold }}
+          # {{- end }}
+
+          # {{- if .Values.livenessProbe.enabled }}
+          # livenessProbe:
+          #   httpGet:
+          #     path: /
+          #     port: {{ .Values.service.clusterPort }}
+          #   initialDelaySeconds: {{ .Values.livenessProbe.initialDelaySeconds }}
+          #   periodSeconds: {{ .Values.livenessProbe.periodSeconds }}
+          #   timeoutSeconds: {{ .Values.livenessProbe.timeoutSeconds }}
+          #   failureThreshold: {{ .Values.livenessProbe.failureThreshold }}
+          # {{- end }}
+
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+
+    {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+    {{- end }}
+
+    {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+    {{- end }}
