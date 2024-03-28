@@ -77,7 +77,7 @@ jobs:
       # Reference <https://github.com/Azure/k8s-bake
       # Actions <https://github.com/Azure/k8s-bake/blob/main/action.yml
       - name: "Helm deployment"
-        uses: azure/k8s-bake@v2
+        uses: azure/k8s-bake@v3
         with:
           renderEngine: "helm"
           releaseName: ${{ inputs.release_name }}
@@ -98,7 +98,7 @@ jobs:
       # Reference <https://github.com/Azure/k8s-deploy
       # Actions <https://github.com/Azure/k8s-deploy/blob/main/action.yml
       - name: "Deploy application to k8s cluster"
-        uses: Azure/k8s-deploy@v4
+        uses: Azure/k8s-deploy@v5
         with:
           action: deploy
           force: true
