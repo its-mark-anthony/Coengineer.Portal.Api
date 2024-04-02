@@ -1,0 +1,60 @@
+name: build-and-publish
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        type: string
+        description: "Environment to run the workflow."
+        default: "development"
+      image_version:
+        type: string
+        description: "Version of the Docker image."
+        required: true
+
+  workflow_dispatch:
+    inputs:
+      environment:
+        type: environment
+        description: "Environment to run the workflow."
+        default: "development"
+      image_version:
+        type: string
+        description: "Version of the Docker image."
+        required: true
+
+jobs:
+  # Build and upload app artifacts
+  build-and-upload:
+    name: Build and upload
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+
+    steps:
+
+    - uses: actions/checkout@v3
+
+    - run: echo ${GITHUB_REF#refs/*/}
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v3
+      with:
+        dotnet-version: 8.0.x
+
+    - name: Restore dependencies
+      run: dotnet restore
+
+    - name: Build
+      run: dotnet build --no-restore
+
+    - name: Publish
+      run: |
+        dotnet publish coengineer.gateway/Coengineer.Portal.Api/Coengineer.Portal.Api.csproj -c release -o $(pwd)/out/portal
+        dotnet publish coengineer.services/Coengineer.Portal.Idp.Api/Coengineer.Portal.Idp.Api.csproj -c release -o $(pwd)/out/auth
+        dotnet publish coengineer.services/Coengineer.Portal.Administration.Api/Coengineer.Portal.Administration.Api.csproj -c release -o $(pwd)/out/admin
+
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v3
+      with:
+        name: api_workspace
+        path: out

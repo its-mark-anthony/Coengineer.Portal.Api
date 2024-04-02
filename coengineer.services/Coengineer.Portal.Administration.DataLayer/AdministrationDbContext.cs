@@ -51,6 +51,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<ProcurementLineItem> ProcurementLineItems { get; set; }
         public DbSet<ProcurementVendor> ProcurementVendors { get; set; }
         public DbSet<ProcurementVendorInvoice> ProcurementVendorInvoices { get; set; }
+        public DbSet<ProcurementDocket> ProcurementDockets { get; set; }
+        public DbSet<ProcurementInvoice> ProcurementInvoices { get; set; }
         public DbSet<ProcurementRequestor> ProcurementRequestors { get; set; }
         public DbSet<ProcurementStatusHistory> ProcurementStatusHistories { get; set; }
         public DbSet<ProcurementContact> ProcurementContacts { get; set; }

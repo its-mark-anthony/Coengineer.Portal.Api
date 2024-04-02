@@ -16,9 +16,9 @@ namespace Coengineer.Portal.Shared
             return fieldValues.Select(item => item?.Trim().ToLowerInvariant()).Contains(containValue?.Trim().ToLowerInvariant());
         }
 
-        public static List<DateOnlyRange> ConvertToDateOnlyRanges(IEnumerable<MonthlyType> monthlyTypes)
+        public static List<DateOnlyRange> ConvertToDateOnlyRanges(IEnumerable<MonthlyType> monthlyTypes, int? year = null)
         {
-            var currentYear = DateTime.Now.Year;
+            var currentYear = year ?? DateTime.Now.Year;
 
             var dateRanges = new List<DateOnlyRange>();
             foreach (var type in monthlyTypes)
@@ -37,10 +37,12 @@ namespace Coengineer.Portal.Shared
             return dateRanges;
         }
 
-        public static List<DateOnlyRange> GetCurrentYearDateRanges()
+        public static List<DateOnlyRange> GetYearDateRanges(int? year = null)
         {
-            var startDate = new DateOnly(DateTime.Now.Year, 1, 1);
-            var endDate = new DateOnly(DateTime.Now.Year, 12, 31);
+            var targetYear = year ?? DateTime.Now.Year;
+
+            var startDate = new DateOnly(targetYear, 1, 1);
+            var endDate = new DateOnly(targetYear, 12, 31);
 
             var yearCount = endDate.Year - startDate.Year;
 

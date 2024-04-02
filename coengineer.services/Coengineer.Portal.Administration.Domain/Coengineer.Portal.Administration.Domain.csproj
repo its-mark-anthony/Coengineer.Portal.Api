@@ -5,12 +5,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Nager.Date" Version="1.48.0" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\..\coengineer.core\Coengineer.Portal.Core\Coengineer.Portal.Core.csproj" />
     <ProjectReference Include="..\..\coengineer.core\Coengineer.Portal.Models\Coengineer.Portal.Models.csproj" />
+    <ProjectReference Include="..\..\coengineer.integration\Coengineer.Portal.Nager\Coengineer.Portal.PublicDates.csproj" />
     <ProjectReference Include="..\Coengineer.Portal.Administration.DataLayer\Coengineer.Portal.Administration.DataLayer.csproj" />
   </ItemGroup>
 

@@ -39,6 +39,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(procurement => procurement.Requestors)
                 .Include(procurement => procurement.VendorInvoices)
                 .Include(procurement => procurement.StatusHistories)
+                .Include(procurement => procurement.Dockets)
+                .Include(procurement => procurement.Invoices)
                 .ConditionalInclude(() => _criteria.IncludeDetails,
                     procurement => procurement.Contact)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
@@ -182,7 +184,13 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Contact = ProcurementMapping.MapToProcurementContactDto(entity.Contact),
                 Vendor = ProcurementMapping.MapToProcurementVendorDto(entity.Vendor),
                 VendorInvoices = entity.VendorInvoices?
-                    .Select(vendorInvoice => ProcurementMapping.MapToVendorInvoicesDto(vendorInvoice))
+                    .Select(ProcurementMapping.MapToVendorInvoicesDto)
+                    .ToArray(),
+                Dockets = entity.Dockets?
+                    .Select(ProcurementMapping.MapToDocketsDto)
+                    .ToArray(),
+                Invoices = entity.Invoices?
+                    .Select(ProcurementMapping.MapToInvoicesDto)
                     .ToArray(),
                 Attachments = entity.Attachments?.Select(attachment => new AttachmentDto
                 {

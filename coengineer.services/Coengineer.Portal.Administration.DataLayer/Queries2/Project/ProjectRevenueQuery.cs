@@ -60,7 +60,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             if (!_criteria.TargetMonths.IsNullOrEmpty())
                 dateRanges = MonthlyTypeUtility.ConvertToDateOnlyRanges(_criteria.TargetMonths);
 
-            var monthsDateRange = MonthlyTypeUtility.GetCurrentYearDateRanges();
+            var monthsDateRange = MonthlyTypeUtility.GetYearDateRanges();
 
             var invoices = context.Invoices.AsNoTracking()
                 .Include(i => i.Project)

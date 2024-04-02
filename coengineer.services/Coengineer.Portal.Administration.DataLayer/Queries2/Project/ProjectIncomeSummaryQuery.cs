@@ -32,6 +32,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(i => i.ApprovalHistories)
                     .ThenInclude(h => h.ApprovalStatuses)
                 .Where(i => i.EntityId == _criteria.ProjectId)
+                .ConditionalWhere(() => _criteria.Year.HasValue,
+                    i => i.InvoiceDate.Value.Year == _criteria.Year.Value)
                 .Select(i => new Invoice
                 {
                     Id = i.Id,
@@ -42,8 +44,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             var dateRanges = new List<DateOnlyRange>();
             if (!_criteria.TargetMonths.IsNullOrEmpty())
-                dateRanges = MonthlyTypeUtility.ConvertToDateOnlyRanges(_criteria.TargetMonths);
-            var monthsDateRange = MonthlyTypeUtility.GetCurrentYearDateRanges();
+                dateRanges = MonthlyTypeUtility.ConvertToDateOnlyRanges(_criteria.TargetMonths, _criteria.Year);
+            var monthsDateRange = MonthlyTypeUtility.GetYearDateRanges(_criteria.Year);
 
             var categories = new List<IncomeValueType>() { IncomeValueType.Forecast, IncomeValueType.Invoiced };
             var revenue = monthsDateRange.Select(month => new ProjectIncomeSummaryDto
@@ -67,15 +69,12 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             return status == ApprovalStatus.Approved || status == ApprovalStatus.WaitingForApproval;
         }
-        private bool GetForecastStatus(ApprovalStatus status)
-        {
-            return status != ApprovalStatus.Approved && status != ApprovalStatus.WaitingForApproval;
-        }
     }
 
     public class ProjectIncomeSummaryQueryFilter : BaseCriteria
     {
         public Guid ProjectId { get; set; }
         public List<MonthlyType> TargetMonths { get; set; }
+        public int? Year { get; set; }
     }
 }

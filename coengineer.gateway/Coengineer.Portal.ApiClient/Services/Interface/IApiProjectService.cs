@@ -49,6 +49,6 @@ namespace Coengineer.Portal.ApiClient
 
         Task<Response<ProjectInvoiceSummaryDto>> GetProjectInvoicesSummaryAsync(Guid id);
 
-        Task<Response<List<ProjectIncomeSummaryDto>>> GetProjectIncomeSummaryAsync(Guid id);
+        Task<Response<List<ProjectIncomeSummaryDto>>> GetProjectIncomeSummaryAsync(Guid id, ProjectIncomeSummaryFilterDto filter);
     }
 }

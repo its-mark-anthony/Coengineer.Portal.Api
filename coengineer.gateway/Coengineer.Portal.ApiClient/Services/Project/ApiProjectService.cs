@@ -1,12 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+
 using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.ApiClient
@@ -232,11 +232,13 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<List<ProjectIncomeSummaryDto>>> GetProjectIncomeSummaryAsync(Guid id)
+        public async Task<Response<List<ProjectIncomeSummaryDto>>> GetProjectIncomeSummaryAsync(
+            Guid id,
+            ProjectIncomeSummaryFilterDto filter)
         {
             try
             {
-                var response = await ApiHttpClient().GetAsync($"/{ApiRoute}/{id}/income-summary");
+                var response = await ApiHttpClient().GetAsync($"/{ApiRoute}/{id}/income-summary{filter.ToQueryParameter()}");
                 if (!response.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, "Project Income Summary"));
 

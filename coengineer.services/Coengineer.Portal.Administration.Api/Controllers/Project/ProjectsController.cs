@@ -2,6 +2,7 @@
 using Coengineer.Portal.Core.Authentication;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
@@ -193,18 +194,19 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [ProducesResponseType(typeof(Response<ProjectInvoiceSummaryDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ProjectManage)]
         public async Task<IActionResult> GetProjectInvoicesSummaryAsync(Guid id)
-            => Ok(await _projectService.GetProjectInvoicesSummaryAsync(id));
+            => Ok(await _projectService.GetProjectInvoicesSummaryAsync(id ));
 
         /// <summary>
         /// Gets the project income summary based on the invoices
         /// </summary>
         /// <param name="id">Id of the entity to obtain.</param>
+        /// <param name="filter">Filter for the project income summary.</param>
         [HttpGet]
         [Route("projects/{id}/income-summary")]
         [ProducesResponseType(typeof(Response<List<ProjectIncomeSummaryDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ProjectView)]
-        public async Task<IActionResult> GetProjectIncomeSummaryAsync(Guid id)
-            => Ok(await _projectService.GetProjectIncomeSummaryAsync(id));
+        public async Task<IActionResult> GetProjectIncomeSummaryAsync(Guid id, [FromQuery] ProjectIncomeSummaryFilterDto filter)
+            => Ok(await _projectService.GetProjectIncomeSummaryAsync(id, filter));
         #endregion
     }
 }

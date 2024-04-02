@@ -73,7 +73,7 @@ namespace Coengineer.Portal.ApiClient
             var attachmentResult = await _attachmentService.UploadAttachmentAsync(new AttachmentUploadDto()
                 {
                     EntityId = @event.ReportId,
-                    EntityType = EntityType.Report,
+                    EntityType = AttachmentEntityType.Report,
                     Content = fileData.Content,
                     FileName = fileData.FileName
                 });

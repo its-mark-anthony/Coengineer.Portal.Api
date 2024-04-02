@@ -263,7 +263,7 @@ namespace Coengineer.Portal.Administration.Domain
                 new AttachmentsCriteriaDto
                 {
                         EntityId = timeoffRange.Id,
-                        EntityType = EntityType.Timeoff,
+                        EntityType = AttachmentEntityType.Timeoff,
                 });
 
             timeoffRange.Attachments = attachmentResponse.Data;
@@ -282,7 +282,7 @@ namespace Coengineer.Portal.Administration.Domain
                 .Select(file => new AttachmentUploadDto()
                 {
                     EntityId = timeoffRangeId.Value,
-                    EntityType = EntityType.Timeoff,
+                    EntityType = AttachmentEntityType.Timeoff,
                     FileName = file.FileName,
                     SavedFileName = CommonUtility.AddTimeStamp(file.FileName),
                     Content = file.HasContent ?

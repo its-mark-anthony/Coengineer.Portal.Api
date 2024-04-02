@@ -356,7 +356,7 @@ namespace Coengineer.Portal.Administration.Domain
                 var result = _projectSummaryQuery
                     .GetQuery(new ProjectSummaryQueryFilter
                     {
-                        Id = id
+                        Id = id,
                     })
                     .FirstOrDefault();
                 if (result == null)
@@ -463,8 +463,9 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var result = projectInvoiceSummaryQuery.GetQuery(
-                    new ProjectInvoiceSummaryQueryFilter { ProjectId = id }).FirstOrDefault();
+                var result = projectInvoiceSummaryQuery
+                    .GetQuery(new () { ProjectId = id })
+                    .FirstOrDefault();
 
                 return Response<ProjectInvoiceSummaryDto>.Success(result);
             }
@@ -476,12 +477,15 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
-        public async Task<Response<List<ProjectIncomeSummaryDto>>> GetProjectIncomeSummaryAsync(Guid id)
+        public async Task<Response<List<ProjectIncomeSummaryDto>>> GetProjectIncomeSummaryAsync(Guid id, ProjectIncomeSummaryFilterDto filter)
         {
             try
             {
+                var queryFilter = Mapper.Map<ProjectIncomeSummaryQueryFilter>(filter);
+                queryFilter.ProjectId = id;
+
                 var result = projectIncomeSummaryQuery
-                    .GetQuery(new() { ProjectId = id })
+                    .GetQuery(queryFilter)
                     .ToList();
 
                 return Response<List<ProjectIncomeSummaryDto>>.Success(result);

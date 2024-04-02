@@ -41,6 +41,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var context = (DbContext as AdministrationDbContext);
             _procurement = context.Procurements
+                .Include(p => p.StatusHistories)
                 .Include(entity => entity.Requestors)
                 .Where(p => p.Id == _cmd.ProcurementId)
                 .FirstOrDefault();

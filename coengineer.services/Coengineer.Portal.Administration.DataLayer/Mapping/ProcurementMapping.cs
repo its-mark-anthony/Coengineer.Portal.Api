@@ -129,5 +129,31 @@ namespace Coengineer.Portal.Administration.DataLayer
             };
         }
 
+        /* Dockets */
+        public static ProcurementDocketDto MapToDocketsDto(ProcurementDocket docket)
+        {
+            return docket == null ? null : new ProcurementDocketDto
+            {
+                Id = docket.Id,
+                FileName = docket.FileName,
+                SavedFileName = docket.SavedFileName,
+                FileUrl = docket.FileUrl,
+                ProcurementId = docket.ProcurementId,
+            };
+        }
+
+        /* Invoices */
+        public static ProcurementInvoiceDto MapToInvoicesDto(ProcurementInvoice vendorInvoice)
+        {
+            return vendorInvoice == null ? null : new ProcurementInvoiceDto
+            {
+                Id = vendorInvoice.Id,
+                FileName = vendorInvoice.FileName,
+                SavedFileName = vendorInvoice.SavedFileName,
+                FileUrl = vendorInvoice.FileUrl,
+                ProcurementId = vendorInvoice.ProcurementId,
+            };
+        }
+
     }
 }

@@ -107,5 +107,9 @@
 
         string SentryEngineeringDsn { get; }
         #endregion
+
+        #region Nager Date API Url
+        string NagerDateApiUrl { get; }
+        #endregion
     }
 }

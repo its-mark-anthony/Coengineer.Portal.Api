@@ -5,7 +5,7 @@ namespace Coengineer.Portal.Storage
     public class BlobStorageFile
     {
         public string Name { get; set; }
-        public EntityType EntityType { get; set; }
+        public AttachmentEntityType EntityType { get; set; }
 
         public string Endpoint => $"{Container}/{Name}";
 

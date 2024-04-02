@@ -335,7 +335,7 @@ namespace Coengineer.Portal.ApiClient
                 return Response<AttachmentDto>.Success(new AttachmentDto()
                 {
                     EntityId = id,
-                    EntityType = EntityType.Invoice,
+                    EntityType = AttachmentEntityType.Invoice,
                     Content = (procurementPdf.Content != null && procurementPdf.Content.Length > 0) ?
                         Convert.ToBase64String(procurementPdf.Content) : null,
                     SavedFileName = procurementPdf.FileName,

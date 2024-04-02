@@ -221,12 +221,13 @@ namespace Coengineer.Portal.Api.Controllers
         /// Gets the project income summary based on the invoices
         /// </summary>
         /// <param name="id">Id of the entity to obtain.</param>
+        /// <param name="filter">Filter for the project income summary.</param>
         [HttpGet]
         [Route("projects/{id}/income-summary")]
         [ProducesResponseType(typeof(Response<List<ProjectIncomeSummaryDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ProjectView)]
-        public async Task<IActionResult> GetProjectIncomeSummaryAsync(Guid id)
-            => ApiResponse(await _apiProjectService.GetProjectIncomeSummaryAsync(id));
+        public async Task<IActionResult> GetProjectIncomeSummaryAsync(Guid id, [FromQuery] ProjectIncomeSummaryFilterDto filter)
+            => ApiResponse(await _apiProjectService.GetProjectIncomeSummaryAsync(id, filter));
         #endregion
     }
 }

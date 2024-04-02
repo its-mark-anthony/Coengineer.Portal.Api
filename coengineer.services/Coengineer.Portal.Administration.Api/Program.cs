@@ -34,6 +34,7 @@ builder.Services.ConfigureCache(secretsConfig);
 builder.Services.ConfigureBackgroundJobs(secretsConfig);
 builder.Services.ConfigureDocument();
 builder.Services.ConfigureMailer(secretsConfig);
+builder.Services.ConfigurePublicDates(secretsConfig);
 
 // Setup application builder
 var app = builder.Build();

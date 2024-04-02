@@ -38,14 +38,40 @@ namespace Coengineer.Portal.Administration.Domain
 
         Task<Response<ProcurementDetailSummaryDto>> GetProcurementDetailSummaryAsync(Guid id);
 
+        #region Vendor Invoice
         Task<Response<List<ProcurementVendorInvoiceDto>>> GetProcurementVendorInvoicesAsync(Guid id);
 
-        Task<Response<IdsResponseDto>> UploadProcurementVendorInvoiceAsync(Guid id, ProcurementVendorInvoiceUploadDto payload);
+        Task<Response<IdsResponseDto>> UploadProcurementVendorInvoiceAsync(Guid id, AttachmentRequestsDto payload);
 
         Task<Response<IdResponseDto>> RemoveProcurementVendorInvoiceAsync(Guid id, Guid invoiceId);
 
         Task<Response<AttachmentDto>> GetProcurementVendorInvoiceFileAsync(Guid id, Guid invoiceId);
 
         Task<Response<AttachmentDto>> GetProcurementVendorInvoicesByZipAsync(Guid id);
+        #endregion
+
+        #region Docket
+        Task<Response<List<ProcurementDocketDto>>> GetProcurementDocketsAsync(Guid id);
+
+        Task<Response<IdsResponseDto>> UploadProcurementDocketAsync(Guid id, AttachmentRequestsDto payload);
+
+        Task<Response<IdResponseDto>> RemoveProcurementDocketAsync(Guid id, Guid docketId);
+
+        Task<Response<AttachmentDto>> GetProcurementDocketFileAsync(Guid id, Guid docketId);
+
+        Task<Response<AttachmentDto>> GetProcurementDocketsByZipAsync(Guid id);
+        #endregion
+
+        #region Invoice
+        Task<Response<List<ProcurementInvoiceDto>>> GetProcurementInvoicesAsync(Guid id);
+
+        Task<Response<IdsResponseDto>> UploadProcurementInvoiceAsync(Guid id, AttachmentRequestsDto payload);
+
+        Task<Response<IdResponseDto>> RemoveProcurementInvoiceAsync(Guid id, Guid invoiceId);
+
+        Task<Response<AttachmentDto>> GetProcurementInvoiceFileAsync(Guid id, Guid invoiceId);
+
+        Task<Response<AttachmentDto>> GetProcurementInvoicesByZipAsync(Guid id);
+        #endregion
     }
 }

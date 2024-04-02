@@ -3,6 +3,7 @@ using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.PublicDates;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -15,30 +16,24 @@ using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.Domain
 {
-    public class CompanyService
-        : EntityServiceBase<AdministrationDbContext>, ICompanyService
+    public class CompanyService(
+        AdministrationDbContext context,
+        IMapper mapper,
+        ILogger<CompanyService> logger,
+        IDateOperation dateOperation,
+
+        ICompanySettingQuery companySettingQuery,
+        ICompanyHolidayQuery companyHolidayQuery,
+
+        ICompanySettingUpdateCommand updateSettingCommand)
+                : EntityServiceBase<AdministrationDbContext>(context, context.UserContext, mapper, logger), ICompanyService
     {
-        private readonly ICompanySettingQuery _companySettingQuery;
-        private readonly ICompanyHolidayQuery _companyHolidayQuery;
+        private readonly IDateOperation dateOperation = dateOperation;
 
-        private readonly ICompanySettingUpdateCommand _updateSettingCommand;
+        private readonly ICompanySettingQuery _companySettingQuery = companySettingQuery;
+        private readonly ICompanyHolidayQuery _companyHolidayQuery = companyHolidayQuery;
 
-        public CompanyService(
-            AdministrationDbContext context,
-            IMapper mapper,
-            ILogger<CompanyService> logger,
-
-            ICompanySettingQuery companySettingQuery,
-            ICompanyHolidayQuery companyHolidayQuery,
-
-            ICompanySettingUpdateCommand updateSettingCommand)
-            : base(context, context.UserContext, mapper, logger)
-        {
-            _companySettingQuery = companySettingQuery;
-            _companyHolidayQuery = companyHolidayQuery;
-
-            _updateSettingCommand = updateSettingCommand;
-        }
+        private readonly ICompanySettingUpdateCommand _updateSettingCommand = updateSettingCommand;
 
         // TODO (JES): Added ID in parameter for future reference
         public async Task<Response<List<HolidayDto>>> GetHolidaysAsync(Guid id)
@@ -58,29 +53,15 @@ namespace Coengineer.Portal.Administration.Domain
                 };
                 return Response<List<HolidayDto>>.BadRequestError(error);
             }
-
-            if (!Enum.TryParse<CountryCode>(zoneLocation.CountryCode, out var countryCodeEnum))
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(AdministrationResource.CountryNotFound, zoneLocation.CountryCode)
-                };
-                return Response<List<HolidayDto>>.BadRequestError(error);
-            }
-
             // TODO (Elliot): Add Convertion of ZoneId (zoneLocation.ZoneId) to County Code (Ex: AUS-NSW for Australia/Sydney)
-            var yearToday = DateTimeOffset.UtcNow.Year;
-            var countyCode = ApiConstants.DefaultCountyCode;
-            var publicHolidays = DateSystem.GetPublicHolidays(yearToday, countryCodeEnum)
-                .Where(holiday => holiday.Global || holiday.Counties.Contains(countyCode));
+            var publicHolidays = await dateOperation.GetGlobalPublicHolidaysAsync(
+                DateTimeOffset.UtcNow.Year, zoneLocation.CountryCode, ApiConstants.DefaultCountyCode);
             var holidayList = publicHolidays
                 .GroupBy(holiday => holiday.Date)
                 .Select(holidayGroup => new HolidayDto()
                 {
                     Date = NodatimeUtility.ConvertDateTimeToInstant(holidayGroup.Key),
-                    Name = string.Join(", ",
-                        holidayGroup.Select(holiday => holiday.Global ? holiday.LocalName : holiday.Name)),
+                    Name = string.Join(", ", holidayGroup.Select(holiday => holiday.LocalName)),
                     Type = HolidayType.Public
                 }).ToList();
 

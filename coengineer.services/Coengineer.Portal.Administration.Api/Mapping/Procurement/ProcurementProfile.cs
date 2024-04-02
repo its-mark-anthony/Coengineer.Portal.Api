@@ -2,8 +2,6 @@
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
-using System.Collections.Generic;
-using System;
 
 namespace Coengineer.Portal.Administration.Api
 {
@@ -26,6 +24,16 @@ namespace Coengineer.Portal.Administration.Api
             CreateMap<AttachmentRequestDto, ProcurementVendorInvoiceSaveCommandModel>(MemberList.Destination)
                 .ForMember(
                     destination => destination.ProcurementVendorInvoiceId,
+                    opt => opt.MapFrom(source => source.Id));
+
+            CreateMap<AttachmentRequestDto, ProcurementDocketSaveCommandModel>(MemberList.Destination)
+                .ForMember(
+                    destination => destination.ProcurementDocketId,
+                    opt => opt.MapFrom(source => source.Id));
+
+            CreateMap<AttachmentRequestDto, ProcurementInvoiceSaveCommandModel>(MemberList.Destination)
+                .ForMember(
+                    destination => destination.ProcurementInvoiceId,
                     opt => opt.MapFrom(source => source.Id));
         }
     }

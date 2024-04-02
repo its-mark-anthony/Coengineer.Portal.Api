@@ -87,5 +87,7 @@
         public string SentryAdminDsn { get; set; }
 
         public string SentryEngineeringDsn { get; set; }
+
+        public string NagerDateApiUrl { get; set; }
     }
 }

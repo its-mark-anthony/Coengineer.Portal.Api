@@ -47,6 +47,14 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public virtual ICollection<ProcurementStatusHistory> StatusHistories { get; set; }
 
+        public virtual ICollection<ApprovalHistory> ApprovalHistories { get; set; }
+
+        public virtual ICollection<EntityModuleApprovalPath> EntityModuleApprovalPaths { get; set; }
+
+        public virtual ICollection<ProcurementDocket> Dockets { get; set; }
+
+        public virtual ICollection<ProcurementInvoice> Invoices { get; set; }
+
         [NotMapped]
         public ApprovalHistory LatestHistory => ApprovalHistories?
             .GroupBy(history => history.EntityId)
@@ -56,13 +64,11 @@ namespace Coengineer.Portal.Administration.DataLayer
             .FirstOrDefault();
 
         [NotMapped]
-        public ApprovalStatus LatestStatus => LatestHistory?.EntityStatus ?? ApprovalStatus.None;
+        public ApprovalStatus ApprovalStatus => LatestHistory?.EntityStatus ?? ApprovalStatus.None;
 
         [NotMapped]
-        public ApprovalStatus ApprovalStatus => LatestStatus;
-
-        public virtual ICollection<ApprovalHistory> ApprovalHistories { get; set; }
-
-        public virtual ICollection<EntityModuleApprovalPath> EntityModuleApprovalPaths { get; set; }
+        public ProcurementStatus ProcurementStatus => StatusHistories?
+            .OrderByDescending(h => h.CreatedOn)?
+            .FirstOrDefault()?.Status ?? ProcurementStatus.None;
     }
 }
