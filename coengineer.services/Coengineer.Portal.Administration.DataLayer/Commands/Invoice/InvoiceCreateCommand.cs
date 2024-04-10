@@ -41,6 +41,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 LineItems = CreateLineItems(),
                 StatusHistories = new List<InvoiceStatusHistory>() {
                     new() { Status = InvoiceStatus.Draft }},
+                IsDeleted = false,
             };
 
             await DbContext.AddAsync(_createEntityRef);

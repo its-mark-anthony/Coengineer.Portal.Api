@@ -860,7 +860,7 @@
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.InvoicesController.DeleteAsync(System.Guid)">
             <summary>
-            Deletes the Invoice by Id
+            Deletes the Invoice by Id (Soft Delete)
             </summary>
             <param name="id">Id of the Invoice</param>
         </member>

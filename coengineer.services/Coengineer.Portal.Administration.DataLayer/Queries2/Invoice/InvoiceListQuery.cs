@@ -40,6 +40,11 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(invoice => invoice.Vendor)
                 .Include(invoice => invoice.Attachments)
                 .Include(invoice => invoice.StatusHistories)
+
+                // Apply filter on deleted entities
+                .Where(invoice => _criteria.ShowDeleted.HasValue &&
+                                  _criteria.ShowDeleted.Value ||
+                    !invoice.IsDeleted)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     invoice => invoice.Id.Equals(_criteria.Id))
                 .ConditionalWhereContains(() =>
@@ -133,6 +138,8 @@ namespace Coengineer.Portal.Administration.DataLayer
     public class InvoiceListCriteria : BaseFilterCriteria
     {
         public bool IncludeDetails { get; set; }
+
+        public bool? ShowDeleted { get; set; }
 
         public string OrderReference { get; set; }
 

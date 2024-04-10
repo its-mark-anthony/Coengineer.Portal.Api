@@ -307,24 +307,26 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
-        public async Task<Response<bool>> DeleteInvoiceAsync(Guid id)
+        /// <inheritdoc/>
+        public async Task<Response<IdResponseDto>> DeleteInvoiceAsync(Guid id)
         {
             try
             {
                 var commandModel = new InvoiceDeleteCommandModel() { InvoiceId = id };
                 await _deleteCommand.ExecuteAsync(commandModel);
+                var result = _deleteCommand.GetResult();
 
-                return Response<bool>.Success(true);
+                return Response<IdResponseDto>.Success(result);
             }
             catch (DatabaseAccessException dbError)
             {
                 Logger.LogError(dbError.Message);
-                return Response<bool>.UnprocessableEntityError(dbError.ErrorMessage);
+                return Response<IdResponseDto>.UnprocessableEntityError(dbError.ErrorMessage);
             }
             catch (Exception ex)
             {
                 Logger.LogError(ex.Message);
-                return Response<bool>.BadRequestError(
+                return Response<IdResponseDto>.BadRequestError(
                     $"Error while deleting invoice with id: {id}.");
             }
         }

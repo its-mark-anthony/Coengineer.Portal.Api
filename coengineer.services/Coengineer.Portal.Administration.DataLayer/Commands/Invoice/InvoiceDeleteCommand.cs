@@ -2,30 +2,32 @@
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
     public interface IInvoiceDeleteCommand : 
-        IDbCommand2<InvoiceDeleteCommandModel> { }
+        IDbCommand2<InvoiceDeleteCommandModel, IdResponseDto> { }
 
-    public class InvoiceDeleteCommand : 
-        DbCommandBase2<InvoiceDeleteCommandModel>,
+    public class InvoiceDeleteCommand(AdministrationDbContext dbContext) : 
+        DbCommandBase2<InvoiceDeleteCommandModel, IdResponseDto>(dbContext, dbContext.UserContext),
         IInvoiceDeleteCommand
     {
         private Invoice _invoice;
 
-        public InvoiceDeleteCommand(AdministrationDbContext dbContext)
-            : base(dbContext, dbContext.UserContext)
-        { }
-
         protected override async Task BuildCommandAsync()
         {
-            await Task.Run(() => DbContext.Remove(_invoice));
+            _invoice.IsDeleted = true;
+
+            await Task.Run(() => DbContext.Update(_invoice));
+
+            _result.Id = _invoice.Id;
         }
 
         protected override bool ValidateModel()
         {
             var context = (DbContext as AdministrationDbContext);
+
             _invoice = context.Invoices
                 .SingleOrDefault(invoice => invoice.Id == _cmd.InvoiceId);
 
