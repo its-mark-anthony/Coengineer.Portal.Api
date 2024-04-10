@@ -28,8 +28,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(timesheet => timesheet.TimesheetDailies)
                     .ThenInclude(daily => daily.TimesheetEntries)
                 .Include(timesheet => timesheet.TimeoffRanges)
-                    .ThenInclude(range => range.Timeoffs
-                        .Where(timeoff => timeoff.Type != TimeoffType.TimeOffInLieu))
+                    .ThenInclude(range => range.Timeoffs)
                 .AsSplitQuery()
 
                 // Filter by Tenant
@@ -216,8 +215,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                             .Any(history => history.EntityStatus != ApprovalStatus.Cancelled &&
                                  history.EntityStatus != ApprovalStatus.Rejected))
                         .Where(range => range.Timeoffs.Any(timeoff => timeoff.DateEntry >= timesheet.DateFrom &&
-                                       timeoff.DateEntry <= timesheet.DateTo &&
-                                       timeoff.Type != TimeoffType.TimeOffInLieu))
+                                       timeoff.DateEntry <= timesheet.DateTo))
                         .Select(ranges => new TimeoffRangeDto
                         {
                             Id = ranges.Id,
@@ -242,8 +240,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                                     .FirstOrDefault().SubStatus : null,
                             Timeoffs = ranges.Timeoffs
                                 .Where(timeoff => timeoff.DateEntry >= timesheet.DateFrom &&
-                                           timeoff.DateEntry <= timesheet.DateTo &&
-                                           timeoff.Type != TimeoffType.TimeOffInLieu)
+                                           timeoff.DateEntry <= timesheet.DateTo)
                                 .Select(timeoff => new TimeoffDto
                                 {
                                     Id = timeoff.Id,

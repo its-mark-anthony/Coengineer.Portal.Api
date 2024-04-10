@@ -201,11 +201,9 @@ namespace Coengineer.Portal.Administration.Domain
                         .Where(range => range.ApprovalStatus != ApprovalStatus.Cancelled &&
                                         range.ApprovalStatus != ApprovalStatus.Rejected)
                         .Where(range => range.Timeoffs.Any(timeoff => timeoff.DateEntry >= timesheet.DateFrom &&
-                                       timeoff.DateEntry <= timesheet.DateTo &&
-                                       timeoff.Type != TimeoffType.TimeOffInLieu))
+                                       timeoff.DateEntry <= timesheet.DateTo))
                         .Sum(ranges => ranges.Timeoffs.Where(timeoff => timeoff.DateEntry >= timesheet.DateFrom &&
-                                       timeoff.DateEntry <= timesheet.DateTo &&
-                                       timeoff.Type != TimeoffType.TimeOffInLieu).Sum(timeOff => timeOff.DurationInHours));
+                                       timeoff.DateEntry <= timesheet.DateTo).Sum(timeOff => timeOff.DurationInHours));
                     }
 
                     // Get overdue offset

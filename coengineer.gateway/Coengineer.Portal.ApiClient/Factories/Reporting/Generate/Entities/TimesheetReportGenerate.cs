@@ -207,7 +207,6 @@ namespace Coengineer.Portal.ApiClient
                         var timeOffInLieu = associatedTimeoffs.IsNullOrEmpty() ?
                                 0.0M :
                                 (decimal)associatedTimeoffs
-                                ?.Where(timeoff => timeoff.Type == TimeoffType.TimeOffInLieu)
                                 ?.Select(timeoff => timeoff.DurationInHours)
                                 .Sum();
 
@@ -230,7 +229,6 @@ namespace Coengineer.Portal.ApiClient
                 return GlobalConstants.StandardWorkHours;
 
             var consideredLeaveHours = timeoffs
-                .Where(timeoff => timeoff.Type != TimeoffType.TimeOffInLieu)
                 .Select(timeoff => timeoff.DurationInHours)
                 .Sum();
 

@@ -30,8 +30,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(timesheet => timesheet.TimesheetDailies)
                     .ThenInclude(daily => daily.TimesheetEntries)
                 .Include(timesheet => timesheet.TimeoffRanges)
-                    .ThenInclude(range => range.Timeoffs
-                        .Where(timeoff => timeoff.Type != TimeoffType.TimeOffInLieu))
+                    .ThenInclude(range => range.Timeoffs)
  
                  // Reporting filter by Tenant only
                 .Where(t => t.TenantId == UserContext.TenantId)
