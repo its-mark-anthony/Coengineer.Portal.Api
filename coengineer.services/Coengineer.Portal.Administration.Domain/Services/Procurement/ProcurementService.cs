@@ -1165,7 +1165,7 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 Logger.LogError(ex, $"Error downloading procurement invoices, ProcurementId:{id}");
                 return Response<AttachmentDto>.BadRequestError(
-                    $"Error downloading downloading procurement invoices with procurement id: {id}.");
+                    $"Error downloading procurement invoices with procurement id: {id}.");
             }
         }
         #endregion

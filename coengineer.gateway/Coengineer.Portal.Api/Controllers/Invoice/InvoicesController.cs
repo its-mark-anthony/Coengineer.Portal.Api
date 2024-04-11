@@ -137,13 +137,13 @@ namespace Coengineer.Portal.Api.Controllers
             => Ok(await _apiInvoiceService.RaiseInvoiceAsync(id));
 
         /// <summary>
-        /// Deletes the Invoice by Id
+        /// Deletes the Invoice by Id (Soft Delete)
         /// </summary>
         /// <param name="id">Id of the Invoice</param>
         [HttpDelete]
         [Route("invoices/{id}")]
-        [ProducesResponseType(typeof(Response<bool>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(Response<bool>), (int)HttpStatusCode.UnprocessableEntity)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.InvoiceEdit)]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {

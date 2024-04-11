@@ -860,7 +860,7 @@
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.InvoicesController.DeleteAsync(System.Guid)">
             <summary>
-            Deletes the Invoice by Id
+            Deletes the Invoice by Id (Soft Delete)
             </summary>
             <param name="id">Id of the Invoice</param>
         </member>
@@ -2042,11 +2042,20 @@
             <summary>
             Vendor controller class
             </summary>
+            <remarks>
+            Constructor
+            </remarks>
+            <param name="mapper">Data mapper</param>
+            <param name="logger">Data logger</param>
+            <param name="apiVendorService">API Vendors Service</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.VendorsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.VendorsController},Coengineer.Portal.ApiClient.IApiVendorService)">
             <summary>
-            Constructor
+            Vendor controller class
             </summary>
+            <remarks>
+            Constructor
+            </remarks>
             <param name="mapper">Data mapper</param>
             <param name="logger">Data logger</param>
             <param name="apiVendorService">API Vendors Service</param>
@@ -2063,6 +2072,19 @@
             </summary>
             <param name="id">Id of the entity to obtain.</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.VendorsController.CreateAsync(Coengineer.Portal.Models.VendorCreateDto)">
+            <summary>
+            Create vendor
+            </summary>
+            <param name="payload">Payload to create the entity.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.VendorsController.UpdateAsync(System.Guid,Coengineer.Portal.Models.VendorUpdateDto)">
+            <summary>
+            Patches the Vendor by id
+            </summary>
+            <param name="id">Id of the target entity to be patched.</param>
+            <param name="payload">Payload to patched the entity.</param>
+        </member>
         <member name="M:Coengineer.Portal.Api.Controllers.VendorsController.PatchAsync(System.Guid,Coengineer.Portal.Models.VendorPatchDto)">
             <summary>
             Patches the Vendor by id
@@ -2070,11 +2092,91 @@
             <param name="id">Id of the target entity to be patched.</param>
             <param name="payload">Payload to patched the entity.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.VendorsController.CreateAsync(Coengineer.Portal.Models.VendorCreateDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.VendorsController.DeleteAsync(System.Guid)">
             <summary>
-            Create vendor
+            Deletes the Vendor by id
             </summary>
-            <param name="payload">Payload to patched the entity.</param>
+            <param name="id">Id of the target entity to be deleted.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.VendorsController.GetProcurementLineItemsAsync(System.Guid,Coengineer.Portal.Models.VendorContactCriteriaDto)">
+            <summary>
+            Gets the Vendor Contacts
+            </summary>
+            <param name="id">Id of the entity to obtain.</param>
+            <param name="filter">The filter criteria.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.VendorsController.GetVendorContactAsync(System.Guid,System.Guid)">
+            <summary>
+            Gets the vendor contact by id
+            </summary>
+            <param name="id">Id of the vendor.</param>
+            <param name="contactId">Id of the entity to obtain.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.VendorsController.CreateVendorContactAsync(System.Guid,Coengineer.Portal.Models.VendorContactCreateDto)">
+            <summary>
+            Creates a vendor contact
+            </summary>
+            <param name="id">Id of the Procurement</param>
+            <param name="payload">Entity payload to create.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.VendorsController.UpdateVendorContactAsync(System.Guid,System.Guid,Coengineer.Portal.Models.VendorContactUpdateDto)">
+            <summary>
+            Updates a vendor contact
+            </summary>
+            <param name="id">Id of the vendor.</param>
+            <param name="contactId">Id of the entity to be updated.</param>
+            <param name="payload">payload to update the entity.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.VendorsController.PatchVendorContactAsync(System.Guid,System.Guid,Coengineer.Portal.Models.VendorContactPatchDto)">
+            <summary>
+            Patches a vendor contact.
+            </summary>
+            <param name="id">The id of the vendor.</param>
+            <param name="contactId">Id of the entity to be patched.</param>
+            <param name="payload">payload to patch the entity.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.VendorsController.DeleteVendorContactAsync(System.Guid,System.Guid)">
+            <summary>
+            Deletes a vendor contact
+            </summary>
+            <param name="id">Id of the vendor.</param>
+            <param name="contactId">Id of the entity to be deleted.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.VendorsController.GetVendorAttachmentsAsync(System.Guid)">
+            <summary>
+            Get Vendor Attachments
+            </summary>
+            <param name="id">The id of the entity procurement.</param>
+            <returns>Vendor Attachment listing</returns>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.VendorsController.UploadVendorAttachmentsAsync(System.Guid,Coengineer.Portal.Models.AttachmentRequestsDto)">
+            <summary>
+            Upload vendor attachments
+            </summary>
+            <param name="id">The id of the entity vendor.</param>
+            <param name="payload">Entity payload to upload attachments.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.VendorsController.RemoveVendorAttachmentAsync(System.Guid,System.Guid)">
+            <summary>
+            Remove Procurement Docket
+            </summary>
+            <param name="id">The id of the entity procurement.</param>
+            <param name="attachmentId">The id of the entity to be deleted.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.VendorsController.DownloadVendorAttachmentFileAsync(System.Guid,System.Guid)">
+            <summary>
+            Get vendor attachment file
+            </summary>
+            <param name="id">The id of the entity vendor.</param>
+            <param name="attachmentId">The id of the entity to be obtained.</param>
+            <returns>Attachment file</returns>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.VendorsController.DownloadVendorAttachmentByZipAsync(System.Guid)">
+            <summary>
+            Get vendor attachment files by Zip
+            </summary>
+            <param name="id">The id of the entity vendor.</param>
+            <returns>Attachment Zip file</returns>
         </member>
     </members>
 </doc>

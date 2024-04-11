@@ -96,7 +96,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 ProjectManager = UserMapping.MapToUserDto(users?.FirstOrDefault(
                             uesr => uesr.Id == project.ProjectManagerId)),
                 Abn = project.Abn,
-                Trading_As = project.Trading_As,
+                TradingAs = project.TradingAs,
                 PrincipalEngineerId = project.PrincipalEngineerId,
                 PrincipalEngineer = UserMapping.MapToUserDto(users?.FirstOrDefault(
                             uesr => uesr.Id == project.PrincipalEngineerId)),

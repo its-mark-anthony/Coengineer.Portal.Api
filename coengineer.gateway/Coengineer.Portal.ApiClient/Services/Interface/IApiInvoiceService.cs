@@ -25,7 +25,11 @@ namespace Coengineer.Portal.ApiClient
 
         Task<Response<IdResponseDto>> RaiseInvoiceAsync(Guid id);
 
-        Task<Response<bool>> DeleteInvoiceAsync(Guid id);
+        /// <summary>
+        /// Deletes the Invoice by Id (Soft Delete)
+        /// </summary>
+        /// <param name="id">Id of the Invoice</param>
+        Task<Response<IdResponseDto>> DeleteInvoiceAsync(Guid id);
 
         Task<Response<List<InvoiceLineItemDto>>> GetInvoiceLineItemsAsync(Guid invoiceId);
 

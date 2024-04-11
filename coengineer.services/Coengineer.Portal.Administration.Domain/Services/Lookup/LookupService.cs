@@ -190,7 +190,6 @@ namespace Coengineer.Portal.Administration.Domain
                 {
                     projects = projectQuery.GetQuery(new ProjectListCriteria()
                     {
-                        ShowNotClosedProject = true,
                         ShowAllProjects = true,
                         ShowAllByTenant = true,
                     }).Cast<ProjectDto>().ToList();

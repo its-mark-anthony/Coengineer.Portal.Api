@@ -35,7 +35,9 @@ namespace Coengineer.Portal.Models
 
         public bool IsParent => Budgets.Any();
 
-        public decimal Variants => Value - CalculatedForecast;
+        public decimal Variants =>
+            Type == BudgetType.Material ? TotalCost - (TotalActual + TotalCommitted) :
+            Type == BudgetType.Labor ? TotalValue - (TotalActual + TotalForeCast) : 0M;
 
         public decimal Cost =>
             Type == BudgetType.Labor ? Value * CostRate :
