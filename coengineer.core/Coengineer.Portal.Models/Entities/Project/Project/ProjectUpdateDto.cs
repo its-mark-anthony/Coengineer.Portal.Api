@@ -45,7 +45,7 @@ namespace Coengineer.Portal.Models
 
         public string Abn { get; set; }
 
-        public string Trading_As { get; set; }
+        public string TradingAs { get; set; }
 
         public Guid? PrincipalEngineerId { get; set; }
 

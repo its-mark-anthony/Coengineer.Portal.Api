@@ -50,7 +50,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             _project.Variation = _cmd.Variation;
             _project.ContractValue = _cmd.ContractValue;
             _project.Abn = _cmd.Abn;
-            _project.Trading_As = _cmd.Trading_As;
+            _project.TradingAs = _cmd.TradingAs;
             _project.PrincipalEngineerId = _cmd.PrincipalEngineerId;
             _project.TsApprovalPathId = _cmd.TsApprovalPathId;
 
@@ -198,7 +198,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public string Abn { get; set; }
 
-        public string Trading_As { get; set; }
+        public string TradingAs { get; set; }
 
         public Guid? PrincipalEngineerId { get; set; }
 

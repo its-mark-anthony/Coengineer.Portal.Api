@@ -11,20 +11,13 @@ namespace Coengineer.Portal.Administration.DataLayer
         IDbCommand2<ProcurementLineItemCreateCommandModel, IdResponseDto>
     { }
 
-    public class ProcurementLineItemCreateCommand :
-        DbCommandBase2<ProcurementLineItemCreateCommandModel, IdResponseDto>,
+    public class ProcurementLineItemCreateCommand(AdministrationDbContext dbContext) :
+        DbCommandBase2<ProcurementLineItemCreateCommandModel, IdResponseDto>(dbContext, dbContext.UserContext),
         IProcurementLineItemCreateCommand
     {
-        private Procurement _procurement;
-        private ProcurementLineItem _createEntityRef;
-
-        public ProcurementLineItemCreateCommand(AdministrationDbContext dbContext)
-            : base(dbContext, dbContext.UserContext)
-        { }
-
         protected override async Task BuildCommandAsync()
         {
-            _createEntityRef = new ProcurementLineItem()
+            var createEntityRef = new ProcurementLineItem()
             {
                 ProcurementId = _cmd.ProcurementId,
                 ItemId = _cmd.ItemId,
@@ -36,18 +29,23 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Status = DeliveryStatus.Draft
             };
 
-            await DbContext.AddAsync(_createEntityRef);
-            _result.Id = _createEntityRef.Id;
+            await DbContext.AddAsync(createEntityRef);
+            _result.Id = createEntityRef.Id;
         }
 
         protected override bool ValidateModel()
         {
             var context = (DbContext as AdministrationDbContext);
-            _procurement = context.Procurements
+            var procurement = context.Procurements
                 .SingleOrDefault(p => p.Id == _cmd.ProcurementId);
+            if (procurement == null)
+            {
+                _errorMessages.Add($"Procurement record is not found.");
+                return false;
+            }
 
-            return !Equals(_procurement, null) &&
-                !Equals(_cmd.ProcurementId, Guid.Empty);
+
+            return !Equals(_cmd.ProcurementId, Guid.Empty);
         }
     }
 

@@ -22,19 +22,5 @@ namespace Coengineer.Portal.Administration.DataLayer
                 }
             };
         }
-
-        public static Vendor MapVendorSaveDtoToVendor(VendorSaveDto entity)
-        {
-            return entity == null ? null : new Vendor
-            {
-                Id = entity.Id ?? Guid.Empty,
-                Name = entity.Name,
-                AddressStreet = entity.Address?.Street,
-                AddressCity = entity.Address?.City,
-                AddressState = entity.Address?.State,
-                AddressCountry = entity.Address?.Country,
-                AddressPostalCode = entity.Address?.PostalCode
-            };
-        }
     }
 }

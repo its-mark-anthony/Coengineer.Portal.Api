@@ -74,7 +74,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Variation = _cmd.Variation,
                 ContractValue = _cmd.ContractValue,
                 Abn = _cmd.Abn,
-                Trading_As = _cmd.Trading_As,
+                TradingAs = _cmd.TradingAs,
                 PrincipalEngineerId = _cmd.PrincipalEngineerId,
                 TsApprovalPathId = _cmd.TsApprovalPathId,
                 ProjectContacts = projectContacts.IsNullOrEmpty() ? null : projectContacts,
@@ -160,7 +160,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public string Abn { get; set; }
 
-        public string Trading_As { get; set; }
+        public string TradingAs { get; set; }
 
         public Guid? PrincipalEngineerId { get; set; }
 
