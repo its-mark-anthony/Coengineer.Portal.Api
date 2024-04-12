@@ -27,7 +27,5 @@ namespace Coengineer.Portal.Models
         public string Comment { get; set; }
 
         public bool? IsActive { get; set; }
-
-        public Address Address { get; set; }
     }
 }
