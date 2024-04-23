@@ -53,6 +53,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                     procurement => procurement.EntityType.Equals(_criteria.EntityType.Value))
                 .WherePropertyExists(_criteria.Ids,
                     (source => source.Id, targetId => targetId))
+                .ConditionalWhere(() => _criteria.Period != null && _criteria.Period.StartDate.HasValue && _criteria.Period.EndDate.HasValue,
+                    procurement => procurement.OrderDate >= _criteria.Period.StartDate.Value && _criteria.Period.EndDate.Value >= procurement.OrderDate ||
+                                   procurement.DeliveryDate >= _criteria.Period.StartDate.Value && _criteria.Period.EndDate.Value >= procurement.DeliveryDate)
                 .ConditionalWhere(() => !_criteria.ProcurementStatuses.IsNullOrEmpty(),
                     procurement => procurement.StatusHistories
                         .OrderByDescending(history => history.CreatedOn).Take(1)
@@ -311,5 +314,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public bool IncludeDetails { get; set; }
 
         public IEnumerable<ProcurementStatus> ProcurementStatuses { get; set; } 
+
+        public DateOnlyRange Period { get; set; }
     }
 }

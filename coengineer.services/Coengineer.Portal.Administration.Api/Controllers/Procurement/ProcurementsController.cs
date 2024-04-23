@@ -45,10 +45,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             PermissionCode.ProjectView
         )]
         public async Task<IActionResult> GetProcurementsAsync([FromQuery] ProcurementsCriteriaDto criteria)
-        {
-            var response = await _procurementService.GetProcurementsAsync(criteria);
-            return Ok(response);
-        }
+            => Ok(await _procurementService.GetProcurementsAsync(criteria));
 
         /// <summary>
         /// Gets the Procurement information by id

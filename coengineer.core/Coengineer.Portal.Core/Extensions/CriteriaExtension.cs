@@ -32,7 +32,9 @@ namespace Coengineer.Portal.Core
 
                 return string.Join("&", values);
             }
-            else if (property.PropertyType == typeof(Paging))
+            else if (property.PropertyType == typeof(Paging) ||
+                     property.PropertyType == typeof(DateOnlyRange) ||
+                     property.PropertyType == typeof(Sorting))
             {
                 var classProps = property.PropertyType.GetProperties();
                 var classObj = property.GetValue(obj);
