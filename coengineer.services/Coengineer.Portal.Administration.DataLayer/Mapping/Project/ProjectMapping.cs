@@ -109,6 +109,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                             entity => entity.Category == ProjectContactCategory.Main)),
                 AccountContact = MapToProjectContactDto(project.ProjectContacts?.FirstOrDefault(
                             entity => entity.Category == ProjectContactCategory.Account)),
+                InvoiceThreshold = project.InvoiceThreshold,
                 TenantId = project.TenantId,
                 CompanyId = project.CompanyId,
             };

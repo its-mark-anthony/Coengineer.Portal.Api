@@ -61,5 +61,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         [NotMapped]
         public ApprovalStatus ApprovalStatus => LatestHistory?.EntityStatus ?? ApprovalStatus.None;
+
+        [NotMapped]
+        public decimal TotalAmount => LineItems?.Sum(item => item.UnitPrice * item.Quantity) ?? 0M;
     }
 }

@@ -210,5 +210,8 @@
         public const string SettingUserGeneral = "user.general.settings";
         #endregion
 
+        #region Project Settings
+        public const decimal DefaultInvoiceThreshold = 10000.0M;
+        #endregion
     }
 }

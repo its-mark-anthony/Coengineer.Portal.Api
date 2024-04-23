@@ -51,6 +51,8 @@ namespace Coengineer.Portal.Models
 
         public Guid? TsApprovalPathId { get; set; }
 
+        public decimal? InvoiceThreshold { get; set; } = ApiConstants.DefaultInvoiceThreshold;
+
         public ProjectApprovalPathSaveDto ApprovalPath { get; set; }
 
         public ProjectContactSaveDto ProjectContact { get; set; }

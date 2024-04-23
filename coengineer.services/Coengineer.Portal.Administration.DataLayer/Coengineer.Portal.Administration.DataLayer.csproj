@@ -143,6 +143,7 @@
     <EmbeddedResource Include="Scripts\Procurement\202403260800_Create-procurement-invoice.sql" />
     <EmbeddedResource Include="Scripts\Invoice\202404081241_Add-Is-deleted-on-Invoice.sql" />
     <EmbeddedResource Include="Scripts\Vendor\2024040801402_Create-vendor-contacts.sql" />
+    <EmbeddedResource Include="Scripts\Project\202404161100_Add-project-invoice-threshold.sql" />
   </ItemGroup>
 
   <ItemGroup>

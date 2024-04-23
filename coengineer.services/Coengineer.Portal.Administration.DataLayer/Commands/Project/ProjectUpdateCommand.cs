@@ -53,6 +53,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             _project.TradingAs = _cmd.TradingAs;
             _project.PrincipalEngineerId = _cmd.PrincipalEngineerId;
             _project.TsApprovalPathId = _cmd.TsApprovalPathId;
+            _project.InvoiceThreshold = _cmd.InvoiceThreshold;
 
             // Recreate the project contacts
             _project.ProjectContacts = ApplyProjectContact(_project.ProjectContacts?.ToList());
@@ -203,6 +204,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         public Guid? PrincipalEngineerId { get; set; }
 
         public Guid? TsApprovalPathId { get; set; }
+
+        public decimal InvoiceThreshold { get; set; }
 
         public ProjectContactSaveDto ProjectContact { get; set; }
         public ProjectContactSaveDto AccountContact { get; set; }
