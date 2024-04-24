@@ -1,0 +1,32 @@
+name: lint-develop
+
+on:
+  pull_request:
+    types: [opened, reopened, edited, synchronize]
+    branches: [ "develop" ]
+  workflow_dispatch:
+
+permissions:
+  checks: write
+  contents: write
+
+jobs:
+  run-linter:
+    name: run-csharp-linter
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out Git repository
+        uses: actions/checkout@v3
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Run linters
+        uses: wearerequired/lint-action@v2
+        with:
+          auto_fix: false
+          dotnet_format: true
+          continue_on_error: true
