@@ -10,7 +10,7 @@ namespace Coengineer.Portal.Core
             var returnStr = string.Empty;
             var valueType = value.GetType();
 
-            if(valueType == typeof(decimal))
+            if (valueType == typeof(decimal))
             {
                 decimal valueDec = Convert.ToDecimal(value);
                 returnStr = string.Format(new CultureInfo("en-AU"), "{0:C}", valueDec);

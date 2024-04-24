@@ -25,5 +25,7 @@ namespace Coengineer.Portal.Models
         public EntityType? EntityType { get; set; }
 
         public IEnumerable<ProcurementStatus> ProcurementStatuses { get; set; }
+
+        public DateOnlyRange Period { get; set; }
     }
 }

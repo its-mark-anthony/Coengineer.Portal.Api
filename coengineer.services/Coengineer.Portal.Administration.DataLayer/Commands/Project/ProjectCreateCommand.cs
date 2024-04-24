@@ -14,15 +14,11 @@ namespace Coengineer.Portal.Administration.DataLayer
         IDbCommand2<ProjectCreateCommandModel, IdResponseDto>
     { }
 
-    public class ProjectCreateCommand :
-        DbCommandBase2<ProjectCreateCommandModel, IdResponseDto>,
+    public class ProjectCreateCommand(AdministrationDbContext dbContext) :
+        DbCommandBase2<ProjectCreateCommandModel, IdResponseDto>(dbContext, dbContext.UserContext),
         IProjectCreateCommand
     {
         private Project _createEntityRef;
-
-        public ProjectCreateCommand(AdministrationDbContext dbContext)
-            : base(dbContext, dbContext.UserContext)
-        { }
 
         protected override async Task BuildCommandAsync()
         {
@@ -77,6 +73,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 TradingAs = _cmd.TradingAs,
                 PrincipalEngineerId = _cmd.PrincipalEngineerId,
                 TsApprovalPathId = _cmd.TsApprovalPathId,
+                InvoiceThreshold = _cmd.InvoiceThreshold,
                 ProjectContacts = projectContacts.IsNullOrEmpty() ? null : projectContacts,
             };
 
@@ -165,6 +162,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         public Guid? PrincipalEngineerId { get; set; }
 
         public Guid? TsApprovalPathId { get; set; }
+
+        public decimal InvoiceThreshold { get; set; }
 
         public ProjectContactSaveDto ProjectContact { get; set; }
         public ProjectContactSaveDto AccountContact { get; set; }

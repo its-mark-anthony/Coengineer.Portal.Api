@@ -234,7 +234,11 @@ namespace Coengineer.Portal.Administration.Domain
             }
 
             // Main Status
-            requestModel.EntityStatus = await GetNextApprovalStatusAsync(request, requestModel.UserId, latestBatchHistories);
+            // Check if the entity is auto approved
+            if (request.IsAutoApproved.HasValue && request.IsAutoApproved.Value)
+                requestModel.EntityStatus = ApprovalStatus.Approved;
+            else
+                requestModel.EntityStatus = await GetNextApprovalStatusAsync(request, requestModel.UserId, latestBatchHistories);
 
             requestModel.EntityReferenceId = latestHistory?.EntityReferenceId ??
                 (request.IsUnderEntityApprovalPath ? request.EntityReferenceId : requestModel.UserId);
@@ -255,13 +259,15 @@ namespace Coengineer.Portal.Administration.Domain
 
                 if (!string.IsNullOrEmpty(subStatus))
                 {
-                    requestModel.ApprovalStatuses = new List<ApprovalHistoryStatus>() { new ()
-                    {
-                        SubStatus = subStatus,
-                        CreatorId = creatorInfo?.Id,
-                        CreatedBy = creatorInfo?.FullName,
-                        CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                    } };
+                    requestModel.ApprovalStatuses = new List<ApprovalHistoryStatus>() {
+                        new ()
+                        {
+                            SubStatus = subStatus,
+                            CreatorId = creatorInfo?.Id,
+                            CreatedBy = creatorInfo?.FullName,
+                            CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
+                        }
+                    };
                 }
 
             }

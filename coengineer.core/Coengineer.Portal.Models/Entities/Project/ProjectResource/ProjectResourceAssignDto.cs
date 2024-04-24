@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Coengineer.Portal.Models
 {
-    public class ProjectResourceAssignDto 
+    public class ProjectResourceAssignDto
     {
         public Guid TaskId { get; set; }
 

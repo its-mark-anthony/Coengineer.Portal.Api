@@ -47,6 +47,11 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .AsNoTracking()
                 .ToList();
 
+            var pOClientEngagements = context.ProjectClientEngagementPurchaseOrders
+                .AsNoTracking()
+                .Include(entity => entity.ClientEngagement)
+                .ToList();
+
             var query = context.Projects.AsNoTracking()
                 .Include(p => p.ProjectContacts)
                 .ConditionalInclude(() => !(_criteria.IsListingOnly.HasValue && _criteria.IsListingOnly.Value),
@@ -125,7 +130,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                     users,
                     budgetsTreeBuilder,
                     projectUserFavorites,
-                    approvalPaths))
+                    approvalPaths,
+                    pOClientEngagements))
                 .AsQueryable();
         }
 

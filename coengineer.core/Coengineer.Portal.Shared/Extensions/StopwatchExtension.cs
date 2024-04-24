@@ -7,13 +7,13 @@ namespace Coengineer.Portal.Shared
     {
         public static string GetLapsedTime(this Stopwatch stopwatch, string process = "")
         {
-            if (!stopwatch.IsRunning) return $"{ (string.IsNullOrEmpty(process) ? process : $"{ process } - ") }Elapsed Time: 00:00";
+            if (!stopwatch.IsRunning) return $"{(string.IsNullOrEmpty(process) ? process : $"{process} - ")}Elapsed Time: 00:00";
 
             stopwatch.Stop();
             var elapsedTime = TimeSpan.FromMilliseconds(stopwatch.ElapsedMilliseconds).ToString("mm\\:ss");
             stopwatch.Restart();
 
-            return $"{ (string.IsNullOrEmpty(process) ? process : $"{ process } - " ) }Elapsed Time: { elapsedTime }";
+            return $"{(string.IsNullOrEmpty(process) ? process : $"{process} - ")}Elapsed Time: {elapsedTime}";
         }
     }
 }

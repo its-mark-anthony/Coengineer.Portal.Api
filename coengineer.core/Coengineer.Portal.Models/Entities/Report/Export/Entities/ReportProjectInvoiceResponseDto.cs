@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Models
         public DateOnly? PaymentDue { get; set; }
 
         [DisplayName("Invoice Date")]
-        public DateOnly? InvoiceDate{ get; set; }
+        public DateOnly? InvoiceDate { get; set; }
 
         [DisplayName("Invoice To")]
         public string InvoiceTo { get; set; }

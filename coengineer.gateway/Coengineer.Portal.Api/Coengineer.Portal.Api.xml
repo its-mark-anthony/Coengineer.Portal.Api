@@ -1108,10 +1108,13 @@
             <summary>
             Procurement controller class
             </summary>
+            <param name="mapper">Data mapper</param>
+            <param name="logger">Data logger</param>
+            <param name="apiProcurementService">API Procurement Service</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProcurementsController},Coengineer.Portal.ApiClient.IApiProcurementService)">
             <summary>
-            Constructor
+            Procurement controller class
             </summary>
             <param name="mapper">Data mapper</param>
             <param name="logger">Data logger</param>
@@ -1201,6 +1204,12 @@
         <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.ExportAsync(Coengineer.Portal.Models.ReportExportRequestDto)">
             <summary>
             Generate and export procurement
+            </summary>
+            <param name="payload">Export payload for filtering and exporting information</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.ExportPreviewAsync(Coengineer.Portal.Models.ReportExportRequestDto)">
+            <summary>
+            Generate and export procurement for preview
             </summary>
             <param name="payload">Export payload for filtering and exporting information</param>
         </member>

@@ -6,7 +6,7 @@ namespace Coengineer.Portal.Core
     public class UnknownExecutor : JobExecutorBase
     {
         public UnknownExecutor(IEventBus eventBus)
-            :base(eventBus)
+            : base(eventBus)
         {
         }
 

@@ -30,6 +30,6 @@ namespace Coengineer.Portal.Models
 
         public Instant? LastLoginOn { get; set; }
 
-        public string FullName => $"{ FirstName } { LastName }";
+        public string FullName => $"{FirstName} {LastName}";
     }
 }

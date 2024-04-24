@@ -2,7 +2,7 @@
 
 namespace Coengineer.Portal.Models
 {
-    public class EngineeringDbProjectDto : EntityBaseDto , IDeletable
+    public class EngineeringDbProjectDto : EntityBaseDto, IDeletable
     {
         public string Name { get; set; }
 

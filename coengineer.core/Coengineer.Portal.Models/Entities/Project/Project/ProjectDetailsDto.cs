@@ -21,5 +21,7 @@ namespace Coengineer.Portal.Models
         public ApprovalPathDetailsDto PoApprovalPath { get; set; }
 
         public ApprovalPathDetailsDto TsModuleApprovalPath { get; set; }
+
+        public decimal InvoiceThreshold { get; set; }
     }
 }

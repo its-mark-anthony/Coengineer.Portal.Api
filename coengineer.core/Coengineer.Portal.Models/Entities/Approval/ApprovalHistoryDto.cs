@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Models
 
         public ApprovalStatus EntityStatus { get; set; }
 
-        public string SubStatus{ get; set; }
+        public string SubStatus { get; set; }
 
         public ApprovalAction ActionStatus { get; set; }
 

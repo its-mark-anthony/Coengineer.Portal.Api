@@ -56,7 +56,8 @@ namespace Coengineer.Portal.Administration.DataLayer
             IEnumerable<User> users,
             TreeBuilderCreator<ProjectBudget, ProjectBudgetDto> budgetBuilder,
             IEnumerable<Guid> projectUserFavorites,
-            IEnumerable<ApprovalPath> approvalPaths)
+            IEnumerable<ApprovalPath> approvalPaths,
+            IEnumerable<ProjectClientEngagementPurchaseOrder> pOClientEngagements)
         {
             var budgets = new TreeStructureDirector<ProjectBudget, ProjectBudgetDto>(budgetBuilder)
                                 .TransformTreeNodes(project.Budgets?.ToList())
@@ -85,7 +86,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 ActualHours = budgets?.Sum(budget => budget.TotalActual) ?? 0M,
                 Retention = project.Retention,
                 Variation = project.Variation,
-                ContractValue = project.ContractValue,
+                ContractValue = pOClientEngagements?.Where(engagement => 
+                    engagement.ClientEngagement.ProjectId.Equals(project.Id)).Sum(engagement => engagement.OrderValue),
                 Budgets = budgets,
                 PoApprovalPathId = project.EntityModuleApprovalPaths?.FirstOrDefault()?.ApprovalPathId,
                 PoApprovalPath = ApprovalPathMapping
@@ -107,6 +109,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                             entity => entity.Category == ProjectContactCategory.Main)),
                 AccountContact = MapToProjectContactDto(project.ProjectContacts?.FirstOrDefault(
                             entity => entity.Category == ProjectContactCategory.Account)),
+                InvoiceThreshold = project.InvoiceThreshold,
                 TenantId = project.TenantId,
                 CompanyId = project.CompanyId,
             };

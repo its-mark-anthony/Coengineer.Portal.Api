@@ -262,6 +262,9 @@ namespace Coengineer.Portal.Administration.Domain
                         $"Invoice with id {id} is not found.");
                 }
 
+                // Check if invoice is auto approved, if total amount is less than or equal to threshold
+                var isAutoApproved = invoice.TotalAmount <= invoice.Project.InvoiceThreshold;
+
                 // Update status to Invoice Raised
                 if (invoice.StatusHistories.IsNullOrEmpty() ||
                     invoice.StatusHistories.OrderByDescending(i => i.CreatedOn)
@@ -285,6 +288,8 @@ namespace Coengineer.Portal.Administration.Domain
                         EntityReferenceId = invoice.EntityId,
                         EntityType = EntityType.Invoice,
                         EntityUserId = UserContext.UserId,
+                        IsAutoApproved = isAutoApproved,
+                        Comment = isAutoApproved ? "Validation passed, auto approved." : null
                     });
 
                 var companySettingResponse = await settingService.GetCompanySettingAsync();

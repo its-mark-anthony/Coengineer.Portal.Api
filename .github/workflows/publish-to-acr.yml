@@ -42,5 +42,5 @@ jobs:
     - name: "Build and push image to ACR"
       run: |
         az acr build --image ${{ inputs.image_tag }} \
-        --registry ${{ vars.AZURE_CONTAINER_REGISTRY }} -g ${{ vars.AZURE_RESOURCE_GROUP_SHARED }} \
+        --registry ${{ vars.AZURE_ACR_SHARED }} -g ${{ vars.AZURE_RG_SHARED }} \
         --file ${{ inputs.dockerfile_path }} .

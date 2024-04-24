@@ -1,6 +1,6 @@
 ﻿namespace Coengineer.Portal.Models
 {
-    public class  PermissionsCriteriaDto : EntityBaseCriteria
+    public class PermissionsCriteriaDto : EntityBaseCriteria
     {
     }
 }

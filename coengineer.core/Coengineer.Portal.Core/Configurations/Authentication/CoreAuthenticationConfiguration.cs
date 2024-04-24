@@ -11,7 +11,7 @@ namespace Coengineer.Portal.Core
     public static class CoreAuthenticationConfiguration
     {
         public static IServiceCollection ConfigureCoreAuthentication(
-            this IServiceCollection services, 
+            this IServiceCollection services,
             Func<CoreAuthenticationOptions> options)
         {
             var authOptions = options();

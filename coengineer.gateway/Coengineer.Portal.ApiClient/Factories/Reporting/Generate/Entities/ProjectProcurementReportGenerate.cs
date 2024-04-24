@@ -41,18 +41,56 @@ namespace Coengineer.Portal.ApiClient
             ReportDetails.ReportFilters ??= new List<ReportFilterDto>();
             ReportDetails.ReportColumns ??= new List<ReportColumnDto>();
 
+            ReportDetails.ReportColumns = [
+                new ReportColumnDto { FieldName = "OrderNo", DisplayName = "Order No", DataType = DataType.String, DisplayOrder = 1 },
+                new ReportColumnDto { FieldName = "Project", DisplayName = "Project", DataType = DataType.String, DisplayOrder = 2 },
+                new ReportColumnDto { FieldName = "TotalAmount", DisplayName = "Total Amount", DataType = DataType.String, DisplayOrder = 3 },
+                new ReportColumnDto { FieldName = "TotalGST", DisplayName = "Total GST", DataType = DataType.String, DisplayOrder = 4 },
+                new ReportColumnDto { FieldName = "OrderDate", DisplayName = "Order Date", DataType = DataType.Date, DisplayOrder = 5 },
+                new ReportColumnDto { FieldName = "DeliveryDate", DisplayName = "Delivery Date", DataType = DataType.Date, DisplayOrder = 6 },
+                new ReportColumnDto { FieldName = "Description", DisplayName = "Description", DataType = DataType.String, DisplayOrder = 7 },
+                new ReportColumnDto { FieldName = "SupplierName", DisplayName = "Supplier Name", DataType = DataType.String, DisplayOrder = 8 },
+                new ReportColumnDto { FieldName = "Status", DisplayName = "Status", DataType = DataType.String, DisplayOrder = 9 }
+                ];
+
             // Get ProjectBudget data
-            var procurementResponse = await _apiProcurementService.GetProcurementAsync(ReportRequest.ProcurementId);
-
-            // Build data information based on given query
-            var flatReportRecords = new List<ReportProjectProcurementResponseDto>
+            if (ReportRequest.ProcurementId.HasValue)
             {
-                GenerateReportResponse(procurementResponse.Data)
-            };
-            var groupedReportRecords = GenerateGroupRecords(flatReportRecords);
-            _reportModel.UpdateDataRecords(groupedReportRecords, procurementResponse.TotalCount);
+                var procurementResponse = await _apiProcurementService.GetProcurementAsync(ReportRequest.ProcurementId.Value);
 
-            ReportDetails.Name = $"{ GlobalConstants.ProcurementPO}_{procurementResponse.Data.Vendor.Name}";
+                // Build data information based on given query
+                var flatReportRecords = new List<ReportProjectProcurementResponseDto> {
+                    GenerateReportResponse(procurementResponse.Data)
+                };
+                var groupedReportRecords = GenerateGroupRecords(flatReportRecords);
+
+                _reportModel.UpdateDataRecords(groupedReportRecords, procurementResponse.TotalCount);
+                ReportDetails.Name = $"{ GlobalConstants.ProcurementPO}_{procurementResponse.Data.Vendor.Name}";
+            }
+            else
+            {
+                var procurementResponse = await _apiProcurementService.GetProcurementsAsync(new ProcurementsCriteriaDto
+                {
+                    Statuses = ReportRequest.Statuses,
+                    ProjectName = ReportRequest.ProjectName,
+                    ProjectCode = ReportRequest.ProjectCode,
+                    OrderNo = ReportRequest.OrderNo,
+                    Description = ReportRequest.Description,
+                    SupplierName = ReportRequest.SupplierName,
+                    Period = ReportRequest.Period,
+                    EntityType = ReportRequest.EntityType,
+                    EntityId = ReportRequest.EntityId,
+                    ProcurementStatuses = ReportRequest.ProcurementStatus != null ? [ReportRequest.ProcurementStatus.Value] : null,
+                    Paging = ReportRequest.Paging,
+                    Sorting = ReportRequest.Sorting
+                });
+
+                // Build data information based on given query
+                var flatReportRecords = procurementResponse.Data.Select(GenerateReportResponse).ToList();
+
+                _reportModel.UpdateDataRecords(flatReportRecords, procurementResponse.TotalCount);
+                ReportDetails.Name = $"{GlobalConstants.ProcurementPO}_listing";
+            }
         }
 
         public async Task BuildFooterAsync()
@@ -76,10 +114,7 @@ namespace Coengineer.Portal.ApiClient
 
         public IEnumerable<DataTable> GetReportDataTables()
         {
-            return new List<DataTable>
-            {
-                GenerateDataTable(_reportModel.DataRecords as IEnumerable<ReportProjectProcurementResponseDto>)
-            };
+            return [GenerateDataTable(_reportModel.DataRecords as IEnumerable<ReportProjectProcurementResponseDto>)];
         }
 
         public async Task<string> GetReportGenerateHtml()
@@ -90,13 +125,13 @@ namespace Coengineer.Portal.ApiClient
             {
                 var procurements = _reportModel.DataRecords.FirstOrDefault() as ReportProjectProcurementResponseDto;
                 htmlContent = builder.ReadToEnd();
-                htmlContent = htmlContent.Replace("{{vendor_name}}", procurements.Vendor.Name);
-                htmlContent = htmlContent.Replace("{{vendor_supplier_reference}}", procurements.Vendor.SupplierReference);
-                htmlContent = htmlContent.Replace("{{vendor_street}}", procurements.Vendor.Address.Street);
-                htmlContent = htmlContent.Replace("{{vendor_city}}", procurements.Vendor.Address.City);
-                htmlContent = htmlContent.Replace("{{vendor_state}}", procurements.Vendor.Address.State);
-                htmlContent = htmlContent.Replace("{{vendor_postalCode}}", procurements.Vendor.Address.PostalCode);
-                htmlContent = htmlContent.Replace("{{vendor_country}}", procurements.Vendor.Address.Country);
+                htmlContent = htmlContent.Replace("{{vendor_name}}", procurements.Vendor?.Name);
+                htmlContent = htmlContent.Replace("{{vendor_supplier_reference}}", procurements.Vendor?.SupplierReference);
+                htmlContent = htmlContent.Replace("{{vendor_street}}", procurements.Vendor?.Address?.Street);
+                htmlContent = htmlContent.Replace("{{vendor_city}}", procurements.Vendor?.Address?.City);
+                htmlContent = htmlContent.Replace("{{vendor_state}}", procurements.Vendor?.Address?.State);
+                htmlContent = htmlContent.Replace("{{vendor_postalCode}}", procurements.Vendor?.Address?.PostalCode);
+                htmlContent = htmlContent.Replace("{{vendor_country}}", procurements.Vendor?.Address?.Country);
                 htmlContent = htmlContent.Replace("{{purchase_order_date}}", procurements.OrderDate.Value.GetDateStringByFormat("{0:dd MMM yyyy}"));
                 htmlContent = htmlContent.Replace("{{delivery_date}}", procurements.DeliveryDate.Value.GetDateStringByFormat("{0:dd MMM yyyy}"));
                 htmlContent = htmlContent.Replace("{{order_no}}", procurements.OrderNo);
@@ -106,15 +141,15 @@ namespace Coengineer.Portal.ApiClient
                 htmlContent = htmlContent.Replace("{{gst_percent}}", procurements.GSTPercent.ToString("0.##"));
                 htmlContent = htmlContent.Replace("{{total_gst_amount}}", procurements.TotalGSTAmount.ToString("N3"));
                 htmlContent = htmlContent.Replace("{{order_total_amount}}", procurements.OrderTotalAmount.ToString("N3"));
-                htmlContent = htmlContent.Replace("{{currency_code}}", procurements.Currency.Code);
-                htmlContent = htmlContent.Replace("{{delivery_to_street}}", procurements.Contact.Address.Street);
-                htmlContent = htmlContent.Replace("{{delivery_to_city}}", procurements.Contact.Address.City);
-                htmlContent = htmlContent.Replace("{{delivery_to_state}}", procurements.Contact.Address.State);
-                htmlContent = htmlContent.Replace("{{delivery_to_postalcode}}", procurements.Contact.Address.PostalCode);
-                htmlContent = htmlContent.Replace("{{delivery_to_country}}", procurements.Contact.Address.Country);
-                htmlContent = htmlContent.Replace("{{delivery_contact_name}}", procurements.Contact.Name);
-                htmlContent = htmlContent.Replace("{{delivery_contact_number}}", procurements.Contact.PhoneNumber);
-                htmlContent = htmlContent.Replace("{{delivery_instructions}}", procurements.Contact.Instruction);
+                htmlContent = htmlContent.Replace("{{currency_code}}", procurements.Currency?.Code);
+                htmlContent = htmlContent.Replace("{{delivery_to_street}}", procurements.Contact?.Address?.Street);
+                htmlContent = htmlContent.Replace("{{delivery_to_city}}", procurements.Contact?.Address?.City);
+                htmlContent = htmlContent.Replace("{{delivery_to_state}}", procurements.Contact?.Address?.State);
+                htmlContent = htmlContent.Replace("{{delivery_to_postalcode}}", procurements.Contact?.Address?.PostalCode);
+                htmlContent = htmlContent.Replace("{{delivery_to_country}}", procurements.Contact?.Address?.Country);
+                htmlContent = htmlContent.Replace("{{delivery_contact_name}}", procurements.Contact?.Name);
+                htmlContent = htmlContent.Replace("{{delivery_contact_number}}", procurements.Contact?.PhoneNumber);
+                htmlContent = htmlContent.Replace("{{delivery_instructions}}", procurements.Contact?.Instruction);
             }
 
             return htmlContent;
@@ -124,6 +159,7 @@ namespace Coengineer.Portal.ApiClient
         {
             return new ReportProjectProcurementResponseDto
             {
+                Project = procurement.Project.Name,
                 OrderNo = procurement.OrderNo,
                 OrderDate = procurement.OrderDate,
                 DeliveryDate = procurement.DeliveryDate,
@@ -136,6 +172,11 @@ namespace Coengineer.Portal.ApiClient
                 TotalGSTAmount = procurement.TotalGST,
                 OrderTotalAmount = procurement.TotalAmount,
                 Currency = procurement.Currency,
+                TotalAmount = $"{procurement.Currency.Code} {procurement.TotalAmount.ToString("N3")}",
+                TotalGST = $"{procurement.Currency.Code} {procurement.TotalGST.ToString("N3")}",
+                SupplierName = procurement.Vendor.Name,
+                Status = procurement.ProcurementStatus == ProcurementStatus.Billed ? "Billed" :
+                    procurement.ApprovalStatus.ToFormattedString()
             };
         }
 
