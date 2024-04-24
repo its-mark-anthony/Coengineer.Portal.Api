@@ -2,7 +2,7 @@ name: deploy-dev-auth-api
 
 on:
   push:
-    branches: [ "master" ]
+    branches: [ "main" ]
   workflow_dispatch:
 
 jobs:
@@ -14,11 +14,11 @@ jobs:
     outputs:
       IMAGE_VERSION: ${{ steps.vars.outputs.image_version}}
       IMAGE_NAME: "auth-api"
-      IMAGE_REPO: "${{ vars.AZURE_CONTAINER_REGISTRY }}.azurecr.io/auth-api"
+      IMAGE_REPO: "${{ vars.AZURE_ACR_SHARED }}.azurecr.io/auth-api"
       INGRESS_HOST: "auth-api.dev.coengineer.com.au"
       CHART_PATH: "deployments/auth-manifest/chart"
       CHART_OVERRIDE_PATH: "deployments/auth-manifest/chart/values.yaml"
-      CHART_NAMESPACE: "default"
+      CHART_NAMESPACE: "ce-apps"
       DOCKERFILE_PATH: "deployments/auth-manifest/Dockerfile"
 
     steps:

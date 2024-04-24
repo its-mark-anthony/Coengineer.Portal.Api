@@ -2,7 +2,7 @@ name: deploy-dev-admin-api
 
 on:
   push:
-    branches: [ "master" ]
+    branches: [ "main" ]
   workflow_dispatch:
 
 jobs:
@@ -14,11 +14,11 @@ jobs:
     outputs:
       IMAGE_VERSION: ${{ steps.vars.outputs.image_version}}
       IMAGE_NAME: "admin-api"
-      IMAGE_REPO: "${{ vars.AZURE_CONTAINER_REGISTRY }}.azurecr.io/admin-api"
+      IMAGE_REPO: "${{ vars.AZURE_ACR_SHARED }}.azurecr.io/admin-api"
       INGRESS_HOST: "admin-api.dev.coengineer.com.au"
       CHART_PATH: "deployments/admin-manifest/chart"
       CHART_OVERRIDE_PATH: "deployments/admin-manifest/chart/values.yaml"
-      CHART_NAMESPACE: "default"
+      CHART_NAMESPACE: "ce-apps"
       DOCKERFILE_PATH: "deployments/admin-manifest/Dockerfile"
 
     steps:
