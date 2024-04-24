@@ -116,7 +116,7 @@ namespace Coengineer.Portal.Core
             ExcelPackage.LicenseContext = LicenseContext.Commercial;
             using (var package = new ExcelPackage())
             {
-                foreach(var table in tables)
+                foreach (var table in tables)
                 {
                     var worksheet = package.Workbook.Worksheets.Add(table.TableName);
                     worksheet.Cells[ApiConstants.InitialRowAddress].LoadFromDataTable(table, true);

@@ -39,8 +39,7 @@ namespace Coengineer.Portal.Models
         public bool? IsAutoApproved { get; set; }
 
         // Under Entity Approval Path or User Approval Path
-        public bool IsUnderEntityApprovalPath => 
-            CommonUtility
+        public bool IsUnderEntityApprovalPath => CommonUtility
             .GetEntityModuleApprovalPathTypes()
             .Contains(EntityType);
 

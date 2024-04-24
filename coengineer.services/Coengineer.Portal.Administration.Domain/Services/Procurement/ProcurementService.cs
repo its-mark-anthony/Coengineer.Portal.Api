@@ -58,7 +58,7 @@ namespace Coengineer.Portal.Administration.Domain
         IProcurementInvoiceSaveCommand invoiceSaveCommand,
 
         IProcurementStatusHistoryCreateCommand statusHistoryCreateCommand)
-                : EntityServiceBase<AdministrationDbContext>(context, context.UserContext, mapper, logger), IProcurementService
+        : EntityServiceBase<AdministrationDbContext>(context, context.UserContext, mapper, logger), IProcurementService
     {
         private readonly IApprovalService _approvalService = approvalService;
         private readonly IAttachmentService _attachmentService = attachmentService;

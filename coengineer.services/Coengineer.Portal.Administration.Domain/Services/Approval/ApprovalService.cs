@@ -259,13 +259,15 @@ namespace Coengineer.Portal.Administration.Domain
 
                 if (!string.IsNullOrEmpty(subStatus))
                 {
-                    requestModel.ApprovalStatuses = new List<ApprovalHistoryStatus>() { new ()
-                    {
-                        SubStatus = subStatus,
-                        CreatorId = creatorInfo?.Id,
-                        CreatedBy = creatorInfo?.FullName,
-                        CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                    } };
+                    requestModel.ApprovalStatuses = new List<ApprovalHistoryStatus>() {
+                        new ()
+                        {
+                            SubStatus = subStatus,
+                            CreatorId = creatorInfo?.Id,
+                            CreatedBy = creatorInfo?.FullName,
+                            CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
+                        }
+                    };
                 }
 
             }

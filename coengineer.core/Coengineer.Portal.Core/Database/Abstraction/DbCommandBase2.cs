@@ -63,7 +63,7 @@ namespace Coengineer.Portal.Core
                         _errorMessages.FirstOrDefault());
 
                 var genericError = _cmd != null ?
-                    @$"Error while mapping and validating model { _cmd.GetType() }" :
+                    @$"Error while mapping and validating model {_cmd.GetType()}" :
                     "Validation failed due to 'null' command";
                 _errorMessages.Add(genericError);
 

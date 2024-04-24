@@ -45,11 +45,11 @@ namespace Coengineer.Portal.Core
                 var logger = service.GetRequiredService<ILogger<BackgroundJobEventBus>>();
 
                 return new BackgroundJobEventBus(
-                    serviceScopeFactory, 
-                    services, 
+                    serviceScopeFactory,
+                    services,
                     //backgroundJobClient,
-                    logger, 
-                    backgroundJobConfig, 
+                    logger,
+                    backgroundJobConfig,
                     backgroundJobSubs);
             });
             return services;

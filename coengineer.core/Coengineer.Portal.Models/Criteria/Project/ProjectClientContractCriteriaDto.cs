@@ -4,7 +4,7 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
-    public class ProjectClientContractCriteriaDto :  BaseFilterCriteria
+    public class ProjectClientContractCriteriaDto : BaseFilterCriteria
     {
         public Guid? ProjectId { get; set; }
 

@@ -3,7 +3,7 @@ using System;
 
 namespace Coengineer.Portal.Models
 {
-    public class ProjectSummaryDto 
+    public class ProjectSummaryDto
     {
         public Guid Id { get; set; }
 
@@ -17,7 +17,7 @@ namespace Coengineer.Portal.Models
 
         public decimal? ContractValue { get; set; }
 
-        public decimal? BudgetCost { get; set;}
+        public decimal? BudgetCost { get; set; }
 
         public decimal? CostToDate { get; set; }
 

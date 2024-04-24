@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Core
         private readonly DbContextBase _context;
 
         public UpdateEntitiesCommand(
-            DbContextBase context, 
+            DbContextBase context,
             params TEntity[] payload)
         {
             _payload = payload;

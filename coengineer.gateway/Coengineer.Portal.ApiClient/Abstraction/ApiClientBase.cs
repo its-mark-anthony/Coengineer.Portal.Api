@@ -278,6 +278,6 @@ namespace Coengineer.Portal.ApiClient
             {
                 return MapApiErrorEntityResponse<TDetailsDto>(exception.Message);
             }
-        } 
+        }
     }
 }

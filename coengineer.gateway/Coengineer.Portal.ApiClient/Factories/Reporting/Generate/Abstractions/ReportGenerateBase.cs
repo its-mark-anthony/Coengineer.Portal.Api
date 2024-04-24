@@ -155,6 +155,7 @@ namespace Coengineer.Portal.ApiClient
             });
 
             var dataTable = responseEntities.ToDataTable(displayedProperties);
+            dataTable.TableName = ReportDetails.Name;
             return dataTable;
         }
 

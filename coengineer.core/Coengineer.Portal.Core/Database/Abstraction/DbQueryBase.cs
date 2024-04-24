@@ -34,7 +34,7 @@ namespace Coengineer.Portal.Core
 
         public DbQueryBase(
             IUserContext userContext,
-            IDbRequest<TCriteria> _request, 
+            IDbRequest<TCriteria> _request,
             RequestFilterBit? filterBit = null)
         {
             Request = _request ?? Activator.CreateInstance<IDbRequest<TCriteria>>();

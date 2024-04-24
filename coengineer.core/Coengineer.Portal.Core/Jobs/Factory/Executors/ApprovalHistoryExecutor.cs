@@ -6,7 +6,7 @@ namespace Coengineer.Portal.Core
     public class ApprovalHistoryExecutor : JobExecutorBase
     {
         public ApprovalHistoryExecutor(IEventBus eventBus)
-            :base(eventBus)
+            : base(eventBus)
         {
         }
 

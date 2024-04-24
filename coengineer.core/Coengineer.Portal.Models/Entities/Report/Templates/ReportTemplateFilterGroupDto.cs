@@ -9,7 +9,7 @@ namespace Coengineer.Portal.Models
         public ICollection<ReportTemplateFilterDto> ReportTemplateFilters { get; set; }
 
         public ReportTemplateFilterGroupDto(
-            string name, 
+            string name,
             ICollection<ReportTemplateFilterDto> reportTemplateFilters)
         {
             Name = name;

@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 
+using Coengineer.Portal.Shared;
+
 namespace Coengineer.Portal.Models
 {
     public class ReportProjectProcurementResponseDto
@@ -41,5 +43,21 @@ namespace Coengineer.Portal.Models
 
         [DisplayName("Currency")]
         public CurrencyDto Currency { get; set; }
+
+        // For CSV Export
+        [DisplayName("Project")]
+        public string Project { get; set; }
+
+        [DisplayName("Total Amount")]
+        public string TotalAmount { get; set; }
+
+        [DisplayName("Total GST")]
+        public string TotalGST { get; set; }
+
+        [DisplayName("Supplier Name")]
+        public string SupplierName { get; set; }
+
+        [DisplayName("Status")]
+        public string Status { get; set; }
     }
 }

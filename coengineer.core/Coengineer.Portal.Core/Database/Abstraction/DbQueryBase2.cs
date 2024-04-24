@@ -8,7 +8,7 @@ namespace Coengineer.Portal.Core
 {
     public interface IDbQuery2 { }
 
-    public interface IDbQuery2<TEntity, TCriteria>: IDbQuery2
+    public interface IDbQuery2<TEntity, TCriteria> : IDbQuery2
     {
         IQueryable<TEntity> GetQuery(TCriteria criteria);
 

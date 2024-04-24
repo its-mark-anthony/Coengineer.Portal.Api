@@ -1,14 +1,15 @@
-﻿using Coengineer.Portal.BackgroundJob;
+﻿using System;
+using System.Collections.Generic;
+using System.Net.Http;
+using System.Threading.Tasks;
+
+using Microsoft.Extensions.Logging;
+
+using Coengineer.Portal.BackgroundJob;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
-using System;
-using System.Collections.Generic;
-using System.Net.Http;
-using System.Threading.Tasks;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -301,6 +302,62 @@ namespace Coengineer.Portal.ApiClient
             {
                 Logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<JobSummaryDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<AttachmentDto>> ExportPreviewAsync(ReportExportRequestDto payload)
+        {
+            try
+            {
+                var reportDetails = new ReportDetailsDto()
+                {
+                    EntityType = EntityType.Procurement,
+                };
+                var reportGenerateRequest = new ReportGenerateRequestDto()
+                {
+                    FilterRequest = payload.FilterRequest
+                };
+
+                var reportGenerate = ReportGenerateFactory
+                    .InitializeFactories(ServiceProvider, reportDetails, reportGenerateRequest)
+                    .GetReportGenerateFactory();
+
+                var jobSummary = new JobSummaryDto()
+                {
+                    JobId = Guid.NewGuid(),
+                    JobType = JobType.ReportAttachment,
+                    ReferenceObject = payload.ReferenceObject
+                };
+
+                _reportGenerateDirector.SetReportGenerate(reportGenerate);
+
+                var reportManagerMap = new Dictionary<FileType, Func<Task<FileData>>>()
+                {
+                    { FileType.Xlsx, _reportGenerateDirector.GenerateExcelDocumentAsync },
+                    { FileType.Csv, _reportGenerateDirector.GenerateCsvDocumentAsync },
+                    { FileType.Pdf, _reportGenerateDirector.GeneratePdfDocumentAsync }
+                };
+                var result = reportManagerMap.TryGetValue(payload.FileType, out var generateOutput);
+                if (!result)
+                {
+                    return Response<AttachmentDto>
+                        .Error(System.Net.HttpStatusCode.BadRequest, new Error(ErrorCode.InvalidRequest, "Invalid file type."));
+                }
+
+                var output = await generateOutput();
+                return Response<AttachmentDto>.Success(new AttachmentDto()
+                {
+                    EntityType = AttachmentEntityType.Procurement,
+                    Content = (output.Content != null && output.Content.Length > 0) ?
+                        Convert.ToBase64String(output.Content) : null,
+                    SavedFileName = output.FileName,
+                    FileName = output.FileName,
+                });
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<AttachmentDto>(exception.Message);
             }
         }
 

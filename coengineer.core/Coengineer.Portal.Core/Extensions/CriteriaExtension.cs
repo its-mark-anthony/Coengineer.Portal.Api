@@ -28,7 +28,7 @@ namespace Coengineer.Portal.Core
 
                 var values = new List<string>();
                 foreach (var item in objList)
-                    values.Add($"{ property.Name }={item}");
+                    values.Add($"{property.Name}={item}");
 
                 return string.Join("&", values);
             }
@@ -41,12 +41,12 @@ namespace Coengineer.Portal.Core
 
                 var values = new List<string>();
                 foreach (var prop in classProps)
-                    values.Add($"{ property.Name }.{ prop.Name }={prop.GetValue(classObj)}");
+                    values.Add($"{property.Name}.{prop.Name}={prop.GetValue(classObj)}");
 
                 return string.Join("&", values);
             }
             else
-                return $"{ property.Name }={property.GetValue(obj)}";
+                return $"{property.Name}={property.GetValue(obj)}";
         }
     }
 }

@@ -8,7 +8,7 @@ namespace Coengineer.Portal.Core
     public static class CoreStorageConfiguration
     {
         public static IServiceCollection ConfigureCoreStorage(
-            this IServiceCollection services, 
+            this IServiceCollection services,
             Func<ICoreStorageOptions> options)
         {
             var environmentSettings = options();

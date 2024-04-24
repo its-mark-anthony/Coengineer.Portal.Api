@@ -39,8 +39,8 @@ namespace Coengineer.Portal.Core
                 int.TryParse(environmentSettings.RabbitMqRetryCount, out var retryCount);
 
                 return new EventBusRabbitMQ(
-                    rabbitMQConnection, 
-                    logger, 
+                    rabbitMQConnection,
+                    logger,
                     eventBusSubscription,
                     scopeFactory,
                     environmentSettings.RabbitMqExchange,

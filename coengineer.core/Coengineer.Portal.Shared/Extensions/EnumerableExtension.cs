@@ -13,11 +13,11 @@ namespace Coengineer.Portal.Shared
         /// </summary>
         /// <param name="enumerable">Enumerable item list to be checked</param>
         public static bool IsNullOrEmpty<TEntity>(
-            this IEnumerable<TEntity> enumerable, 
+            this IEnumerable<TEntity> enumerable,
             Func<TEntity, bool> predicate = null)
         {
-            return Equals(enumerable, null) || !(Equals(predicate, null) ? 
-                enumerable.Any() : 
+            return Equals(enumerable, null) || !(Equals(predicate, null) ?
+                enumerable.Any() :
                 enumerable.Any(predicate));
         }
 
@@ -53,7 +53,7 @@ namespace Coengineer.Portal.Shared
         /// <param name="enumerable">Enumerable items</param>
         /// <param name="properties">Properties to be populated</param>
         public static DataTable ToDataTable<TEntity>(
-            this IEnumerable<TEntity> enumerable, 
+            this IEnumerable<TEntity> enumerable,
             List<PropertyInfo> properties)
         {
             var dataTable = new DataTable();
@@ -85,7 +85,7 @@ namespace Coengineer.Portal.Shared
                 dataTable.Rows.Add(dataRow);
             });
             return dataTable;
-        } 
+        }
 
         /// <summary>
         /// Converts the enumerable items to data table

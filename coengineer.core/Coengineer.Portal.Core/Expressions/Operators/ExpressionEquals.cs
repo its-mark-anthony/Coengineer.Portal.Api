@@ -22,7 +22,7 @@ namespace Coengineer.Portal.Core
 
             foreach (var expressionProperty in _expressionProperties)
             {
-                var expressionBody = Expression.Equal(expressionProperty.ExpressionMember, 
+                var expressionBody = Expression.Equal(expressionProperty.ExpressionMember,
                     Expression.Constant(expressionProperty.PropertyValue, expressionProperty.PropertyInfo.PropertyType));
 
                 equalsExpression = Equals(equalsExpression, null) ?

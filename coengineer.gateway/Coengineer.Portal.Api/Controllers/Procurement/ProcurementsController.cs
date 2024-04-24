@@ -16,30 +16,21 @@ namespace Coengineer.Portal.Api.Controllers
     /// <summary>
     /// Procurement controller class
     /// </summary>
+    /// <param name="mapper">Data mapper</param>
+    /// <param name="logger">Data logger</param>
+    /// <param name="apiProcurementService">API Procurement Service</param>
     [Authorize]
     [ApiController]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.BadRequest)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.InternalServerError)]
-    public class ProcurementsController : ApiControllerBase
+    public class ProcurementsController(
+        IMapper mapper,
+        ILogger<ProcurementsController> logger,
+        IApiProcurementService apiProcurementService) : ApiControllerBase(logger, mapper)
     {
-        private readonly IApiProcurementService _apiProcurementService;
-
-        /// <summary>
-        /// Constructor
-        /// </summary>
-        /// <param name="mapper">Data mapper</param>
-        /// <param name="logger">Data logger</param>
-        /// <param name="apiProcurementService">API Procurement Service</param>
-        public ProcurementsController(
-            IMapper mapper,
-            ILogger<ProcurementsController> logger,
-            IApiProcurementService apiProcurementService)
-            : base(logger, mapper)
-        {
-            _apiProcurementService = apiProcurementService;
-        }
+        private readonly IApiProcurementService apiProcurementService = apiProcurementService;
 
         /// <summary>
         /// Gets the list of Procurements
@@ -55,7 +46,7 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> GetProcurementsAsync(
             [FromQuery] ProcurementsCriteriaDto criteria)
         {
-            var response = await _apiProcurementService.GetProcurementsAsync(criteria);
+            var response = await apiProcurementService.GetProcurementsAsync(criteria);
             return ApiResponse(response);
         }
 
@@ -73,7 +64,7 @@ namespace Coengineer.Portal.Api.Controllers
         )]
         public async Task<IActionResult> GetProcurementAsync(Guid id)
         {
-            var response = await _apiProcurementService.GetProcurementAsync(id);
+            var response = await apiProcurementService.GetProcurementAsync(id);
             return ApiResponse(response);
         }
 
@@ -88,7 +79,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.ProcurementManage)]
         public async Task<IActionResult> CreateProcurementAsync([FromBody] ProcurementCreateDto payload)
         {
-            var response = await _apiProcurementService.CreateProcurementAsync(payload);
+            var response = await apiProcurementService.CreateProcurementAsync(payload);
             return ApiResponse(response);
         }
 
@@ -106,7 +97,7 @@ namespace Coengineer.Portal.Api.Controllers
             Guid id,
             [FromBody] ProcurementUpdateDto payload)
         {
-            var response = await _apiProcurementService.UpdateProcurementAsync(id, payload);
+            var response = await apiProcurementService.UpdateProcurementAsync(id, payload);
             return ApiResponse(response);
         }
 
@@ -124,7 +115,7 @@ namespace Coengineer.Portal.Api.Controllers
             Guid id,
             [FromBody] ProcurementPatchDto payload)
         {
-            var response = await _apiProcurementService.PatchProcurementAsync(id, payload);
+            var response = await apiProcurementService.PatchProcurementAsync(id, payload);
             return ApiResponse(response);
         }
 
@@ -139,7 +130,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.ProcurementManage)]
         public async Task<IActionResult> CloneProcurementAsync(Guid id)
         {
-            var response = await _apiProcurementService.CloneProcurementAsync(id);
+            var response = await apiProcurementService.CloneProcurementAsync(id);
             return ApiResponse(response);
         }
 
@@ -156,7 +147,7 @@ namespace Coengineer.Portal.Api.Controllers
         )]
         public async Task<IActionResult> GetLineItemsAsync(Guid id)
         {
-            var response = await _apiProcurementService.GetProcurementLineItemsAsync(id);
+            var response = await apiProcurementService.GetProcurementLineItemsAsync(id);
             return ApiResponse(response);
         }
 
@@ -177,7 +168,7 @@ namespace Coengineer.Portal.Api.Controllers
             Guid id,
             Guid lineItemId)
         {
-            var response = await _apiProcurementService.GetProcurementLineItemAsync(id, lineItemId);
+            var response = await apiProcurementService.GetProcurementLineItemAsync(id, lineItemId);
             return ApiResponse(response);
         }
 
@@ -195,7 +186,7 @@ namespace Coengineer.Portal.Api.Controllers
             Guid id,
             [FromBody] ProcurementLineItemSaveDto payload)
         {
-            var response = await _apiProcurementService.CreateProcurementLineItemAsync(id, payload);
+            var response = await apiProcurementService.CreateProcurementLineItemAsync(id, payload);
             return ApiResponse(response);
         }
 
@@ -215,7 +206,7 @@ namespace Coengineer.Portal.Api.Controllers
             Guid lineItemId,
             [FromBody] ProcurementLineItemSaveDto payload)
         {
-            var response = await _apiProcurementService.UpdateProcurementLineItemAsync(id, lineItemId, payload);
+            var response = await apiProcurementService.UpdateProcurementLineItemAsync(id, lineItemId, payload);
             return ApiResponse(response);
         }
 
@@ -235,7 +226,7 @@ namespace Coengineer.Portal.Api.Controllers
             Guid lineItemId,
             [FromBody] ProcurementLineItemPatchDto payload)
         {
-            var response = await _apiProcurementService.PatchProcurementLineItemAsync(id, lineItemId, payload);
+            var response = await apiProcurementService.PatchProcurementLineItemAsync(id, lineItemId, payload);
             return ApiResponse(response);
         }
 
@@ -253,7 +244,7 @@ namespace Coengineer.Portal.Api.Controllers
             Guid id,
             Guid lineItemId)
         {
-            var response = await _apiProcurementService.DeleteProcurementLineItemAsync(id, lineItemId);
+            var response = await apiProcurementService.DeleteProcurementLineItemAsync(id, lineItemId);
             return ApiResponse(response);
         }
 
@@ -265,11 +256,21 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("procurements/export")]
         [AuthorizePermission(PermissionCode.ProcurementView)]
         [ProducesResponseType(typeof(Response<JobSummaryDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.UnprocessableEntity)]
         public async Task<IActionResult> ExportAsync([FromBody] ReportExportRequestDto payload)
-        {
-            var response = await _apiProcurementService.ExportAsync(payload);
-            return ApiResponse(response);
-        }
+            => ApiResponse(await apiProcurementService.ExportAsync(payload));
+
+        /// <summary>
+        /// Generate and export procurement for preview
+        /// </summary>
+        /// <param name="payload">Export payload for filtering and exporting information</param>
+        [HttpGet]
+        [Route("procurements/export/preview")]
+        [AuthorizePermission(PermissionCode.ProcurementView)]
+        [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        public async Task<IActionResult> ExportPreviewAsync([FromQuery] ReportExportRequestDto payload)
+            => ApiResponse(await apiProcurementService.ExportPreviewAsync(payload));
 
         /// <summary>
         /// Gets the generate procurement and preview it
@@ -281,7 +282,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.ProcurementView)]
         public async Task<IActionResult> GetProcurementPreviewAsync(Guid id)
-            => ApiResponse(await _apiProcurementService.GetProcurementPreviewAsync(id));
+            => ApiResponse(await apiProcurementService.GetProcurementPreviewAsync(id));
 
         /// <summary>
         /// Gets the attachments of the procurement returned as zip file
@@ -293,7 +294,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.ProcurementView)]
         public async Task<IActionResult> GetProcurementAttachmentsByZipAsync(Guid id)
-            => ApiResponse(await _apiProcurementService.GetProcurementAttachmentsByZipAsync(id));
+            => ApiResponse(await apiProcurementService.GetProcurementAttachmentsByZipAsync(id));
 
         /// <summary>
         /// Gets the summary of the procurement
@@ -304,7 +305,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<ProcurementDetailSummaryDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ProcurementView)]
         public async Task<IActionResult> GetProcurementDetailSummaryAsync(Guid id)
-            => ApiResponse(await _apiProcurementService.GetProcurementDetailSummaryAsync(id));
+            => ApiResponse(await apiProcurementService.GetProcurementDetailSummaryAsync(id));
 
         /// <summary>
         /// Get Procurement Vendor Invoices
@@ -315,7 +316,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<List<ProcurementVendorInvoiceDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ProcurementView)]
         public async Task<IActionResult> GetProcurementInvoiceVendorsAsync(Guid id)
-            => ApiResponse(await _apiProcurementService.GetProcurementInvoiceVendorsAsync(id));
+            => ApiResponse(await apiProcurementService.GetProcurementInvoiceVendorsAsync(id));
 
         /// <summary>
         /// Upload Procurement Vendor Invoices
@@ -328,7 +329,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<IdsResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.ProcurementManage)]
         public async Task<IActionResult> UploadProcurementInvoiceVendorAsync(Guid id, [FromBody] AttachmentRequestsDto payload)
-            => ApiResponse(await _apiProcurementService.UploadProcurementInvoiceVendorAsync(id, payload));
+            => ApiResponse(await apiProcurementService.UploadProcurementInvoiceVendorAsync(id, payload));
 
         /// <summary>
         /// Upload Procurement Vendor Invoices
@@ -341,7 +342,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.ProcurementManage)]
         public async Task<IActionResult> RemoveProcurementInvoiceVendorAsync(Guid id, Guid invoiceId)
-            => ApiResponse(await _apiProcurementService.RemoveProcurementInvoiceVendorAsync(id, invoiceId));
+            => ApiResponse(await apiProcurementService.RemoveProcurementInvoiceVendorAsync(id, invoiceId));
 
         /// <summary>
         /// Get Procurement Vendor Invoice file
@@ -355,7 +356,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.ProcurementView)]
         public async Task<IActionResult> GetProcurementVendorInvoiceFileAsync(Guid id, Guid invoiceId)
-            => ApiResponse(await _apiProcurementService.GetProcurementVendorInvoiceFileAsync(id, invoiceId));
+            => ApiResponse(await apiProcurementService.GetProcurementVendorInvoiceFileAsync(id, invoiceId));
 
         /// <summary>
         /// Get Procurement Vendor Invoices file by Zip
@@ -368,7 +369,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.ProcurementView)]
         public async Task<IActionResult> GetProcurementVendorInvoicesByZipAsync(Guid id)
-            => ApiResponse(await _apiProcurementService.GetProcurementVendorInvoicesByZipAsync(id));
+            => ApiResponse(await apiProcurementService.GetProcurementVendorInvoicesByZipAsync(id));
 
         #region Dockets
         /// <summary>
@@ -381,7 +382,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<List<ProcurementDocketDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ProcurementView)]
         public async Task<IActionResult> GetProcurementDocketsAsync(Guid id)
-            => ApiResponse(await _apiProcurementService.GetProcurementDocketsAsync(id));
+            => ApiResponse(await apiProcurementService.GetProcurementDocketsAsync(id));
 
         /// <summary>
         /// Upload Procurement Dockets
@@ -394,7 +395,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<IdsResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.ProcurementManage)]
         public async Task<IActionResult> UploadProcurementDocketAsync(Guid id, [FromBody] AttachmentRequestsDto payload)
-            => ApiResponse(await _apiProcurementService.UploadProcurementDocketAsync(id, payload));
+            => ApiResponse(await apiProcurementService.UploadProcurementDocketAsync(id, payload));
 
         /// <summary>
         /// Remove Procurement Docket
@@ -407,7 +408,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.ProcurementManage)]
         public async Task<IActionResult> RemoveProcurementDocketAsync(Guid id, Guid docketId)
-            => ApiResponse(await _apiProcurementService.RemoveProcurementDocketAsync(id, docketId));
+            => ApiResponse(await apiProcurementService.RemoveProcurementDocketAsync(id, docketId));
 
         /// <summary>
         /// Get Procurement Docket file
@@ -421,7 +422,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.ProcurementView)]
         public async Task<IActionResult> GetProcurementDocketFileAsync(Guid id, Guid docketId)
-            => ApiResponse(await _apiProcurementService.GetProcurementDocketFileAsync(id, docketId));
+            => ApiResponse(await apiProcurementService.GetProcurementDocketFileAsync(id, docketId));
 
         /// <summary>
         /// Get Procurement Dockets file by Zip
@@ -434,7 +435,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.ProcurementView)]
         public async Task<IActionResult> GetProcurementDocketsByZipAsync(Guid id)
-            => ApiResponse(await _apiProcurementService.GetProcurementDocketsByZipAsync(id));
+            => ApiResponse(await apiProcurementService.GetProcurementDocketsByZipAsync(id));
         #endregion
 
         #region Invoices
@@ -448,7 +449,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<List<ProcurementInvoiceDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ProcurementView)]
         public async Task<IActionResult> GetProcurementInvoicesAsync(Guid id)
-            => ApiResponse(await _apiProcurementService.GetProcurementInvoicesAsync(id));
+            => ApiResponse(await apiProcurementService.GetProcurementInvoicesAsync(id));
 
         /// <summary>
         /// Upload Procurement Dockets
@@ -461,7 +462,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<IdsResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.ProcurementManage)]
         public async Task<IActionResult> UploadProcurementInvoiceAsync(Guid id, [FromBody] AttachmentRequestsDto payload)
-            => ApiResponse(await _apiProcurementService.UploadProcurementInvoiceAsync(id, payload));
+            => ApiResponse(await apiProcurementService.UploadProcurementInvoiceAsync(id, payload));
 
         /// <summary>
         /// Remove Procurement Invoice
@@ -474,7 +475,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.ProcurementManage)]
         public async Task<IActionResult> RemoveProcurementInvoiceAsync(Guid id, Guid invoiceId)
-            => ApiResponse(await _apiProcurementService.RemoveProcurementInvoiceAsync(id, invoiceId));
+            => ApiResponse(await apiProcurementService.RemoveProcurementInvoiceAsync(id, invoiceId));
 
         /// <summary>
         /// Get Procurement Invoice file
@@ -488,7 +489,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.ProcurementView)]
         public async Task<IActionResult> GetProcurementInvoiceFileAsync(Guid id, Guid invoiceId)
-            => ApiResponse(await _apiProcurementService.GetProcurementInvoiceFileAsync(id, invoiceId));
+            => ApiResponse(await apiProcurementService.GetProcurementInvoiceFileAsync(id, invoiceId));
 
         /// <summary>
         /// Get Procurement Invoices file by Zip
@@ -501,7 +502,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.ProcurementView)]
         public async Task<IActionResult> GetProcurementInvoicesByZipAsync(Guid id)
-            => ApiResponse(await _apiProcurementService.GetProcurementInvoicesByZipAsync(id));
+            => ApiResponse(await apiProcurementService.GetProcurementInvoicesByZipAsync(id));
         #endregion
     }
 }
