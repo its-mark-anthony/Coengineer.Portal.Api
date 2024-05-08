@@ -57,7 +57,8 @@ namespace Coengineer.Portal.Administration.DataLayer
             TreeBuilderCreator<ProjectBudget, ProjectBudgetDto> budgetBuilder,
             IEnumerable<Guid> projectUserFavorites,
             IEnumerable<ApprovalPath> approvalPaths,
-            IEnumerable<ProjectClientEngagementPurchaseOrder> pOClientEngagements)
+            IEnumerable<ProjectClientEngagementPurchaseOrder> pOClientEngagements,
+            IEnumerable<ProjectResource> projectResources)
         {
             var budgets = new TreeStructureDirector<ProjectBudget, ProjectBudgetDto>(budgetBuilder)
                                 .TransformTreeNodes(project.Budgets?.ToList())
@@ -112,6 +113,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 InvoiceThreshold = project.InvoiceThreshold,
                 TenantId = project.TenantId,
                 CompanyId = project.CompanyId,
+                ProjectResources = projectResources.Where(r => r.ProjectId == project.Id).Select(MapToProjectResourceDto).ToList(),
             };
         }
 
@@ -125,6 +127,24 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Email = projectContact.Email,
                 PhoneNumber1 = projectContact.PhoneNumber1,
                 PhoneNumber2 = projectContact.PhoneNumber2,
+            };
+        }
+
+        public static List<ProjectResourceDto> MapToProjectResourceDto(IEnumerable<ProjectResource> projectResources)
+        {
+            if (projectResources.IsNullOrEmpty()) return null;
+
+            return projectResources
+                .Select(MapToProjectResourceDto)
+                .ToList();
+        }
+
+        public static ProjectResourceDto MapToProjectResourceDto(ProjectResource projectResource)
+        {
+            return projectResource == null ? null : new ProjectResourceDto
+            {
+                Id = projectResource.Id,
+                UserId = projectResource.UserId,
             };
         }
     }

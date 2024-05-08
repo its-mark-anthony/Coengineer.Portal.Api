@@ -13,16 +13,10 @@ namespace Coengineer.Portal.Administration.DataLayer
         IDbQuery2<ProjectDetailsDto, ProjectListCriteria>
     { }
 
-    public class ProjectListQuery :
-        DbQueryBase2<ProjectDetailsDto, ProjectListCriteria>,
+    public class ProjectListQuery(AdministrationDbContext dbContext) :
+        DbQueryBase2<ProjectDetailsDto, ProjectListCriteria>(dbContext),
         IProjectListQuery
     {
-
-        public ProjectListQuery(AdministrationDbContext dbContext)
-            : base(dbContext)
-        {
-        }
-
         protected override IQueryable<ProjectDetailsDto> BuildQuery()
         {
             var context = (DbContext as AdministrationDbContext);
@@ -50,6 +44,16 @@ namespace Coengineer.Portal.Administration.DataLayer
             var pOClientEngagements = context.ProjectClientEngagementPurchaseOrders
                 .AsNoTracking()
                 .Include(entity => entity.ClientEngagement)
+                .ToList();
+
+            var projectResources = context.ProjectResources
+                .AsNoTracking()
+                .Select(r => new ProjectResource
+                {
+                    Id = r.Id,
+                    ProjectId = r.ProjectId,
+                    UserId = r.UserId,
+                })
                 .ToList();
 
             var query = context.Projects.AsNoTracking()
@@ -131,7 +135,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                     budgetsTreeBuilder,
                     projectUserFavorites,
                     approvalPaths,
-                    pOClientEngagements))
+                    pOClientEngagements,
+                    projectResources))
                 .AsQueryable();
         }
 

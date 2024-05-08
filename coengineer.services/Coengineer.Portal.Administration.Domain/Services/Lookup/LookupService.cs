@@ -1,15 +1,18 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
+
 using AutoMapper;
+
+using Coengineer.Portal.Administration.DataLayer;
+using Coengineer.Portal.Caching;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Shared;
-using Microsoft.Extensions.Logging;
+
 using Microsoft.EntityFrameworkCore;
-using System.Linq;
-using Coengineer.Portal.Caching;
+using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.Administration.Domain
 {
@@ -348,16 +351,22 @@ namespace Coengineer.Portal.Administration.Domain
                 var projects = await cacheOperation.GetAsync<List<ProjectDto>>(CacheConstants.ProjectList);
                 if (projects.IsNullOrEmpty())
                 {
-                    projects = projectQuery.GetQuery(new ProjectListCriteria()
+                    projects = [.. projectQuery.GetQuery(new ProjectListCriteria()
                     {
                         ShowNotClosedProject = true,
                         ShowAllProjects = true,
                         ShowAllByTenant = true,
-                    }).Cast<ProjectDto>().ToList();
+                    }).Cast<ProjectDto>()];
                     await cacheOperation.StoreAsync(CacheConstants.ProjectList, projects);
                 }
 
-               projects = projects
+                if (!UserContext.HasAccessOnAllProjects())
+                { 
+                    projects = projects.Where(p => p.ProjectResources.Any(r => r.UserId == UserContext.UserId))
+                        .ToList();
+                }
+
+                projects = projects
                     .Where(p => p.CompanyId == companyId)
                     .ToList();
 
@@ -368,10 +377,9 @@ namespace Coengineer.Portal.Administration.Domain
                 // Sort by logged in user favorite list
                 if (!projectUserFavorite.IsNullOrEmpty())
                 {
-                    projects = projects
-                        .OrderBy(entity => projectUserFavorite
-                            .Any(favorite => favorite.ProjectId == entity.Id) ? false : true)
-                        .ToList();
+                    projects = [.. projects
+                        .OrderBy(entity => !projectUserFavorite
+                            .Any(favorite => favorite.ProjectId == entity.Id))];
                 }
 
                 return Response<List<ProjectDto>>.Success(projects, projects.Count);
