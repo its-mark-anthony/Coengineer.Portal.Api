@@ -31,6 +31,8 @@ namespace Coengineer.Portal.Models
         public decimal TaxPercent { get; set; }
 
         public decimal? Retention { get; set; }
+        
+        public decimal? Forecast { get; set; }
 
         public decimal InvoiceAmount => LineItems?.Sum(details => details.Amount) ?? 0M;
 

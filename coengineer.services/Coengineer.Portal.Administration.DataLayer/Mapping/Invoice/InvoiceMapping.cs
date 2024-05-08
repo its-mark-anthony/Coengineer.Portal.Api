@@ -29,6 +29,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 TaxPercent = taxPercent,
                 EntityId = entity.EntityId,
                 EntityType = entity.EntityType,
+                Forecast = entity.Forecast ?? entity.LineItems?.Sum(item => item.Quantity * item.UnitPrice),
                 Status = entity.StatusHistories.Any() ? entity.StatusHistories
                         .OrderByDescending(history => history.CreatedOn).Take(1)
                         .FirstOrDefault().Status : null,

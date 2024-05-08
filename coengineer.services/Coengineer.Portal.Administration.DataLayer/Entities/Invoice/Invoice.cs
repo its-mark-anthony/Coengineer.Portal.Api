@@ -31,6 +31,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public decimal? Retention { get; set; }
 
+        public decimal? Forecast { get; set; }
+
         public bool IsDeleted { get; set; }
 
         /* Navigations */

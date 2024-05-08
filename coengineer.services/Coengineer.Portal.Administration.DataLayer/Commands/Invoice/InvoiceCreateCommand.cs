@@ -33,6 +33,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 InvoiceDate = _cmd.InvoiceDate,
                 PaymentDate = _cmd.PaymentDate,
                 Retention = _cmd.Retention,
+                Forecast = _cmd.Forecast,
                 EntityId = _cmd.EntityId,
                 EntityType = _cmd.EntityType,
                 VendorId = _invoiceVendor?.Id,
@@ -124,6 +125,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public string Title { get; set; }
         public string OrderReference { get; set; }
         public decimal? Retention { get; set; }
+        public decimal? Forecast { get; set; }
         public DateOnly? InvoiceDate { get; set; }
         public DateOnly? PaymentDate { get; set; }
         public Guid EntityId { get; set; }

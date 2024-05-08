@@ -37,6 +37,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Select(i => new Invoice
                 {
                     Id = i.Id,
+                    Forecast = i.Forecast,
                     InvoiceDate = i.InvoiceDate,
                     LineItems = i.LineItems,
                     ApprovalHistories = i.ApprovalHistories,
@@ -58,7 +59,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                     Value = query
                     .Where(i => (c == IncomeValueType.Forecast) || GetInvoicedStatus(i.ApprovalStatus))
                     .Where(i => !i.InvoiceDate.HasValue || (month.StartDate <= i.InvoiceDate && i.InvoiceDate <= month.EndDate))
-                    .Sum(i => i.LineItems.Sum(item => item.UnitPrice * item.Quantity))
+                    .Sum(i => (c == IncomeValueType.Forecast) ?
+                        i.Forecast ?? i.LineItems.Sum(item => item.UnitPrice * item.Quantity) :
+                        i.LineItems.Sum(item => item.UnitPrice * item.Quantity))
                 }).ToList()
             });
 

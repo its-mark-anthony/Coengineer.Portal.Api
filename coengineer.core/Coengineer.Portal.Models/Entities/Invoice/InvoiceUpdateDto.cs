@@ -16,6 +16,8 @@ namespace Coengineer.Portal.Models
 
         public decimal? Retention { get; set; }
 
+        public decimal? Forecast { get; set; }
+
         public IEnumerable<InvoiceLineItemSaveDto> LineItems { get; set; }
 
         public IEnumerable<AttachmentRequestDto> Attachments { get; set; }

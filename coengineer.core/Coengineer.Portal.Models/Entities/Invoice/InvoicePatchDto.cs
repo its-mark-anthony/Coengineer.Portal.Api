@@ -20,5 +20,7 @@ namespace Coengineer.Portal.Models
         public InvoiceStatus? Status { get; set; }
 
         public decimal? Retention { get; set; }
+
+        public decimal? Forecast { get; set; }
     }
 }

@@ -11,8 +11,6 @@ namespace Coengineer.Portal.Models
         public Guid EntityId { get; set; }
 
         public EntityType EntityType { get; set; }
-
-        public DateOnly? InvoiceDate { get; set; }
     }
 
     public class InvoiceCreateDtoValidator : AbstractValidator<InvoiceCreateDto>
