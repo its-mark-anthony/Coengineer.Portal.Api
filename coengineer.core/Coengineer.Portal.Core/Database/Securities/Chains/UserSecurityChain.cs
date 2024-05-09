@@ -25,7 +25,7 @@ namespace Coengineer.Portal.Core
                 var expressionRawObjects = new List<KeyValuePair<string, object>>
                 {
                     KeyValuePair.Create<string, object>(
-                        nameof(userIdentity.UserId), 
+                        nameof(userIdentity.UserId),
                         userIdentity?.UserId ?? Guid.Empty)
                 };
 

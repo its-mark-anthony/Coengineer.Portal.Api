@@ -86,6 +86,14 @@ namespace Coengineer.Portal.Administration.DataLayer
                 ProjectCode = entity.Project.Code,
                 CreatedBy = entity.CreatedBy,
                 Vendor = MapToInvoiceVendorDto(entity.Vendor, entity.Attachments),
+                Project = new ProjectDto
+                {
+                    Id = entity.Project.Id,
+                    Name = entity.Project.Name,
+                    Code = entity.Project.Code,
+                    TenantId = entity.Project.TenantId,
+                    CompanyId = entity.Project.CompanyId,
+                }
             };
         }
 

@@ -1793,6 +1793,22 @@
             </summary>
             <param name="payload">User Settings Reference</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.SettingsController.GetCompanySettingLogoAsync">
+            <summary>
+            Get the company setting logo
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.SettingsController.UploadCompanySettingLogoAsync(Coengineer.Portal.Models.AttachmentRequestDto)">
+            <summary>
+            Create/Save the company setting logo
+            </summary>
+            <param name="payload">Attachment Upload Request</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.SettingsController.RemoveCompanySettingLogoAsync">
+            <summary>
+            Remove the company setting logo
+            </summary>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.TimeoffsController">
             <summary>
             Timeoff controller class

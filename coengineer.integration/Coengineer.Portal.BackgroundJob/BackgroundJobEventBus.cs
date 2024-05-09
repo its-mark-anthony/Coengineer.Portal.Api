@@ -75,15 +75,15 @@ namespace Coengineer.Portal.BackgroundJob
             _subscriptionManager.RemoveSubscription<TEvent, TEventHandler>();
         }
 
-        private void InitializeHangfireSetup(
-            IServiceCollection serviceCollection,
-            IBackgroundJobConfig backgroundJobConfig)
-        {
-            serviceCollection.AddHangfire(config =>
-                config.UsePostgreSqlStorage(backgroundJobConfig.ConnectionString));
+        //private void InitializeHangfireSetup(
+        //    IServiceCollection serviceCollection,
+        //    IBackgroundJobConfig backgroundJobConfig)
+        //{
+        //    serviceCollection.AddHangfire(config =>
+        //        config.UsePostgreSqlStorage(backgroundJobConfig.ConnectionString));
 
-            serviceCollection.AddHangfireServer();
-        }
+        //    serviceCollection.AddHangfireServer();
+        //}
 
         private void OnBackgroundJobReceived(object sender, BackgroundJobEvent eventArgs)
         {

@@ -59,7 +59,8 @@ namespace Coengineer.Portal.Core
             }
 
             // Build the actual expression from the list
-            expressionGroup.ForEach(expressionItem => {
+            expressionGroup.ForEach(expressionItem =>
+            {
                 expression = Equals(expression, null) ? expressionItem : expression.OrElse(expressionItem);
             });
             return expression;

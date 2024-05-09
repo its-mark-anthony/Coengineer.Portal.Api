@@ -14,6 +14,7 @@ namespace Coengineer.Portal.ApiClient
     public class ProjectInvoiceReportGenerate : ReportGenerateBase<ReportProjectInvoiceRequestDto, ReportProjectInvoiceResponseDto>, IReportGenerate
     {
         private readonly IApiInvoiceService _apiInvoiceService;
+        private readonly IApiAttachmentService _apiAttachmentService;
         private readonly IDocumentOperation _documentTemplate;
         private readonly ReportGenerateModel _reportModel;
 
@@ -25,6 +26,7 @@ namespace Coengineer.Portal.ApiClient
         {
             _reportModel = new ReportGenerateModel();
             _apiInvoiceService = serviceProvider.GetService(typeof(IApiInvoiceService)) as IApiInvoiceService;
+            _apiAttachmentService = serviceProvider.GetService(typeof(IApiAttachmentService)) as IApiAttachmentService;
             _documentTemplate = serviceProvider.GetService(typeof(IDocumentOperation)) as IDocumentOperation;
         }
 
@@ -43,11 +45,18 @@ namespace Coengineer.Portal.ApiClient
 
             // Get Invoice data
             var invoiceResponse = await _apiInvoiceService.GetInvoiceAsync(ReportRequest.InvoiceId);
+            var attachmentResponse = await _apiAttachmentService.GetAttachmentsAsync(new AttachmentsCriteriaDto()
+            {
+                EntityId = invoiceResponse.Data?.Project?.CompanyId,
+                EntityType = AttachmentEntityType.CompanyLogo
+            });
+
+            var attachmentData = attachmentResponse.Succeeded ? attachmentResponse.Data?.FirstOrDefault() : null;
 
             // Build data information based on given query
             var flatReportRecords = new List<ReportProjectInvoiceResponseDto>
             {
-                GenerateReportResponse(invoiceResponse.Data)
+                GenerateReportResponse(invoiceResponse.Data, attachmentData)
             };
             var groupedReportRecords = GenerateGroupRecords(flatReportRecords);
             _reportModel.UpdateDataRecords(groupedReportRecords, invoiceResponse.TotalCount);
@@ -87,7 +96,12 @@ namespace Coengineer.Portal.ApiClient
             using (StreamReader builder = new(template))
             {
                 var invoice = _reportModel.DataRecords.FirstOrDefault() as ReportProjectInvoiceResponseDto;
+                var companyLogoData = string.IsNullOrEmpty(invoice.CompanyLogo?.Content) ?
+                    $"<h1> Your Logo here </h1>" :
+                    $"<img id=\"logo\" src=\"data:image/png;base64,{invoice.CompanyLogo.Content}\" alt=\"Company Logo\" />";
+
                 htmlContent = builder.ReadToEnd();
+                htmlContent = htmlContent.Replace("{{company_logo}}", companyLogoData);
                 htmlContent = htmlContent.Replace("{{invoice_date}}", invoice.InvoiceDate?.GetDateStringByFormat("{0:dd MMM yyyy}"));
                 htmlContent = htmlContent.Replace("{{payment_due}}", invoice.PaymentDue?.GetDateStringByFormat("{0:dd MMM yyyy}"));
                 htmlContent = htmlContent.Replace("{{invoice_number}}", invoice.InvoiceNumber);
@@ -122,10 +136,11 @@ namespace Coengineer.Portal.ApiClient
         }
 
 
-        private static ReportProjectInvoiceResponseDto GenerateReportResponse(InvoiceDto invoice)
+        private static ReportProjectInvoiceResponseDto GenerateReportResponse(InvoiceDto invoice, AttachmentDto companyLogo)
         {
             return new ReportProjectInvoiceResponseDto
             {
+                CompanyLogo = companyLogo,
                 InvoiceTo = invoice.InvoiceTo,
                 InvoiceDate = invoice.InvoiceDate,
                 PaymentDue = invoice.PaymentDate,
@@ -163,8 +178,6 @@ namespace Coengineer.Portal.ApiClient
                     "$ " + item.UnitPrice.ToString("#,##0.00"),
                     "$ " + item.Amount.ToString("#,##0.00"));
             }
-                
-
             return content.ToString();
         }
     }

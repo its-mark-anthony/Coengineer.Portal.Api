@@ -14,6 +14,7 @@ namespace Coengineer.Portal.ApiClient
     public class ProjectProcurementReportGenerate : ReportGenerateBase<ReportProjectProcurementRequestDto, ReportProjectProcurementResponseDto>, IReportGenerate
     {
         private readonly IApiProcurementService _apiProcurementService;
+        private readonly IApiAttachmentService _apiAttachmentService;
         private readonly IDocumentOperation _documentTemplate;
         private readonly ReportGenerateModel _reportModel;
 
@@ -25,6 +26,7 @@ namespace Coengineer.Portal.ApiClient
         {
             _reportModel = new ReportGenerateModel();
             _apiProcurementService = serviceProvider.GetService(typeof(IApiProcurementService)) as IApiProcurementService;
+            _apiAttachmentService = serviceProvider.GetService(typeof(IApiAttachmentService)) as IApiAttachmentService;
             _documentTemplate = serviceProvider.GetService(typeof(IDocumentOperation)) as IDocumentOperation;
         }
 
@@ -57,15 +59,21 @@ namespace Coengineer.Portal.ApiClient
             if (ReportRequest.ProcurementId.HasValue)
             {
                 var procurementResponse = await _apiProcurementService.GetProcurementAsync(ReportRequest.ProcurementId.Value);
+                var attachmentResponse = await _apiAttachmentService.GetAttachmentsAsync(new AttachmentsCriteriaDto()
+                {
+                    EntityId = procurementResponse.Data?.Project?.CompanyId,
+                    EntityType = AttachmentEntityType.CompanyLogo
+                });
+                var attachmentData = attachmentResponse.Succeeded ? attachmentResponse.Data?.FirstOrDefault() : null;
 
                 // Build data information based on given query
                 var flatReportRecords = new List<ReportProjectProcurementResponseDto> {
-                    GenerateReportResponse(procurementResponse.Data)
+                    GenerateReportResponse(procurementResponse.Data, attachmentData)
                 };
                 var groupedReportRecords = GenerateGroupRecords(flatReportRecords);
 
                 _reportModel.UpdateDataRecords(groupedReportRecords, procurementResponse.TotalCount);
-                ReportDetails.Name = $"{ GlobalConstants.ProcurementPO}_{procurementResponse.Data.Vendor.Name}";
+                ReportDetails.Name = $"{GlobalConstants.ProcurementPO}_{procurementResponse.Data.Vendor.Name}";
             }
             else
             {
@@ -86,7 +94,7 @@ namespace Coengineer.Portal.ApiClient
                 });
 
                 // Build data information based on given query
-                var flatReportRecords = procurementResponse.Data.Select(GenerateReportResponse).ToList();
+                var flatReportRecords = procurementResponse.Data.Select(d => GenerateReportResponse(d, null)).ToList();
 
                 _reportModel.UpdateDataRecords(flatReportRecords, procurementResponse.TotalCount);
                 ReportDetails.Name = $"{GlobalConstants.ProcurementPO}_listing";
@@ -119,12 +127,18 @@ namespace Coengineer.Portal.ApiClient
 
         public async Task<string> GetReportGenerateHtml()
         {
+
             var htmlContent = string.Empty;
             using (Stream template = await _documentTemplate.GetHtmlTemplate(EntityType.Procurement))
             using (StreamReader builder = new(template))
             {
                 var procurements = _reportModel.DataRecords.FirstOrDefault() as ReportProjectProcurementResponseDto;
+                var companyLogoData = string.IsNullOrEmpty(procurements.CompanyLogo?.Content) ?
+                    $"<h1> Your Logo here </h1>" :
+                    $"<img id=\"logo\" src=\"data:image/png;base64,{procurements.CompanyLogo.Content}\" alt=\"Company Logo\" />";
+
                 htmlContent = builder.ReadToEnd();
+                htmlContent = htmlContent.Replace("{{company_logo}}", companyLogoData);
                 htmlContent = htmlContent.Replace("{{vendor_name}}", procurements.Vendor?.Name);
                 htmlContent = htmlContent.Replace("{{vendor_supplier_reference}}", procurements.Vendor?.SupplierReference);
                 htmlContent = htmlContent.Replace("{{vendor_street}}", procurements.Vendor?.Address?.Street);
@@ -155,10 +169,11 @@ namespace Coengineer.Portal.ApiClient
             return htmlContent;
         }
 
-        private ReportProjectProcurementResponseDto GenerateReportResponse(ProcurementDto procurement)
+        private ReportProjectProcurementResponseDto GenerateReportResponse(ProcurementDto procurement, AttachmentDto companyLogo)
         {
             return new ReportProjectProcurementResponseDto
             {
+                CompanyLogo = companyLogo,
                 Project = procurement.Project.Name,
                 OrderNo = procurement.OrderNo,
                 OrderDate = procurement.OrderDate,

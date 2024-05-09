@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Core
         public int TotalCount { get; set; } = 0;
 
         public SecurityChainInfo(
-            Type queryType, 
+            Type queryType,
             TData data,
             SecurityChainBit securityBit,
             IUserContext userContext,

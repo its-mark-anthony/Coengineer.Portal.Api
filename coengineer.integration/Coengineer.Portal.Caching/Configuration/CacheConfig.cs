@@ -2,13 +2,13 @@
 {
     public class CacheConfig : ICacheConfig
     {
-        public string Host { get; set; }
+        public required string Host { get; set; }
 
         public uint Port { get; set; }
 
-        public string User { get; set; }
+        public required string User { get; set; }
 
-        public string Password { get; set; }
+        public required string Password { get; set; }
 
         public uint MaxStoreTimeInHour { get; set; }
     }

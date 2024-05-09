@@ -21,5 +21,6 @@ namespace Coengineer.Portal.Shared
         ProcurementDocket,
         ProcurementInvoice,
         Vendor,
+        CompanyLogo,
     }
 }

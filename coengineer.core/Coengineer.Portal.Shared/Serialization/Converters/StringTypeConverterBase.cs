@@ -10,7 +10,7 @@ namespace Coengineer.Portal.Shared
 
         protected abstract string ToIsoString(T source, IFormatProvider provider);
 
-        public override bool CanConvertFrom(ITypeDescriptorContext? context, Type sourceType)
+        public override bool CanConvertFrom(ITypeDescriptorContext context, Type sourceType)
         {
             if (sourceType == typeof(string))
             {
@@ -19,7 +19,7 @@ namespace Coengineer.Portal.Shared
             return base.CanConvertFrom(context, sourceType);
         }
 
-        public override object ConvertFrom(ITypeDescriptorContext? context, CultureInfo culture, object value)
+        public override object ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, object value)
         {
             if (value is string str)
             {
@@ -28,7 +28,7 @@ namespace Coengineer.Portal.Shared
             return base.ConvertFrom(context, culture, value);
         }
 
-        public override bool CanConvertTo(ITypeDescriptorContext? context, Type destinationType)
+        public override bool CanConvertTo(ITypeDescriptorContext context, Type destinationType)
         {
             if (destinationType == typeof(string))
             {
@@ -36,6 +36,7 @@ namespace Coengineer.Portal.Shared
             }
             return base.CanConvertTo(context, destinationType);
         }
+
         public override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType)
         {
             if (destinationType == typeof(string) && value is T typedValue)
@@ -45,7 +46,7 @@ namespace Coengineer.Portal.Shared
             return base.ConvertTo(context, culture, value, destinationType);
         }
 
-        private static IFormatProvider GetFormat(CultureInfo? culture)
+        private static IFormatProvider GetFormat(CultureInfo culture)
         {
             DateTimeFormatInfo formatInfo = null;
             if (culture != null)

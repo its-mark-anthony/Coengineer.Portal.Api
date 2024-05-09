@@ -41,5 +41,7 @@ namespace Coengineer.Portal.Models
 
         [DisplayName("Vendor")]
         public InvoiceVendorDto Vendor { get; set; }
+
+        public AttachmentDto CompanyLogo { get; set; }
     }
 }

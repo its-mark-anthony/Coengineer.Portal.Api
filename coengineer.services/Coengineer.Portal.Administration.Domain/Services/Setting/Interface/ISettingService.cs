@@ -13,5 +13,20 @@ namespace Coengineer.Portal.Administration.Domain
 
         Task<Response<SettingCompanyDto>> GetCompanySettingAsync();
         Task<Response<IdResponseDto>> PatchCompanySettingAsync(SettingCompanyPatchDto payload);
+
+        #region Company Setting Logo
+        /// <summary>
+        /// Get the company setting logo
+        /// </summary>
+        Task<Response<AttachmentDto>> GetCompanySettingLogoAsync();
+        /// <summary>
+        /// Create/Save the company setting logo
+        /// </summary>
+        Task<Response<IdResponseDto>> UploadCompanySettingLogoAsync(AttachmentRequestDto payload);
+        /// <summary>
+        /// Remove the company setting logo
+        /// </summary>
+        Task<Response<IdResponseDto>> RemoveCompanySettingLogoAsync();
+        #endregion
     }
 }

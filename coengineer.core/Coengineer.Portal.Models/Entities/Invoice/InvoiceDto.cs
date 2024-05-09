@@ -8,6 +8,8 @@ namespace Coengineer.Portal.Models
 {
     public class InvoiceDto : EntityApprovalBaseDto
     {
+        public ProjectDto Project { get; set; }
+
         public string OrderReference { get; set; }
 
         public string InvoiceNo { get; set; }
@@ -31,7 +33,7 @@ namespace Coengineer.Portal.Models
         public decimal TaxPercent { get; set; }
 
         public decimal? Retention { get; set; }
-        
+
         public decimal? Forecast { get; set; }
 
         public decimal InvoiceAmount => LineItems?.Sum(details => details.Amount) ?? 0M;

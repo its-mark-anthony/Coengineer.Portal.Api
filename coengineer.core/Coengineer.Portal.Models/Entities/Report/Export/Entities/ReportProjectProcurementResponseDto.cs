@@ -59,5 +59,7 @@ namespace Coengineer.Portal.Models
 
         [DisplayName("Status")]
         public string Status { get; set; }
+
+        public AttachmentDto CompanyLogo { get; set; }
     }
 }
