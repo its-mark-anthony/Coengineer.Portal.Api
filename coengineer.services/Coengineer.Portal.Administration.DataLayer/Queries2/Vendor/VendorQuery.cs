@@ -38,7 +38,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                     v => _criteria.Ids.Contains(v.Id))
                 .ConditionalWhereContains(() =>
                     !string.IsNullOrWhiteSpace(_criteria.Name),
-                    (_criteria.Name, v => v.Name));
+                    (_criteria.Name, v => v.Name))
+                .ConditionalWhere(() => _criteria.IsActive.HasValue,
+                    v => v.IsActive == _criteria.IsActive);
 
             return query
                 .OrderBy(v => v.Name)
@@ -98,5 +100,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public string SupplierReference { get; set; }
 
         public bool IncludeDetails { get; set; }
+
+        public bool? IsActive { get; set; }
     }
 }
