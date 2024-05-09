@@ -24,6 +24,12 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .WithOne(contact => contact.Vendor)
                 .HasForeignKey(contact => contact.VendorId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            builder
+                .HasMany(vendor => vendor.ProcurementVendors)
+                .WithOne()
+                .HasForeignKey(pv => pv.VendorId)
+                .OnDelete(DeleteBehavior.NoAction);
         }
     }
 }

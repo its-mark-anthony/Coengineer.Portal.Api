@@ -29,6 +29,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(v => v.Currency)
                 .Include(v => v.Contacts)
                 .Include(v => v.Attachments)
+                .ConditionalInclude(() => _criteria.IncludeDetails,
+                    v => v.ProcurementVendors,
+                    pv => pv.Procurement)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     v => v.Id.Equals(_criteria.Id))
                 .ConditionalWhere(() => !_criteria.Ids.IsNullOrEmpty(),
@@ -77,7 +80,13 @@ namespace Coengineer.Portal.Administration.DataLayer
                         SavedFileName = a.SavedFileName,
                         EntityId = a.VendorId,
                         EntityType = AttachmentEntityType.Vendor,
-                    })
+                    }),
+                    Procurements = v.ProcurementVendors.Where(pv => pv.Procurement != null)
+                    .Select(pv => new ProcurementDto
+                    {
+                        Id = pv.Procurement.Id,
+                        OrderNo = pv.Procurement.OrderNo,
+                    }),
                 });
         }
     }
@@ -87,5 +96,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public string Name { get; set; }
 
         public string SupplierReference { get; set; }
+
+        public bool IncludeDetails { get; set; }
     }
 }

@@ -20,5 +20,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public string AddressCountry { get; set; }
 
         public Guid? VendorId { get; set; }
+
+        public virtual Procurement Procurement { get; set; }
     }
 }

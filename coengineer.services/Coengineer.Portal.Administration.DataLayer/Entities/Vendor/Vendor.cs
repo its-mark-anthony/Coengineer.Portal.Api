@@ -47,5 +47,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public ICollection<VendorContact> Contacts { get; set; }
 
         public ICollection<VendorAttachment> Attachments { get; set; }
+
+        public ICollection<ProcurementVendor> ProcurementVendors { get; set; }
     }
 }

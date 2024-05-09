@@ -80,7 +80,7 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var vendor = await vendorQuery
-                    .GetQuery(new VendorQueryCriteria() { Id = id })
+                    .GetQuery(new VendorQueryCriteria() { Id = id, IncludeDetails = true })
                     .FirstOrDefaultAsync();
                 if (vendor == null)
                     return Response<VendorDto>.NotFoundError($"Vendor with id {id} does not exist.");

@@ -35,5 +35,7 @@ namespace Coengineer.Portal.Models
         public IEnumerable<VendorContactDto> Contacts { get; set; }
 
         public IEnumerable<AttachmentDto> Attachments { get; set; }
+
+        public IEnumerable<ProcurementDto> Procurements { get; set; }
     }
 }
