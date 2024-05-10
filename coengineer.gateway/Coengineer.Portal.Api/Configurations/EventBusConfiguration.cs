@@ -15,9 +15,18 @@ namespace Coengineer.Portal.Api
                     RabbitMqHost = secretsConfig.RabbitMqHost,
                     RabbitMqUser = secretsConfig.RabbitMqUser,
                     RabbitMqPassword = secretsConfig.RabbitMqPassword,
+                    RabbitMqPort = secretsConfig.RabbitMqPort,
                     RabbitMqQueueName = $"{secretsConfig.RabbitMqQueueName}-gateway",
                     RabbitMqRetryCount = secretsConfig.RabbitMqRetryCount,
-                    RabbitMqExchange = secretsConfig.RabbitMqExchange
+                    RabbitMqExchange = secretsConfig.RabbitMqExchange,
+
+                    RabbitMqWebstompHost = secretsConfig.RabbitMqWebstompHost,
+                    RabbitMqWebstompUser = secretsConfig.RabbitMqWebstompUser,
+                    RabbitMqWebstompPassword = secretsConfig.RabbitMqWebstompPassword,
+                    RabbitMqWebstompPort = secretsConfig.RabbitMqWebstompPort,
+                    RabbitMqWebstompRoutePrefix = secretsConfig.RabbitMqWebstompRoutePrefix,
+                    RabbitMqWebstompSalt = secretsConfig.RabbitMqWebstompSalt,
+                    RabbitMqWebstompTopic = secretsConfig.RabbitMqWebstompTopic
                 };
             });
             return services;

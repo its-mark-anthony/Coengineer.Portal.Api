@@ -2,10 +2,7 @@
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Config;
 using Coengineer.Portal.EventBus;
-using Coengineer.Portal.EventBus.RabbitMQ;
-using Coengineer.Portal.Shared;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.Administration.Api
 {
@@ -20,25 +17,20 @@ namespace Coengineer.Portal.Administration.Api
                     RabbitMqHost = secretsConfig.RabbitMqHost,
                     RabbitMqUser = secretsConfig.RabbitMqUser,
                     RabbitMqPassword = secretsConfig.RabbitMqPassword,
+                    RabbitMqPort = secretsConfig.RabbitMqPort,
                     RabbitMqQueueName = $"{secretsConfig.RabbitMqQueueName}-admin",
                     RabbitMqRetryCount = secretsConfig.RabbitMqRetryCount,
-                    RabbitMqExchange = secretsConfig.RabbitMqExchange
+                    RabbitMqExchange = secretsConfig.RabbitMqExchange,
+
+                    RabbitMqWebstompHost = secretsConfig.RabbitMqWebstompHost,
+                    RabbitMqWebstompUser = secretsConfig.RabbitMqWebstompUser,
+                    RabbitMqWebstompPassword = secretsConfig.RabbitMqWebstompPassword,
+                    RabbitMqWebstompPort = secretsConfig.RabbitMqWebstompPort,
+                    RabbitMqWebstompRoutePrefix = secretsConfig.RabbitMqWebstompRoutePrefix,
+                    RabbitMqWebstompSalt = secretsConfig.RabbitMqWebstompSalt,
+                    RabbitMqWebstompTopic = secretsConfig.RabbitMqWebstompTopic
                 };
             });
-
-            services.AddSingleton<IEventBusJob, EventBusJobRabbitMQ>(service =>
-            {
-                var logger = service.GetRequiredService<ILogger<EventBusJobRabbitMQ>>();
-                var rabbitMQConnection = service.GetRequiredService<IRabbitMqConnectionManager>();
-                _ = int.TryParse(secretsConfig.RabbitMqRetryCount, out var retryCount);
-
-                return new EventBusJobRabbitMQ(
-                    rabbitMQConnection,
-                    logger,
-                    ApiConstants.JobDefaultTopic,
-                    retryCount);
-            });
-
             return services;
         }
 

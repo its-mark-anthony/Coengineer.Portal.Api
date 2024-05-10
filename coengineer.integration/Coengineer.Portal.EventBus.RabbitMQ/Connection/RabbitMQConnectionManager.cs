@@ -8,25 +8,18 @@ using RabbitMQ.Client.Exceptions;
 
 namespace Coengineer.Portal.EventBus.RabbitMQ
 {
-    public class RabbitMQConnectionManager : IRabbitMqConnectionManager
+    public class RabbitMQConnectionManager(
+        IConnectionFactory connectionFactory,
+        ILogger<RabbitMQConnectionManager> logger,
+        int retryCount = 5) : IRabbitMqConnectionManager
     {
-        private readonly IConnectionFactory _connectionFactory;
-        private readonly ILogger<RabbitMQConnectionManager> _logger;
-        private readonly int _retryCount;
+        private readonly IConnectionFactory _connectionFactory = connectionFactory;
+        private readonly ILogger<RabbitMQConnectionManager> _logger = logger;
+        private readonly int _retryCount = retryCount;
 
         private IConnection _connection;
         private bool _disposed;
         private readonly object _syncRoot = new();
-
-        public RabbitMQConnectionManager(
-            IConnectionFactory connectionFactory,
-            ILogger<RabbitMQConnectionManager> logger,
-            int retryCount = 5)
-        {
-            _connectionFactory = connectionFactory;
-            _logger = logger;
-            _retryCount = retryCount;
-        }
 
         public bool IsConnected => _connection != null && _connection.IsOpen && !_disposed;
 

@@ -13,6 +13,7 @@ namespace Coengineer.Portal.Core
         {
             var environmentSettings = options();
 
+            // Configure amqp connections for microservice events
             services.AddSingleton<IRabbitMqConnectionManager, RabbitMQConnectionManager>(service =>
             {
                 var logger = service.GetRequiredService<ILogger<RabbitMQConnectionManager>>();
@@ -27,7 +28,17 @@ namespace Coengineer.Portal.Core
                     VirtualHost = ConnectionFactory.DefaultVHost
                 };
 
-                int.TryParse(environmentSettings.RabbitMqRetryCount, out var retryCount);
+                _ = int.TryParse(environmentSettings.RabbitMqPort, out var port);
+                if (port == AmqpTcpEndpoint.DefaultAmqpSslPort)
+                {
+                    connectionFactory.Ssl = new SslOption()
+                    {
+                        Enabled = true,
+                        ServerName = environmentSettings.RabbitMqHost
+                    };
+                }
+
+                _ = int.TryParse(environmentSettings.RabbitMqRetryCount, out var retryCount);
                 return new RabbitMQConnectionManager(connectionFactory, logger, retryCount);
             });
 
@@ -49,6 +60,31 @@ namespace Coengineer.Portal.Core
                     environmentSettings.RabbitMqQueueName,
                     retryCount);
             });
+
+            // Configure stomp connections for jobs
+            services.AddSingleton<IRabbitStompConnectionManager, RabbitMqStompConnection>(service =>
+            {
+                var logger = service.GetRequiredService<ILogger<RabbitMqStompConnection>>();
+                _ = int.TryParse(environmentSettings.RabbitMqRetryCount, out var retryCount);
+
+                var stompConnection = new RabbitStompConfig()
+                {
+                    Host = environmentSettings.RabbitMqWebstompHost,
+                    User = environmentSettings.RabbitMqWebstompUser,
+                    Password = environmentSettings.RabbitMqWebstompPassword
+                };
+                return new RabbitMqStompConnection(logger, stompConnection, retryCount);
+            });
+
+            services.AddSingleton<IEventBusJob, EventBusJobRabbitMQ>(service =>
+            {
+                var logger = service.GetRequiredService<ILogger<EventBusJobRabbitMQ>>();
+                var stompConnection = service.GetRequiredService<IRabbitStompConnectionManager>();
+                _ = int.TryParse(environmentSettings.RabbitMqRetryCount, out var retryCount);
+
+                return new EventBusJobRabbitMQ(stompConnection, logger, retryCount);
+            });
+
             return services;
         }
     }

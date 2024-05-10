@@ -13,5 +13,21 @@
         public string RabbitMqQueueName { get; set; }
 
         public string RabbitMqExchange { get; set; }
+
+        public string RabbitMqPort { get; set; }
+
+        public string RabbitMqWebstompHost { get; set; }
+
+        public string RabbitMqWebstompPort { get; set; }
+
+        public string RabbitMqWebstompUser { get; set; }
+
+        public string RabbitMqWebstompPassword { get; set; }
+
+        public string RabbitMqWebstompTopic { get; set; }
+
+        public string RabbitMqWebstompSalt { get; set; }
+
+        public string RabbitMqWebstompRoutePrefix { get; set; }
     }
 }

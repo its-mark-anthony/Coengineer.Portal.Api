@@ -19,25 +19,21 @@ namespace Coengineer.Portal.EngineeringDb.Api
                     RabbitMqHost = secretsConfig.RabbitMqHost,
                     RabbitMqUser = secretsConfig.RabbitMqUser,
                     RabbitMqPassword = secretsConfig.RabbitMqPassword,
-                    RabbitMqQueueName = $"{secretsConfig.RabbitMqQueueName}-engineeringdb",
+                    RabbitMqPort = secretsConfig.RabbitMqPort,
+                    RabbitMqQueueName = $"{secretsConfig.RabbitMqQueueName}-electrical",
                     RabbitMqRetryCount = secretsConfig.RabbitMqRetryCount,
-                    RabbitMqExchange = secretsConfig.RabbitMqExchange
+                    RabbitMqExchange = secretsConfig.RabbitMqExchange,
+
+                    RabbitMqWebstompHost = secretsConfig.RabbitMqWebstompHost,
+                    RabbitMqWebstompUser = secretsConfig.RabbitMqWebstompUser,
+                    RabbitMqWebstompPassword = secretsConfig.RabbitMqWebstompPassword,
+                    RabbitMqWebstompPort = secretsConfig.RabbitMqWebstompPort,
+                    RabbitMqWebstompRoutePrefix = secretsConfig.RabbitMqWebstompRoutePrefix,
+                    RabbitMqWebstompSalt = secretsConfig.RabbitMqWebstompSalt,
+                    RabbitMqWebstompTopic = secretsConfig.RabbitMqWebstompTopic
                 };
             });
-
-            services.AddSingleton<IEventBusJob, EventBusJobRabbitMQ>(service =>
-            {
-                var logger = service.GetRequiredService<ILogger<EventBusJobRabbitMQ>>();
-                var rabbitMQConnection = service.GetRequiredService<IRabbitMqConnectionManager>();
-                _ = int.TryParse(secretsConfig.RabbitMqRetryCount, out var retryCount);
-
-                return new EventBusJobRabbitMQ(
-                    rabbitMQConnection,
-                    logger,
-                    ApiConstants.JobDefaultTopic,
-                    retryCount);
-            });
-
+            
             return services;
         }
 
