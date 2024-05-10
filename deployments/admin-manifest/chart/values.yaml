@@ -1,0 +1,67 @@
+# Default values for admin-api.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+name: "admin-api"
+replicaCount: 1
+
+image:
+  repository: coengineercontainerregistry.azurecr.io/coengineer/admin-api
+  pullPolicy: Always
+
+service:
+  type: ClusterIP
+  clusterPort: 80 # Expose port from kubernetes cluster. The ingress will be seeing this
+  containerPort: 8080 # Target container port or image port. See reference/pod.md on how to check the listening port of pod
+
+ingress:
+  enabled: true
+  annotations:
+    kubernetes.io/ingress.class: "nginx"
+    ingress.kubernetes.io/ssl-redirect: "true"
+    ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 16m
+  host: admin-api.dev.coengineer.com.au
+  hostPath: /
+  tls:
+    enabled: true
+    secretName: coengineer-tls-secret # Make sure the TLS Certificate is created prior to installing the info
+
+configmap:
+  environment: "Development" # Lets leave it as production foreach environment, if you need it, adjust it
+  azureKeyVaultUrl: "https://azure.net"
+  azureTenantId: "<redacted>"
+  azureClientId: "<redacted>"
+  azureClientSecret: "<redacted>"
+
+secret:
+  testSecret: PGJhc2U2NCBlbmNvZGVkPgo= # (<base64 encoded>)
+
+# Set the resources consumption
+resources:
+  requests:
+    cpu: 500m
+    memory: 128Mi
+  limits:
+    cpu: 750m
+    memory: 256Mi
+
+readinessProbe:
+  enabled: true
+  initialDelaySeconds: 20
+  periodSeconds: 10
+  timeoutSeconds: 1
+  failureThreshold: 3
+
+livenessProbe:
+  enabled: true
+  initialDelaySeconds: 120
+  periodSeconds: 20
+  timeoutSeconds: 1
+  failureThreshold: 3
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
