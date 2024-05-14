@@ -38,13 +38,13 @@ secret:
   testSecret: PGJhc2U2NCBlbmNvZGVkPgo= # (<base64 encoded>)
 
 # Set the resources consumption
-resources:
-  requests:
-    cpu: 500m
-    memory: 128Mi
-  limits:
-    cpu: 750m
-    memory: 256Mi
+# resources:
+#   requests:
+#     cpu: 500m
+#     memory: 128Mi
+#   limits:
+#     cpu: 750m
+#     memory: 256Mi
 
 readinessProbe:
   enabled: true
