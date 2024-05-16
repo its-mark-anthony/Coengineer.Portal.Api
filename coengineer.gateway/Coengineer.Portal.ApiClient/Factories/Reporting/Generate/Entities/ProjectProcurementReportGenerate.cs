@@ -135,7 +135,7 @@ namespace Coengineer.Portal.ApiClient
                 var procurements = _reportModel.DataRecords.FirstOrDefault() as ReportProjectProcurementResponseDto;
                 var companyLogoData = string.IsNullOrEmpty(procurements.CompanyLogo?.Content) ?
                     $"<h1> Your Logo here </h1>" :
-                    $"<img id=\"logo\" src=\"data:image/png;base64,{procurements.CompanyLogo.Content}\" alt=\"Company Logo\" />";
+                    $"<img id=\"company-logo\" class=\"company-logo\" src=\"data:image/png;base64,{procurements.CompanyLogo.Content}\" alt=\"Company Logo\" />";
 
                 htmlContent = builder.ReadToEnd();
                 htmlContent = htmlContent.Replace("{{company_logo}}", companyLogoData);
