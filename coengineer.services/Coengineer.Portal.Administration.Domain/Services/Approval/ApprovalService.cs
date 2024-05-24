@@ -239,7 +239,8 @@ namespace Coengineer.Portal.Administration.Domain
 
             // Main Status
             // Check if the entity is auto approved
-            if (options.IsAutoApproved.HasValue && options.IsAutoApproved.Value)
+            if (request.Action == ApprovalAction.Submit &&
+                options.IsAutoApproved.HasValue && options.IsAutoApproved.Value)
                 requestModel.EntityStatus = ApprovalStatus.Approved;
             else
                 requestModel.EntityStatus = await GetNextApprovalStatusAsync(request, requestModel.UserId, latestBatchHistories);
