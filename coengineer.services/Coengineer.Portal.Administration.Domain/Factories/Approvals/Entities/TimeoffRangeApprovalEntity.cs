@@ -46,5 +46,10 @@ namespace Coengineer.Portal.Administration.Domain
             });
             return timeoff?.Data?.UserId ?? Guid.Empty;
         }
+
+        public async Task<EntityThresholdDto> CheckEntityAutoApproveAsync(Guid entityId)
+        {
+            return null;
+        }
     }
 }

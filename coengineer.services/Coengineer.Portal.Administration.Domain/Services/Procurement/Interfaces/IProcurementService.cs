@@ -37,6 +37,8 @@ namespace Coengineer.Portal.Administration.Domain
 
         Task<Response<ProcurementDetailSummaryDto>> GetProcurementDetailSummaryAsync(Guid id);
 
+        Task<Response<EntityThresholdDto>> CheckProcumentThresholdAsync(Guid id);
+
         #region Vendor Invoice
         Task<Response<List<ProcurementVendorInvoiceDto>>> GetProcurementVendorInvoicesAsync(Guid id);
 

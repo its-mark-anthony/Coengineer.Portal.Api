@@ -74,6 +74,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 PrincipalEngineerId = _cmd.PrincipalEngineerId,
                 TsApprovalPathId = _cmd.TsApprovalPathId,
                 InvoiceThreshold = _cmd.InvoiceThreshold,
+                ProcurementThreshold = _cmd.ProcurementThreshold,
                 ProjectContacts = projectContacts.IsNullOrEmpty() ? null : projectContacts,
             };
 
@@ -164,6 +165,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         public Guid? TsApprovalPathId { get; set; }
 
         public decimal InvoiceThreshold { get; set; }
+
+        public decimal ProcurementThreshold { get; set; }
 
         public ProjectContactSaveDto ProjectContact { get; set; }
         public ProjectContactSaveDto AccountContact { get; set; }

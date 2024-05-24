@@ -38,5 +38,11 @@ namespace Coengineer.Portal.Administration.Domain
             var invoice = await _invoiceService.GetInvoiceAsync(entityId, false);
             return invoice?.Data?.EntityId ?? Guid.Empty;
         }
+
+        public async Task<EntityThresholdDto> CheckEntityAutoApproveAsync(Guid entityId)
+        {
+            var thresholdInfo = await _invoiceService.CheckInvoiceThresholdAsync(entityId);
+            return thresholdInfo?.Data;
+        }
     }
 }

@@ -54,6 +54,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public decimal InvoiceThreshold { get; set; }
 
+        public decimal ProcurementThreshold { get; set; }
+
         public virtual ICollection<ProjectTask> Tasks { get; set; }
 
         public virtual ICollection<ProjectBudget> Budgets { get; set; }

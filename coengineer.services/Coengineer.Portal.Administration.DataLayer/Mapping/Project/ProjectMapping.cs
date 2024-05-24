@@ -111,6 +111,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 AccountContact = MapToProjectContactDto(project.ProjectContacts?.FirstOrDefault(
                             entity => entity.Category == ProjectContactCategory.Account)),
                 InvoiceThreshold = project.InvoiceThreshold,
+                ProcurementThreshold = project.ProcurementThreshold,
                 TenantId = project.TenantId,
                 CompanyId = project.CompanyId,
                 ProjectResources = projectResources.Where(r => r.ProjectId == project.Id).Select(MapToProjectResourceDto).ToList(),

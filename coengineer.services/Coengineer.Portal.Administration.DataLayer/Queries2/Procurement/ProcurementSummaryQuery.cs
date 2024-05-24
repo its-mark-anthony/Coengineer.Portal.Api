@@ -10,15 +10,11 @@ namespace Coengineer.Portal.Administration.DataLayer
         IDbQuery2<ProcurementDetailSummaryDto, ProcurementSummaryQueryFilter>
     { }
 
-    public class ProcurementSummaryQuery :
-        DbQueryBase2<ProcurementDetailSummaryDto, ProcurementSummaryQueryFilter>,
+    public class ProcurementSummaryQuery(
+        AdministrationDbContext dbContext) :
+        DbQueryBase2<ProcurementDetailSummaryDto, ProcurementSummaryQueryFilter>(dbContext),
         IProcurementSummaryQuery
     {
-        public ProcurementSummaryQuery(
-            AdministrationDbContext dbContext)
-            : base(dbContext)
-        { }
-
         protected override IQueryable<ProcurementDetailSummaryDto> BuildQuery()
         {
             var context = (DbContext as AdministrationDbContext);

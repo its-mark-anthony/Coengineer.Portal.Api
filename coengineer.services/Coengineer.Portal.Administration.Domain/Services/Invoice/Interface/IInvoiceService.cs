@@ -57,5 +57,7 @@ namespace Coengineer.Portal.Administration.Domain
         Task<Response<AttachmentDto>> GetInvoiceAttachmentsByZipAsync(Guid id);
 
         Task<Response<InvoiceDetailSummaryDto>> GetInvoiceDetailSummaryAsync(Guid id);
+
+        Task<Response<EntityThresholdDto>> CheckInvoiceThresholdAsync(Guid id);
     }
 }

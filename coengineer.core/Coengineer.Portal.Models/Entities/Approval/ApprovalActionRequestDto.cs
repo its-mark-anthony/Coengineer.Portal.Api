@@ -34,10 +34,6 @@ namespace Coengineer.Portal.Models
 
         public Guid? ApproverSubStatusId { get; set; }
 
-        [JsonIgnore]
-        // Note: This item is used for skipping approval process of the entity
-        public bool? IsAutoApproved { get; set; }
-
         // Under Entity Approval Path or User Approval Path
         public bool IsUnderEntityApprovalPath => CommonUtility
             .GetEntityModuleApprovalPathTypes()

@@ -16,20 +16,14 @@ namespace Coengineer.Portal.Administration.DataLayer
         Task UpdateApprovalPathAsync(Guid projectId, Guid approvalPathId);
     }
 
-    public class ProjectUpdateCommand :
-        DbCommandBase2<ProjectUpdateCommandModel, IdResponseDto>,
+    public class ProjectUpdateCommand(
+        AdministrationDbContext dbContext,
+        IEntityModuleApprovalPathSaveCommand approvalPathCommand) :
+        DbCommandBase2<ProjectUpdateCommandModel, IdResponseDto>(dbContext, dbContext.UserContext),
         IProjectUpdateCommand
     {
         private Project _project;
-        private IEntityModuleApprovalPathSaveCommand _approvalPathCommand;
-
-        public ProjectUpdateCommand(
-            AdministrationDbContext dbContext,
-            IEntityModuleApprovalPathSaveCommand approvalPathCommand)
-            : base(dbContext, dbContext.UserContext)
-        {
-            _approvalPathCommand = approvalPathCommand;
-        }
+        private IEntityModuleApprovalPathSaveCommand _approvalPathCommand = approvalPathCommand;
 
         protected override async Task BuildCommandAsync()
         {
@@ -54,6 +48,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             _project.PrincipalEngineerId = _cmd.PrincipalEngineerId;
             _project.TsApprovalPathId = _cmd.TsApprovalPathId;
             _project.InvoiceThreshold = _cmd.InvoiceThreshold;
+            _project.ProcurementThreshold = _cmd.ProcurementThreshold;
 
             // Recreate the project contacts
             _project.ProjectContacts = ApplyProjectContact(_project.ProjectContacts?.ToList());
@@ -206,6 +201,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         public Guid? TsApprovalPathId { get; set; }
 
         public decimal InvoiceThreshold { get; set; }
+
+        public decimal ProcurementThreshold { get; set; }
 
         public ProjectContactSaveDto ProjectContact { get; set; }
         public ProjectContactSaveDto AccountContact { get; set; }

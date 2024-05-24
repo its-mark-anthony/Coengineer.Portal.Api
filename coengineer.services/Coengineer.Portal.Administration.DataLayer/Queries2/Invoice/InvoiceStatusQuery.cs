@@ -22,7 +22,6 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var context = (DbContext as AdministrationDbContext);
             var query = context.Invoices.AsNoTracking()
-                .Include(invoice => invoice.Project)
                 .Include(invoice => invoice.Vendor)
                 .Include(invoice => invoice.LineItems)
                 .Include(invoice => invoice.ApprovalHistories)
@@ -37,7 +36,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 LineItems = p.LineItems,
                 ApprovalHistories = p.ApprovalHistories,
                 StatusHistories = p.StatusHistories,
-                Project = p.Project,
                 // Notification
                 InvoiceNo = p.InvoiceNo,
                 OrderReference = p.OrderReference,

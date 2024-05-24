@@ -50,6 +50,10 @@ namespace Coengineer.Portal.Models
 
         public Guid? TsApprovalPathId { get; set; }
 
+        public decimal? InvoiceThreshold { get; set; }
+
+        public decimal? ProcurementThreshold { get; set; }
+
         public ProjectApprovalPathSaveDto ApprovalPath { get; set; }
     }
 }

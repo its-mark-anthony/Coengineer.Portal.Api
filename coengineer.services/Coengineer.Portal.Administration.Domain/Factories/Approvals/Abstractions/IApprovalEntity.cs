@@ -13,5 +13,7 @@ namespace Coengineer.Portal.Administration.Domain
         Task<bool> ValidateEntryAsync(Guid entityId);
 
         Task<Guid> GetEntityReferenceId(Guid entityId);
+
+        Task<EntityThresholdDto> CheckEntityAutoApproveAsync(Guid entityId);
     }
 }

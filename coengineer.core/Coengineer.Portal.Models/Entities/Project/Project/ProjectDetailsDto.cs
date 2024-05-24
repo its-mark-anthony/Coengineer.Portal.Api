@@ -21,5 +21,7 @@
         public ApprovalPathDetailsDto TsModuleApprovalPath { get; set; }
 
         public decimal InvoiceThreshold { get; set; }
+
+        public decimal ProcurementThreshold { get; set; }
     }
 }

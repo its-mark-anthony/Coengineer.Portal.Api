@@ -17,75 +17,53 @@ using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.Domain
 {
-    public class InvoiceService
-        : EntityServiceBase<AdministrationDbContext>, IInvoiceService
+    public class InvoiceService(
+        AdministrationDbContext context,
+        IMapper mapper,
+        ILogger<InvoiceService> logger,
+
+        IFeatureOperation featureOperation,
+        IApprovalService approvalService,
+        IAttachmentService attachmentService,
+        ISettingService settingService,
+        IEmailService emailService,
+        IUserService userService,
+
+        IInvoiceListQuery invoicelistQuery,
+        IInvoiceLineItemQuery lineItemQuery,
+        IInvoiceSummaryQuery summaryQuery,
+        IInvoiceStatusQuery statusQuery,
+        IInvoiceThresholdQuery thresholdQuery,
+
+        IInvoiceCreateCommand createCommand,
+        IInvoiceUpdateCommand updateCommand,
+        IInvoiceDeleteCommand deleteCommand,
+        IInvoiceLineItemCreateCommand lineItemCreateCommand,
+        IInvoiceLineItemUpdateCommand lineItemUpdateCommand,
+        IInvoiceLineItemDeleteCommand lineItemDeleteCommand,
+        IInvoiceStatusHistoryCreateCommand statusHistoryCreateCommand)
+                : EntityServiceBase<AdministrationDbContext>(context, context.UserContext, mapper, logger), IInvoiceService
     {
-        private readonly IFeatureOperation featureOperation;
-        private readonly IApprovalService _approvalService;
-        private readonly IAttachmentService _attachmentService;
-        private readonly ISettingService settingService;
-        private readonly IEmailService emailService;
-        private readonly IUserService userService;
+        private readonly IFeatureOperation featureOperation = featureOperation;
+        private readonly IApprovalService _approvalService = approvalService;
+        private readonly IAttachmentService _attachmentService = attachmentService;
+        private readonly ISettingService settingService = settingService;
+        private readonly IEmailService emailService = emailService;
+        private readonly IUserService userService = userService;
 
-        private readonly IInvoiceListQuery _invoicelistQuery;
-        private readonly IInvoiceLineItemQuery _lineItemQuery;
-        private readonly IInvoiceSummaryQuery summaryQuery;
-        private readonly IInvoiceStatusQuery statusQuery;
+        private readonly IInvoiceListQuery _invoicelistQuery = invoicelistQuery;
+        private readonly IInvoiceLineItemQuery _lineItemQuery = lineItemQuery;
+        private readonly IInvoiceSummaryQuery summaryQuery = summaryQuery;
+        private readonly IInvoiceStatusQuery statusQuery = statusQuery;
+        private readonly IInvoiceThresholdQuery thresholdQuery = thresholdQuery;
 
-        private readonly IInvoiceCreateCommand _createCommand;
-        private readonly IInvoiceUpdateCommand _updateCommand;
-        private readonly IInvoiceDeleteCommand _deleteCommand;
-        private readonly IInvoiceLineItemCreateCommand _lineItemCreateCommand;
-        private readonly IInvoiceLineItemUpdateCommand _lineItemUpdateCommand;
-        private readonly IInvoiceLineItemDeleteCommand _lineItemDeleteCommand;
-        private readonly IInvoiceStatusHistoryCreateCommand statusHistoryCreateCommand;
-
-        public InvoiceService(
-            AdministrationDbContext context,
-            IMapper mapper,
-            ILogger<InvoiceService> logger,
-
-            IFeatureOperation featureOperation,
-            IApprovalService approvalService,
-            IAttachmentService attachmentService,
-            ISettingService settingService,
-            IEmailService emailService,
-            IUserService userService,
-
-            IInvoiceListQuery invoicelistQuery,
-            IInvoiceLineItemQuery lineItemQuery,
-            IInvoiceSummaryQuery summaryQuery,
-            IInvoiceStatusQuery statusQuery,
-
-            IInvoiceCreateCommand createCommand,
-            IInvoiceUpdateCommand updateCommand,
-            IInvoiceDeleteCommand deleteCommand,
-            IInvoiceLineItemCreateCommand lineItemCreateCommand,
-            IInvoiceLineItemUpdateCommand lineItemUpdateCommand,
-            IInvoiceLineItemDeleteCommand lineItemDeleteCommand,
-            IInvoiceStatusHistoryCreateCommand statusHistoryCreateCommand)
-            : base(context, context.UserContext, mapper, logger)
-        {
-            this.featureOperation = featureOperation;
-            _approvalService = approvalService;
-            _attachmentService = attachmentService;
-            this.settingService = settingService;
-            this.emailService = emailService;
-            this.userService = userService;
-
-            _invoicelistQuery = invoicelistQuery;
-            _lineItemQuery = lineItemQuery;
-            this.summaryQuery = summaryQuery;
-            this.statusQuery = statusQuery;
-
-            _createCommand = createCommand;
-            _updateCommand = updateCommand;
-            _deleteCommand = deleteCommand;
-            _lineItemCreateCommand = lineItemCreateCommand;
-            _lineItemUpdateCommand = lineItemUpdateCommand;
-            _lineItemDeleteCommand = lineItemDeleteCommand;
-            this.statusHistoryCreateCommand = statusHistoryCreateCommand;
-        }
+        private readonly IInvoiceCreateCommand _createCommand = createCommand;
+        private readonly IInvoiceUpdateCommand _updateCommand = updateCommand;
+        private readonly IInvoiceDeleteCommand _deleteCommand = deleteCommand;
+        private readonly IInvoiceLineItemCreateCommand _lineItemCreateCommand = lineItemCreateCommand;
+        private readonly IInvoiceLineItemUpdateCommand _lineItemUpdateCommand = lineItemUpdateCommand;
+        private readonly IInvoiceLineItemDeleteCommand _lineItemDeleteCommand = lineItemDeleteCommand;
+        private readonly IInvoiceStatusHistoryCreateCommand statusHistoryCreateCommand = statusHistoryCreateCommand;
 
         public async Task<Response<List<InvoiceDto>>> GetInvoicesAsync(
             InvoicesCriteriaDto criteria)
@@ -262,9 +240,6 @@ namespace Coengineer.Portal.Administration.Domain
                         $"Invoice with id {id} is not found.");
                 }
 
-                // Check if invoice is auto approved, if total amount is less than or equal to threshold
-                var isAutoApproved = invoice.TotalAmount <= invoice.Project.InvoiceThreshold;
-
                 // Update status to Invoice Raised
                 if (invoice.StatusHistories.IsNullOrEmpty() ||
                     invoice.StatusHistories.OrderByDescending(i => i.CreatedOn)
@@ -288,8 +263,6 @@ namespace Coengineer.Portal.Administration.Domain
                         EntityReferenceId = invoice.EntityId,
                         EntityType = EntityType.Invoice,
                         EntityUserId = UserContext.UserId,
-                        IsAutoApproved = isAutoApproved,
-                        Comment = isAutoApproved ? "Validation passed, auto approved." : null
                     });
 
                 var companySettingResponse = await settingService.GetCompanySettingAsync();
@@ -526,6 +499,30 @@ namespace Coengineer.Portal.Administration.Domain
                 Logger.LogError(ex, $"Error on obtaining invoice summary, InvoiceId:{id}");
                 return Response<InvoiceDetailSummaryDto>.BadRequestError(
                     $"Error on obtaining invoice summary with id: {id}.");
+            }
+        }
+
+        public async Task<Response<EntityThresholdDto>> CheckInvoiceThresholdAsync(Guid id)
+        {
+            try
+            {
+                var invoiceThresholdInfo = await thresholdQuery
+                   .GetQuery(new() { InvoiceId = id })
+                   .FirstOrDefaultAsync();
+                if (invoiceThresholdInfo == null)
+                {
+                    Logger.LogError($"Invoice with ID: {id} is not found.");
+                    return Response<EntityThresholdDto>.NotFoundError(
+                        $"Invoice with id {id} is not found.");
+                }
+
+                return Response<EntityThresholdDto>.Success(invoiceThresholdInfo);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, $"Error on obtaining invoice threshold, ProcurementId:{id}");
+                return Response<EntityThresholdDto>.BadRequestError(
+                    $"Error on obtaining invoice threshold with id: {id}.");
             }
         }
         #endregion

@@ -38,5 +38,11 @@ namespace Coengineer.Portal.Administration.Domain
             var procurement = await _procurementService.GetProcurementAsync(entityId, false);
             return procurement?.Data?.EntityId ?? Guid.Empty;
         }
+
+        public async Task<EntityThresholdDto> CheckEntityAutoApproveAsync(Guid entityId)
+        {
+            var thresholdInfo = await _procurementService.CheckProcumentThresholdAsync(entityId);
+            return thresholdInfo?.Data;
+        }
     }
 }

@@ -123,12 +123,16 @@ namespace Coengineer.Portal.Administration.Domain
                 request.EntityReferenceId = await GetEntityReferenceId(request.EntityId, request.EntityType);
                 await ValidateEntityApprovalPath(request.EntityReferenceId, request.EntityType);
 
+                // Check if the entity is auto approved
+                var isAutoApproved = await CheckAutoApproveEntityAsync(request);
+
                 var creatorInfo = await GetUserAsync(null, UserContext.Email);
 
                 return await DispatchApprovalActionAsync(request, new ApprovalActionOptionDto
                 {
                     ExecutorUserId = creatorInfo?.Id ?? UserContext.UserId,
-                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
+                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
+                    IsAutoApproved = isAutoApproved
                 });
             }
             catch (Exception exception)
@@ -235,7 +239,7 @@ namespace Coengineer.Portal.Administration.Domain
 
             // Main Status
             // Check if the entity is auto approved
-            if (request.IsAutoApproved.HasValue && request.IsAutoApproved.Value)
+            if (options.IsAutoApproved.HasValue && options.IsAutoApproved.Value)
                 requestModel.EntityStatus = ApprovalStatus.Approved;
             else
                 requestModel.EntityStatus = await GetNextApprovalStatusAsync(request, requestModel.UserId, latestBatchHistories);
@@ -849,6 +853,22 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 return string.Empty;
             }
+        }
+
+        private async Task<bool> CheckAutoApproveEntityAsync(ApprovalActionRequestDto request)
+        {
+            var approvalFactory = ApprovalEntityCreator
+                .InitializeFactories(_serviceProvider)
+                .GetApprovalEntity(request.EntityType);
+            var thresholdInfo = await approvalFactory.CheckEntityAutoApproveAsync(request.EntityId);
+            if (thresholdInfo != null && thresholdInfo.ThresholdAmount >= thresholdInfo.TotalAmount)
+            {
+                request.Comment = $"{request.EntityType} threshold of {thresholdInfo.ThresholdAmount} validation passed." +
+                    $"therefore it is auto approved.";
+                return true;
+            }
+
+            return false;
         }
     }
 }

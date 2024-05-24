@@ -36,6 +36,7 @@ namespace Coengineer.Portal.Administration.Domain
         IProcurementItemPatchChangesQuery lineItemPatchChangesQuery,
         IProcurementSummaryQuery summaryQuery,
         IProcurementStatusQuery statusQuery,
+        IProcurementThresholdQuery thresholdQuery,
 
         IProcurementCreateCommand createCommand,
         IProcurementUpdateCommand updateCommand,
@@ -71,6 +72,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IProcurementItemPatchChangesQuery lineItemPatchChangesQuery = lineItemPatchChangesQuery;
         private readonly IProcurementSummaryQuery summaryQuery = summaryQuery;
         private readonly IProcurementStatusQuery statusQuery = statusQuery;
+        private readonly IProcurementThresholdQuery thresholdQuery = thresholdQuery;
 
         private readonly IProcurementCreateCommand _createCommand = createCommand;
         private readonly IProcurementUpdateCommand _updateCommand = updateCommand;
@@ -311,6 +313,30 @@ namespace Coengineer.Portal.Administration.Domain
                 Logger.LogError(ex, $"Error on obtaining procurement summary, ProcurementId:{id}");
                 return Response<ProcurementDetailSummaryDto>.BadRequestError(
                     $"Error on obtaining procurement summary with id: {id}.");
+            }
+        }
+
+        public async Task<Response<EntityThresholdDto>> CheckProcumentThresholdAsync(Guid id)
+        {
+            try
+            {
+                var procurementThresholdInfo = await thresholdQuery
+                   .GetQuery(new() { ProcurementId = id })
+                   .FirstOrDefaultAsync();
+                if (procurementThresholdInfo == null)
+                {
+                    Logger.LogError($"Procurement with ID: {id} is not found.");
+                    return Response<EntityThresholdDto>.NotFoundError(
+                        $"Procurement with id {id} is not found.");
+                }
+
+                return Response<EntityThresholdDto>.Success(procurementThresholdInfo);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, $"Error on obtaining procurement threshold, ProcurementId:{id}");
+                return Response<EntityThresholdDto>.BadRequestError(
+                    $"Error on obtaining procurement threshold with id: {id}.");
             }
         }
         #endregion
@@ -801,7 +827,7 @@ namespace Coengineer.Portal.Administration.Domain
                     idsResponse.Add(docketSaveCommand.GetResult());
                 }
 
-                return Response<IdsResponseDto>.Success(new () { Ids = idsResponse.Select(i => i.Id).ToList() });
+                return Response<IdsResponseDto>.Success(new() { Ids = idsResponse.Select(i => i.Id).ToList() });
             }
             catch (DatabaseAccessException dbError)
             {
@@ -821,7 +847,7 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var docket = await docketQuery
-                    .GetQuery(new () { Id = docketId, ProcurementId = id })
+                    .GetQuery(new() { Id = docketId, ProcurementId = id })
                     .FirstOrDefaultAsync();
 
                 // Delete the data from CDN Storage
@@ -854,7 +880,7 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var docket = await docketQuery
-                   .GetQuery(new () { ProcurementId = id, Id = invoiceId })
+                   .GetQuery(new() { ProcurementId = id, Id = invoiceId })
                    .FirstOrDefaultAsync();
                 if (docket == null)
                 {
@@ -960,7 +986,7 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var invoices = await invoiceQuery
-                   .GetQuery(new () { ProcurementId = id })
+                   .GetQuery(new() { ProcurementId = id })
                    .ToListAsync();
                 var totalCount = invoiceQuery.GetTotalCount();
 
@@ -1016,7 +1042,7 @@ namespace Coengineer.Portal.Administration.Domain
                     idsResponse.Add(invoiceSaveCommand.GetResult());
                 }
 
-                return Response<IdsResponseDto>.Success(new () { Ids = idsResponse.Select(i => i.Id).ToList() });
+                return Response<IdsResponseDto>.Success(new() { Ids = idsResponse.Select(i => i.Id).ToList() });
             }
             catch (DatabaseAccessException dbError)
             {
@@ -1036,7 +1062,7 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var invoice = await invoiceQuery
-                    .GetQuery(new () { Id = invoiceId, ProcurementId = id })
+                    .GetQuery(new() { Id = invoiceId, ProcurementId = id })
                     .FirstOrDefaultAsync();
 
                 // Delete the data from CDN Storage
@@ -1069,7 +1095,7 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var invoice = await invoiceQuery
-                   .GetQuery(new () { ProcurementId = id, Id = invoiceId })
+                   .GetQuery(new() { ProcurementId = id, Id = invoiceId })
                    .FirstOrDefaultAsync();
                 var totalCount = invoiceQuery.GetTotalCount();
                 if (invoice == null)

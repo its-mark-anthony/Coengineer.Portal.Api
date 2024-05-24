@@ -53,6 +53,8 @@ namespace Coengineer.Portal.Models
 
         public decimal? InvoiceThreshold { get; set; } = ApiConstants.DefaultInvoiceThreshold;
 
+        public decimal? ProcurementThreshold { get; set; } = ApiConstants.DefaultInvoiceThreshold;
+
         public ProjectApprovalPathSaveDto ApprovalPath { get; set; }
 
         public ProjectContactSaveDto ProjectContact { get; set; }
