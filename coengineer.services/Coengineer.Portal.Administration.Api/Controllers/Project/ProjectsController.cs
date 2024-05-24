@@ -208,5 +208,15 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         public async Task<IActionResult> GetProjectIncomeSummaryAsync(Guid id, [FromQuery] ProjectIncomeSummaryFilterDto filter)
             => Ok(await _projectService.GetProjectIncomeSummaryAsync(id, filter));
         #endregion
+
+        #region Project Clients
+        [HttpGet]
+        [Route("projects/clients/{id}")]
+        [ProducesResponseType(typeof(Response<ClientDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<ClientDto>), (int)HttpStatusCode.NotFound)]
+        [AuthorizePermission(PermissionCode.ProjectManage)]
+        public async Task<IActionResult> GetProjectClientDetailAsync(Guid id)
+            => Ok(await _projectService.GetProjectClientDetailAsync(id));
+        #endregion
     }
 }

@@ -260,7 +260,7 @@ namespace Coengineer.Portal.Administration.Domain
                 if (!string.IsNullOrEmpty(subStatus))
                 {
                     requestModel.ApprovalStatuses = new List<ApprovalHistoryStatus>() {
-                        new ()
+                        new()
                         {
                             SubStatus = subStatus,
                             CreatorId = creatorInfo?.Id,

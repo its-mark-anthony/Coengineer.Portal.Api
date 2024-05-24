@@ -10,6 +10,9 @@ namespace Coengineer.Portal.Core
             return new List<PermissionCode>()
             {
                 PermissionCode.CompanyView,
+                PermissionCode.CompanyEdit,
+                PermissionCode.CompanyManage,
+
                 PermissionCode.DepartmentView,
                 PermissionCode.JobView,
                 PermissionCode.PositionView,

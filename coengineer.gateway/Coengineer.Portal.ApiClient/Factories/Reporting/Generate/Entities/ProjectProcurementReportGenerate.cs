@@ -187,8 +187,8 @@ namespace Coengineer.Portal.ApiClient
                 TotalGSTAmount = procurement.TotalGST,
                 OrderTotalAmount = procurement.TotalAmount,
                 Currency = procurement.Currency,
-                TotalAmount = $"{procurement.Currency.Code} {procurement.TotalAmount.ToString("N3")}",
-                TotalGST = $"{procurement.Currency.Code} {procurement.TotalGST.ToString("N3")}",
+                TotalAmount = $"{procurement.Currency.Code} {procurement.TotalAmount:N3}",
+                TotalGST = $"{procurement.Currency.Code} {procurement.TotalGST:N3}",
                 SupplierName = procurement.Vendor.Name,
                 Status = procurement.ProcurementStatus == ProcurementStatus.Billed ? "Billed" :
                     procurement.ApprovalStatus.ToFormattedString()

@@ -79,40 +79,5 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> PatchCompanySettingAsync([FromBody] SettingCompanyPatchDto payload)
             => ApiResponse(await _apiSettingService.PatchCompanySettingAsync(payload));
-
-        #region Company Setting Logo
-        /// <summary>
-        /// Get the company setting logo
-        /// </summary>
-        [HttpGet]
-        [Route("settings/company/logo")]
-        [AuthorizePermission(PermissionCode.CompanyManage)]
-        [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetCompanySettingLogoAsync()
-            => ApiResponse(await _apiSettingService.GetCompanySettingLogoAsync());
-
-        /// <summary>
-        /// Create/Save the company setting logo
-        /// </summary>
-        /// <param name="payload">Attachment Upload Request</param>
-        [HttpPost]
-        [Route("settings/company/logo")]
-        [AuthorizePermission(PermissionCode.CompanyManage)]
-        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        public async Task<IActionResult> UploadCompanySettingLogoAsync([FromBody] AttachmentRequestDto payload)
-            => ApiResponse(await _apiSettingService.UploadCompanySettingLogoAsync(payload));
-
-        /// <summary>
-        /// Remove the company setting logo
-        /// </summary>
-        [HttpDelete]
-        [Route("settings/company/logo")]
-        [AuthorizePermission(PermissionCode.CompanyManage)]
-        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        public async Task<IActionResult> RemoveCompanySettingLogoAsync()
-            => ApiResponse(await _apiSettingService.RemoveCompanySettingLogoAsync());
-        #endregion
     }
 }

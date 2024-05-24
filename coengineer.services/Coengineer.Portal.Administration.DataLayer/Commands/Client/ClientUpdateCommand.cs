@@ -38,6 +38,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var context = (DbContext as AdministrationDbContext);
             _client = context.Clients
+                .ConditionalWhere(() => _cmd.CompanyId.HasValue,
+                    c => c.CompanyId == _cmd.CompanyId.Value)
                 .Where(c => c.TenantId == UserContext.TenantId &&
                     c.Id == _cmd.ClientId)
                 .FirstOrDefault();
@@ -48,6 +50,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
     public class ClientUpdateCommandModel
     {
+        public Guid? CompanyId { get; set; }
         public Guid ClientId { get; set; }
         public string Name { get; set; }
         public string Description { get; set; }

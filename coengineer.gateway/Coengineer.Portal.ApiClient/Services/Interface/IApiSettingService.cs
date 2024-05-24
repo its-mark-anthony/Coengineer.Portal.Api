@@ -29,20 +29,5 @@ namespace Coengineer.Portal.ApiClient
         /// <param name="payload">User Settings Reference</param>
         Task<Response<IdResponseDto>> PatchCompanySettingAsync(SettingCompanyPatchDto payload);
         #endregion
-
-        #region Company Setting Logo
-        /// <summary>
-        /// Get the company setting logo
-        /// </summary>
-        Task<Response<AttachmentDto>> GetCompanySettingLogoAsync();
-        /// <summary>
-        /// Create/Save the company setting logo
-        /// </summary>
-        Task<Response<IdResponseDto>> UploadCompanySettingLogoAsync(AttachmentRequestDto payload);
-        /// <summary>
-        /// Remove the company setting logo
-        /// </summary>
-        Task<Response<IdResponseDto>> RemoveCompanySettingLogoAsync();
-        #endregion
     }
 }

@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Idp.Shared
             if (string.IsNullOrWhiteSpace(input)) return input;
 
             var startUnderscores = Regex.Match(input, @"^_+");
-            return $"{ startUnderscores }{ Regex.Replace(input, @"([a-z0-9])([A-Z])", "$1_$2").ToLower() }";
+            return $"{startUnderscores}{Regex.Replace(input, @"([a-z0-9])([A-Z])", "$1_$2").ToLower()}";
         }
 
         /// <summary>
@@ -28,7 +28,7 @@ namespace Coengineer.Portal.Idp.Shared
             if (string.IsNullOrWhiteSpace(input)) return input;
 
             input = input.ToPascalCase();
-            return $"{ Char.ToLowerInvariant(input[0]) }{ input[1..] }";
+            return $"{Char.ToLowerInvariant(input[0])}{input[1..]}";
         }
 
         /// <summary>
@@ -46,7 +46,7 @@ namespace Coengineer.Portal.Idp.Shared
                 {
                     if (string.IsNullOrWhiteSpace(dashWord)) continue;
 
-                    var pascalDashWord = $"{ dashWord[0].ToString().ToUpper() }{ dashWord[1..] }";
+                    var pascalDashWord = $"{dashWord[0].ToString().ToUpper()}{dashWord[1..]}";
                     builder.Append(pascalDashWord);
                 }
             }

@@ -285,7 +285,7 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var vendorContact = await vendorContactQuery
-                    .GetQuery(new () { VendorId = id, Id = contactId })
+                    .GetQuery(new() { VendorId = id, Id = contactId })
                     .FirstOrDefaultAsync();
                 if (vendorContact == null)
                     return Response<IdResponseDto>.NotFoundError($"Vendor contact with id {contactId} does not exist.");
@@ -342,7 +342,7 @@ namespace Coengineer.Portal.Administration.Domain
                 if (vendorContact == null)
                     return Response<IdResponseDto>.NotFoundError($"Vendor contact with id {contactId} does not exist.");
 
-                await deleteContactCommand.ExecuteAsync(new () { VendorContactId = contactId });
+                await deleteContactCommand.ExecuteAsync(new() { VendorContactId = contactId });
 
                 return Response<IdResponseDto>.Success(new IdResponseDto() { Id = id });
             }

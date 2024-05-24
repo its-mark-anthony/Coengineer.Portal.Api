@@ -1,8 +1,11 @@
-﻿using Coengineer.Portal.Core;
-using Coengineer.Portal.Models;
-using Microsoft.EntityFrameworkCore;
+﻿using System;
 using System.Linq;
 using System.Threading.Tasks;
+
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
+
+using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -10,18 +13,15 @@ namespace Coengineer.Portal.Administration.DataLayer
         IDbCommand2<ClientCreateCommandModel, Client>
     { }
 
-    public class ClientCreateCommand :
-        DbCommandBase2<ClientCreateCommandModel, Client>,
+    public class ClientCreateCommand(AdministrationDbContext dbContext) :
+        DbCommandBase2<ClientCreateCommandModel, Client>(dbContext, dbContext.UserContext),
         IClientCreateCommand
     {
-        public ClientCreateCommand(AdministrationDbContext dbContext)
-            : base(dbContext, dbContext.UserContext)
-        { }
-
         protected override async Task BuildCommandAsync()
         {
             var createEntityRef = new Client()
             {
+                CompanyId = _cmd.CompanyId ?? UserContext.CompanyId,
                 Name = _cmd.Name,
                 Description = _cmd.Description,
                 AddressStreet = _cmd.Address?.Street,
@@ -54,6 +54,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
     public class ClientCreateCommandModel
     {
+        public Guid? CompanyId { get; set; }
         public string Name { get; set; }
         public string Description { get; set; }
         public AddressSaveDto Address { get; set; }

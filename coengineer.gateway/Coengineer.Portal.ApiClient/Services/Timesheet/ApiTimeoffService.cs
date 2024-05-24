@@ -85,7 +85,7 @@ namespace Coengineer.Portal.ApiClient
                 var apiResponse = await ApiHttpClient(requester)
                     .PostAsync($"/{ApiRoute}/range/search", SerializeRequestPayload(criteria));
                 if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, $"{ ApiRoute }/range/search"));
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, $"{ApiRoute}/range/search"));
 
                 return await MapApiCollectionResponseAsync<TimeoffRangeDto>(apiResponse.Content);
             }

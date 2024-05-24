@@ -71,40 +71,5 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> PatchCompanySettingAsync([FromBody] SettingCompanyPatchDto payload)
             => Ok(await _settingService.PatchCompanySettingAsync(payload));
-
-        #region Company Setting Logo
-        /// <summary>
-        /// Get the company setting logo
-        /// </summary>
-        [HttpGet]
-        [Route("settings/company/logo")]
-        [AuthorizePermission(PermissionCode.CompanyManage)]
-        [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetCompanySettingLogoAsync()
-            => Ok(await _settingService.GetCompanySettingLogoAsync());
-
-        /// <summary>
-        /// Create/Save the company setting logo
-        /// </summary>
-        /// <param name="payload">Attachment Upload Request</param>
-        [HttpPost]
-        [Route("settings/company/logo")]
-        [AuthorizePermission(PermissionCode.CompanyManage)]
-        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        public async Task<IActionResult> UploadCompanySettingLogoAsync([FromBody] AttachmentRequestDto payload)
-            => Ok(await _settingService.UploadCompanySettingLogoAsync(payload));
-
-        /// <summary>
-        /// Remove the company setting logo
-        /// </summary>
-        [HttpDelete]
-        [Route("settings/company/logo")]
-        [AuthorizePermission(PermissionCode.CompanyManage)]
-        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        public async Task<IActionResult> RemoveCompanySettingLogoAsync()
-            => Ok(await _settingService.RemoveCompanySettingLogoAsync());
-        #endregion
     }
 }

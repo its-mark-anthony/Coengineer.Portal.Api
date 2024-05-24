@@ -14,71 +14,55 @@ using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.Domain
 {
-    public class ProjectService : EntityServiceBase<AdministrationDbContext>, IProjectService
+    public class ProjectService(
+        AdministrationDbContext context,
+        IMapper mapper,
+        ILogger<ProjectService> logger,
+
+        IProjectListQuery listQuery,
+        IProjectCashflowQuery projectCashflowQuery,
+        IProjectUtilisationQuery projectUtilisationQuery,
+        IProjectRevenueQuery projectRevenueQuery,
+        IProjectSummaryQuery projectSummaryQuery,
+        IProjectUserFavoriteQuery projectUserFavoriteQuery,
+        IProjectInvoiceSummaryQuery projectInvoiceSummaryQuery,
+        IProjectIncomeSummaryQuery projectIncomeSummaryQuery,
+
+        IProjectCreateCommand createCommand,
+        IProjectUpdateCommand updateCommand,
+        IProjectDeleteCommand deleteCommand,
+        IProjectCloneCommand cloneCommand,
+        IProjectUserFavoritesSaveCommand projectUserFavoritesSaveCommand,
+
+        IClientQuery clientQuery,
+        IClientCreateCommand clientCreateCommand,
+
+        IBudgetService budgetService,
+        IAttachmentService attachmentService,
+        ICacheOperation cacheOperation)
+        : EntityServiceBase<AdministrationDbContext>(context, context.UserContext, mapper, logger), IProjectService
     {
-        private readonly ICacheOperation _cacheOperation;
-        private readonly IBudgetService _budgetService;
-        private readonly IAttachmentService _attachmentService;
+        private readonly ICacheOperation _cacheOperation = cacheOperation;
+        private readonly IBudgetService _budgetService = budgetService;
+        private readonly IAttachmentService _attachmentService = attachmentService;
 
-        private readonly IProjectListQuery _listQuery;
-        private readonly IProjectCashflowQuery _projectCashflowQuery;
-        private readonly IProjectUtilisationQuery _projectUtilisationQuery;
-        private readonly IProjectRevenueQuery _projectRevenueQuery;
-        private readonly IProjectSummaryQuery _projectSummaryQuery;
-        private readonly IProjectUserFavoriteQuery projectUserFavoriteQuery;
-        private readonly IProjectInvoiceSummaryQuery projectInvoiceSummaryQuery;
-        private readonly IProjectIncomeSummaryQuery projectIncomeSummaryQuery;
+        private readonly IProjectListQuery _listQuery = listQuery;
+        private readonly IProjectCashflowQuery _projectCashflowQuery = projectCashflowQuery;
+        private readonly IProjectUtilisationQuery _projectUtilisationQuery = projectUtilisationQuery;
+        private readonly IProjectRevenueQuery _projectRevenueQuery = projectRevenueQuery;
+        private readonly IProjectSummaryQuery _projectSummaryQuery = projectSummaryQuery;
+        private readonly IProjectUserFavoriteQuery projectUserFavoriteQuery = projectUserFavoriteQuery;
+        private readonly IProjectInvoiceSummaryQuery projectInvoiceSummaryQuery = projectInvoiceSummaryQuery;
+        private readonly IProjectIncomeSummaryQuery projectIncomeSummaryQuery = projectIncomeSummaryQuery;
 
-        private readonly IProjectCreateCommand _createCommand;
-        private readonly IProjectUpdateCommand _updateCommand;
-        private readonly IProjectDeleteCommand _deleteCommand;
-        private readonly IProjectCloneCommand _cloneCommand;
-        private readonly IProjectUserFavoritesSaveCommand projectUserFavoritesSaveCommand;
+        private readonly IProjectCreateCommand _createCommand = createCommand;
+        private readonly IProjectUpdateCommand _updateCommand = updateCommand;
+        private readonly IProjectDeleteCommand _deleteCommand = deleteCommand;
+        private readonly IProjectCloneCommand _cloneCommand = cloneCommand;
+        private readonly IProjectUserFavoritesSaveCommand projectUserFavoritesSaveCommand = projectUserFavoritesSaveCommand;
 
-        public ProjectService(
-            AdministrationDbContext context,
-            IMapper mapper,
-            ILogger<ProjectService> logger,
-
-            IProjectListQuery listQuery,
-            IProjectCashflowQuery projectCashflowQuery,
-            IProjectUtilisationQuery projectUtilisationQuery,
-            IProjectRevenueQuery projectRevenueQuery,
-            IProjectSummaryQuery projectSummaryQuery,
-            IProjectUserFavoriteQuery projectUserFavoriteQuery,
-            IProjectInvoiceSummaryQuery projectInvoiceSummaryQuery,
-            IProjectIncomeSummaryQuery projectIncomeSummaryQuery,
-
-            IProjectCreateCommand createCommand,
-            IProjectUpdateCommand updateCommand,
-            IProjectDeleteCommand deleteCommand,
-            IProjectCloneCommand cloneCommand,
-            IProjectUserFavoritesSaveCommand projectUserFavoritesSaveCommand,
-
-            IBudgetService budgetService,
-            IAttachmentService attachmentService,
-            ICacheOperation cacheOperation)
-            : base(context, context.UserContext, mapper, logger)
-        {
-            _budgetService = budgetService;
-            _attachmentService = attachmentService;
-            _cacheOperation = cacheOperation;
-
-            _listQuery = listQuery;
-            _projectCashflowQuery = projectCashflowQuery;
-            _projectUtilisationQuery = projectUtilisationQuery;
-            _projectRevenueQuery = projectRevenueQuery;
-            _projectSummaryQuery = projectSummaryQuery;
-            this.projectUserFavoriteQuery = projectUserFavoriteQuery;
-            this.projectInvoiceSummaryQuery = projectInvoiceSummaryQuery;
-            this.projectIncomeSummaryQuery = projectIncomeSummaryQuery;
-
-            _createCommand = createCommand;
-            _updateCommand = updateCommand;
-            _deleteCommand = deleteCommand;
-            _cloneCommand = cloneCommand;
-            this.projectUserFavoritesSaveCommand = projectUserFavoritesSaveCommand;
-        }
+        private readonly IClientQuery clientQuery = clientQuery;
+        private readonly IClientCreateCommand clientCreateCommand = clientCreateCommand;
 
         public async Task<Response<List<ProjectDto>>> GetProjectsAsync(
             ProjectsCriteriaDto criteria)
@@ -464,7 +448,7 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var result = projectInvoiceSummaryQuery
-                    .GetQuery(new () { ProjectId = id })
+                    .GetQuery(new() { ProjectId = id })
                     .FirstOrDefault();
 
                 return Response<ProjectInvoiceSummaryDto>.Success(result);
@@ -497,7 +481,29 @@ namespace Coengineer.Portal.Administration.Domain
                     $"Error while retrieving project invoices summary.");
             }
         }
+        #endregion
 
+        #region Project Clients
+        /// <inheritdoc/>
+        public async Task<Response<ClientDto>> GetProjectClientDetailAsync(Guid id)
+        {
+            try
+            {
+                var vendor = await clientQuery
+                    .GetQuery(new ClientQueryCriteria() { Id = id, ShowAllByTenant = true })
+                    .FirstOrDefaultAsync();
+                if (vendor == null)
+                    return Response<ClientDto>.NotFoundError($"Client with id {id} does not exist.");
+
+                return Response<ClientDto>.Success(vendor);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, "Error while retrieving client with id {id}.", id);
+                return Response<ClientDto>.BadRequestError(
+                    $"Error while retrieving client with id {id}.");
+            }
+        }
         #endregion
 
         #region Private Methods

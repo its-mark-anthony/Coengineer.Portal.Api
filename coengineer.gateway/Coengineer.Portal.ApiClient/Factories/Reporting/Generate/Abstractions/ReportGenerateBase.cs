@@ -10,7 +10,7 @@ using System.Reflection;
 namespace Coengineer.Portal.ApiClient
 {
     public abstract class ReportGenerateBase<TRequest, TResponse>
-        where TRequest : new ()
+        where TRequest : new()
     {
         protected Paging ReportPaging { get; private set; }
         protected TRequest ReportRequest { get; private set; }

@@ -27,6 +27,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var context = (DbContext as AdministrationDbContext);
             _client = context.Clients
+                .ConditionalWhere(() => _cmd.CompanyId.HasValue,
+                c => c.CompanyId == _cmd.CompanyId.Value)
                 .FirstOrDefault(p => p.Id == _cmd.ClientId);
 
             return !Equals(_client, null) &&
@@ -36,6 +38,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
     public class ClientDeleteCommandModel
     { 
+        public Guid? CompanyId { get; set; }
         public Guid ClientId { get; set; }
     }
 }

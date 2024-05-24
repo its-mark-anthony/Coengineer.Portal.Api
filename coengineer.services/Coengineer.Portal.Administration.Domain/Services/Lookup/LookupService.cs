@@ -81,8 +81,7 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var companies = await clientQuery
-                    .GetQuery(new ClientQueryCriteria { ShowAllByTenant = true })
-                    .Cast<ClientDto>()
+                    .GetQuery(new())
                     .ToListAsync();
                 var totalCount = clientQuery.GetTotalCount();
 
@@ -193,6 +192,7 @@ namespace Coengineer.Portal.Administration.Domain
                 {
                     projects = projectQuery.GetQuery(new ProjectListCriteria()
                     {
+                        ShowNotClosedProject = true,
                         ShowAllProjects = true,
                         ShowAllByTenant = true,
                     }).Cast<ProjectDto>().ToList();
@@ -362,7 +362,8 @@ namespace Coengineer.Portal.Administration.Domain
 
                 if (!UserContext.HasAccessOnAllProjects())
                 { 
-                    projects = projects.Where(p => p.ProjectResources.Any(r => r.UserId == UserContext.UserId))
+                    projects = projects.Where(p => !p.ProjectResources.IsNullOrEmpty())
+                        .Where(p => p.ProjectResources.Any(r => r.UserId == UserContext.UserId))
                         .ToList();
                 }
 
@@ -411,7 +412,7 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 Logger.LogError(ex.Message);
                 return Response<List<CurrencyDto>>.BadRequestError(
-                    $"Error while retrieving clients.");
+                    $"Error while retrieving currencies.");
             }
         }
 

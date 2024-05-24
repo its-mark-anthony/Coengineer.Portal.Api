@@ -1,8 +1,11 @@
-﻿using Coengineer.Portal.Core;
+﻿using System;
+using System.Linq;
+
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+
 using Microsoft.EntityFrameworkCore;
-using System.Linq;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -32,9 +35,16 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Where(c => c.TenantId == UserContext.TenantId)
                 // Filter by Company
                 .ConditionalWhere(() => !_criteria.ShowAllByTenant,
-                    p => p.CompanyId == UserContext.CompanyId);
+                    p => _criteria.CompanyId.HasValue ?
+                    p.CompanyId == _criteria.CompanyId.Value :
+                    p.CompanyId == UserContext.CompanyId)
+                .ConditionalWhereContains(() => !string.IsNullOrWhiteSpace(_criteria.Name) ||
+                    !string.IsNullOrWhiteSpace(_criteria.Description),
+                    (_criteria.Name, entity => entity.Name),
+                    (_criteria.Description, entity => entity.Description));
 
             return query
+                .OrderBy(c => c.Name)
                 .Select(entity => new ClientDto
                 {
                     Id = entity.Id,
@@ -52,9 +62,11 @@ namespace Coengineer.Portal.Administration.DataLayer
         }
     }
 
-    public class ClientQueryCriteria : BaseCriteria
+    public class ClientQueryCriteria : BaseFilterCriteria
     {
+        public Guid? CompanyId { get; set; }
         public bool ShowAllByTenant { get; set; }
         public string Name { get; set; }
+        public string Description { get; set; }
     }
 }

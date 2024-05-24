@@ -285,58 +285,17 @@
             </summary>
             <param name="id">Id of the target entity to be deleted.</param>
         </member>
-        <member name="T:Coengineer.Portal.Api.Controllers.ClientsController">
-            <summary>
-            Clients controller class
-            </summary>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ClientsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ClientsController},Coengineer.Portal.ApiClient.IApiClientService)">
-            <summary>
-            Constructor
-            </summary>
-            <param name="mapper">Data mapper</param>
-            <param name="logger">Data logger</param>
-            <param name="apiClientService">API Clients Service</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ClientsController.GetClientsAsync(Coengineer.Portal.Models.ClientsCriteriaDto)">
-            <summary>
-            Get the list of clients
-            </summary>
-            <param name="criteria">Search Criteria</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ClientsController.GetClientAsync(System.Guid)">
-            <summary>
-            Gets the client details by id
-            </summary>
-            <param name="id">Id of the entity to obtain.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ClientsController.CreateClientAsync(Coengineer.Portal.Models.ClientCreateDto)">
-            <summary>
-            Creates the client
-            </summary>
-            <param name="payload">Payload to create the entity.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ClientsController.UpdateClientAsync(System.Guid,Coengineer.Portal.Models.ClientUpdateDto)">
-            <summary>
-            Updates the client by id
-            </summary>
-            <param name="id">Id of the entity to obtain.</param>
-            <param name="payload">Payload to update the entity.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ClientsController.DeleteClientAsync(System.Guid)">
-            <summary>
-            Deletes the client by Id
-            </summary>
-            <param name="id">Id of the entity to delete.</param>
-        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.CompaniesController">
             <summary>
             Company controller class
             </summary>
+            <param name="mapper">Data mapper</param>
+            <param name="logger">Data logger</param>
+            <param name="apiCompanyService">API Company Service</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.CompaniesController},Coengineer.Portal.ApiClient.IApiCompanyService)">
             <summary>
-            Constructor
+            Company controller class
             </summary>
             <param name="mapper">Data mapper</param>
             <param name="logger">Data logger</param>
@@ -359,6 +318,99 @@
             </summary>
             <param name="settingId">Setting ID to update</param>
             <param name="payload">Setting update payload</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.GetCompanySettingGeneralAsync(System.Guid)">
+            <summary>
+            Get company theming general settings
+            </summary>
+            <param name="id">Id of the company.</param>
+            <returns>Company Setting on General</returns>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.PatchCompanySettingGeneralAsync(System.Guid,Coengineer.Portal.Models.CompanySettingGeneralPatchDto)">
+            <summary>
+            Patch company general settings
+            </summary>
+            <param name="id">Id of the company.</param>
+            <param name="payload">Patch payload</param>
+            <returns>Company Id</returns>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.GetCompanySettingThemeAsync(System.Guid)">
+            <summary>
+            Get company theming settings
+            </summary>
+            <param name="id">Id of the company.</param>
+            <returns>Company Setting on Theme</returns>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.PatchCompanySettingThemeAsync(System.Guid,Coengineer.Portal.Models.CompanySettingThemePatchDto)">
+            <summary>
+            Patch company theme settings
+            </summary>
+            <param name="id">Id of the company.</param>
+            <param name="payload">Patch payload</param>
+            <returns>Company Id</returns>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.GetCompanySettingLogoAsync(System.Guid)">
+            <summary>
+            Get the company setting logo
+            </summary>
+            <param name="id">Id of the company.</param>
+            <returns>Attachment data of the company logo</returns>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.UploadCompanySettingLogoAsync(System.Guid,Coengineer.Portal.Models.AttachmentRequestDto)">
+            <summary>
+            Create/Save the company setting logo
+            </summary>
+            <param name="id">Id of the company.</param>
+            <param name="payload">Attachment request payload</param>
+            <returns>Attachment id of the logo uploaded.</returns>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.RemoveCompanySettingLogoAsync(System.Guid)">
+            <summary>
+            Remove the company setting logo
+            </summary>
+            <param name="id">Id of the company.</param>
+            <returns>Attachment id of the logo removed.</returns>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.GetCompanyClientsAsync(System.Guid,Coengineer.Portal.Models.ClientsCriteriaDto)">
+            <summary>
+            Get company clients
+            </summary>
+            <param name="id">Id of the company.</param>
+            <param name="criteria">Search criteria.</param>
+            <returns>List of company clients.</returns>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.GetCompanyClientAsync(System.Guid,System.Guid)">
+            <summary>
+            Get company client by id
+            </summary>
+            <param name="id">Id of the company.</param>
+            <param name="clientId">Id of the client.</param>
+            <returns>Company client details.</returns>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.CreateCompanyClientAsync(System.Guid,Coengineer.Portal.Models.ClientCreateDto)">
+            <summary>
+            Create company client
+            </summary>
+            <param name="id">Id of the company.</param>
+            <param name="payload">Entity create payload.</param>
+            <returns>Id of the created entity.</returns>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.UpdateCompanyClientAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ClientUpdateDto)">
+            <summary>
+            Update company client
+            </summary>
+            <param name="id">Id of the company.</param>
+            <param name="clientId">Id of the entity to be updated.</param>
+            <param name="payload">Entity update payload.</param>
+            <returns>Id of the updated entity.</returns>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.DeleteCompanyClientAsync(System.Guid,System.Guid)">
+            <summary>
+            Delete company client
+            </summary>
+            <param name="id">Id of the company.</param>
+            <param name="clientId">Id of the entity to be deleted.</param>
+            <returns>Id of the deleted entity.</returns>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.DeliveriesController">
             <summary>
@@ -1792,22 +1844,6 @@
             Create/Save the Comapny settings
             </summary>
             <param name="payload">User Settings Reference</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.SettingsController.GetCompanySettingLogoAsync">
-            <summary>
-            Get the company setting logo
-            </summary>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.SettingsController.UploadCompanySettingLogoAsync(Coengineer.Portal.Models.AttachmentRequestDto)">
-            <summary>
-            Create/Save the company setting logo
-            </summary>
-            <param name="payload">Attachment Upload Request</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.SettingsController.RemoveCompanySettingLogoAsync">
-            <summary>
-            Remove the company setting logo
-            </summary>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.TimeoffsController">
             <summary>
