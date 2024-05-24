@@ -11,28 +11,25 @@ using System.Threading.Tasks;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public class ProjectProcurementReportGenerate : ReportGenerateBase<ReportProjectProcurementRequestDto, ReportProjectProcurementResponseDto>, IReportGenerate
+    public class ProjectProcurementReportGenerate(
+        IServiceProvider serviceProvider,
+        ReportDetailsDto reportDetails,
+        ReportGenerateRequestDto reportRequest) : ReportGenerateBase<ReportProjectProcurementRequestDto, ReportProjectProcurementResponseDto>(serviceProvider, reportDetails, reportRequest), IReportGenerate
     {
-        private readonly IApiProcurementService _apiProcurementService;
-        private readonly IApiAttachmentService _apiAttachmentService;
-        private readonly IDocumentOperation _documentTemplate;
-        private readonly ReportGenerateModel _reportModel;
+        private readonly IApiProcurementService _apiProcurementService = serviceProvider.GetService(typeof(IApiProcurementService)) as IApiProcurementService;
+        private readonly IApiAttachmentService _apiAttachmentService = serviceProvider.GetService(typeof(IApiAttachmentService)) as IApiAttachmentService;
+        private readonly IApiCompanyService _apiCompanyService = serviceProvider.GetService(typeof(IApiCompanyService)) as IApiCompanyService;
+        private readonly IDocumentOperation _documentTemplate = serviceProvider.GetService(typeof(IDocumentOperation)) as IDocumentOperation;
+        private readonly IUserContext _userContext = serviceProvider.GetService(typeof(IUserContext)) as IUserContext;
 
-        public ProjectProcurementReportGenerate(
-            IServiceProvider serviceProvider,
-            ReportDetailsDto reportDetails,
-            ReportGenerateRequestDto reportRequest)
-            : base(serviceProvider, reportDetails, reportRequest)
-        {
-            _reportModel = new ReportGenerateModel();
-            _apiProcurementService = serviceProvider.GetService(typeof(IApiProcurementService)) as IApiProcurementService;
-            _apiAttachmentService = serviceProvider.GetService(typeof(IApiAttachmentService)) as IApiAttachmentService;
-            _documentTemplate = serviceProvider.GetService(typeof(IDocumentOperation)) as IDocumentOperation;
-        }
+        private readonly ReportGenerateModel _reportModel = new();
+        private readonly DocumentSettingModel _documentSettings = new();
 
         public async Task BuildHeaderAsync()
         {
+            var themeSettingResponse = await _apiCompanyService.GetCompanySettingThemeAsync(_userContext.CompanyId);
 
+            _documentSettings.NoteBackgroundColor = themeSettingResponse.Data?.InvoiceTemplateColor ?? _documentSettings.NoteBackgroundColor;
         }
 
         public async Task BuildContentAsync()
@@ -125,47 +122,69 @@ namespace Coengineer.Portal.ApiClient
             return [GenerateDataTable(_reportModel.DataRecords as IEnumerable<ReportProjectProcurementResponseDto>)];
         }
 
-        public async Task<string> GetReportGenerateHtml()
+        public async Task<string> GetReportGenerateHtml(bool IsForPreview = false)
         {
 
             var htmlContent = string.Empty;
             using (Stream template = await _documentTemplate.GetHtmlTemplate(EntityType.Procurement))
             using (StreamReader builder = new(template))
             {
-                var procurements = _reportModel.DataRecords.FirstOrDefault() as ReportProjectProcurementResponseDto;
-                var companyLogoData = string.IsNullOrEmpty(procurements.CompanyLogo?.Content) ?
-                    $"<h1> Your Logo here </h1>" :
-                    $"<img id=\"company-logo\" class=\"company-logo\" src=\"data:image/png;base64,{procurements.CompanyLogo.Content}\" alt=\"Company Logo\" />";
-
                 htmlContent = builder.ReadToEnd();
-                htmlContent = htmlContent.Replace("{{company_logo}}", companyLogoData);
-                htmlContent = htmlContent.Replace("{{vendor_name}}", procurements.Vendor?.Name);
-                htmlContent = htmlContent.Replace("{{vendor_supplier_reference}}", procurements.Vendor?.SupplierReference);
-                htmlContent = htmlContent.Replace("{{vendor_street}}", procurements.Vendor?.Address?.Street);
-                htmlContent = htmlContent.Replace("{{vendor_city}}", procurements.Vendor?.Address?.City);
-                htmlContent = htmlContent.Replace("{{vendor_state}}", procurements.Vendor?.Address?.State);
-                htmlContent = htmlContent.Replace("{{vendor_postalCode}}", procurements.Vendor?.Address?.PostalCode);
-                htmlContent = htmlContent.Replace("{{vendor_country}}", procurements.Vendor?.Address?.Country);
-                htmlContent = htmlContent.Replace("{{purchase_order_date}}", procurements.OrderDate.Value.GetDateStringByFormat("{0:dd MMM yyyy}"));
-                htmlContent = htmlContent.Replace("{{delivery_date}}", procurements.DeliveryDate.Value.GetDateStringByFormat("{0:dd MMM yyyy}"));
-                htmlContent = htmlContent.Replace("{{order_no}}", procurements.OrderNo);
-                htmlContent = htmlContent.Replace("{{reference}}", procurements.Description);
-                htmlContent = htmlContent.Replace("{{table_line_items}}", ConvertLineItemsToTable(procurements.LineItems, procurements.Currency.Code));
-                htmlContent = htmlContent.Replace("{{sub_total_amount}}", procurements.SubTotalAmount.ToString("N3"));
-                htmlContent = htmlContent.Replace("{{gst_percent}}", procurements.GSTPercent.ToString("0.##"));
-                htmlContent = htmlContent.Replace("{{total_gst_amount}}", procurements.TotalGSTAmount.ToString("N3"));
-                htmlContent = htmlContent.Replace("{{order_total_amount}}", procurements.OrderTotalAmount.ToString("N3"));
-                htmlContent = htmlContent.Replace("{{currency_code}}", procurements.Currency?.Code);
-                htmlContent = htmlContent.Replace("{{delivery_to_street}}", procurements.Contact?.Address?.Street);
-                htmlContent = htmlContent.Replace("{{delivery_to_city}}", procurements.Contact?.Address?.City);
-                htmlContent = htmlContent.Replace("{{delivery_to_state}}", procurements.Contact?.Address?.State);
-                htmlContent = htmlContent.Replace("{{delivery_to_postalcode}}", procurements.Contact?.Address?.PostalCode);
-                htmlContent = htmlContent.Replace("{{delivery_to_country}}", procurements.Contact?.Address?.Country);
-                htmlContent = htmlContent.Replace("{{delivery_contact_name}}", procurements.Contact?.Name);
-                htmlContent = htmlContent.Replace("{{delivery_contact_number}}", procurements.Contact?.PhoneNumber);
-                htmlContent = htmlContent.Replace("{{delivery_instructions}}", procurements.Contact?.Instruction);
-            }
 
+                // Color Theme Settings
+                htmlContent = htmlContent.Replace("{{td_note_bg_color}}", _documentSettings.NoteBackgroundColor);
+                htmlContent = htmlContent.Replace("{{td_note_txt_color}}", _documentSettings.NoteTextColor);
+
+                if (IsForPreview)
+                {
+                    var attachmentResponse = await _apiAttachmentService.GetAttachmentsAsync(new AttachmentsCriteriaDto()
+                    {
+                        EntityId = _userContext.CompanyId,
+                        EntityType = AttachmentEntityType.CompanyLogo
+                    });
+                    var logo = attachmentResponse.Data?.FirstOrDefault();
+                    var companyLogoData = string.IsNullOrEmpty(logo?.Content) ?
+                        $"<h1> Your Logo here </h1>" :
+                        $"<img id=\"logo\" src=\"data:image/png;base64,{logo.Content}\" alt=\"Company Logo\" />";
+
+                    htmlContent = htmlContent.Replace("{{company_logo}}", companyLogoData);
+                }
+                else
+                {
+                    // Company Logo
+                    var procurements = _reportModel.DataRecords.FirstOrDefault() as ReportProjectProcurementResponseDto;
+                    var companyLogoData = string.IsNullOrEmpty(procurements.CompanyLogo?.Content) ?
+                        $"<h1> Your Logo here </h1>" :
+                        $"<img id=\"company-logo\" class=\"company-logo\" src=\"data:image/png;base64,{procurements.CompanyLogo.Content}\" alt=\"Company Logo\" />";
+
+                    htmlContent = htmlContent.Replace("{{company_logo}}", companyLogoData);
+                    htmlContent = htmlContent.Replace("{{vendor_name}}", procurements.Vendor?.Name);
+                    htmlContent = htmlContent.Replace("{{vendor_supplier_reference}}", procurements.Vendor?.SupplierReference);
+                    htmlContent = htmlContent.Replace("{{vendor_street}}", procurements.Vendor?.Address?.Street);
+                    htmlContent = htmlContent.Replace("{{vendor_city}}", procurements.Vendor?.Address?.City);
+                    htmlContent = htmlContent.Replace("{{vendor_state}}", procurements.Vendor?.Address?.State);
+                    htmlContent = htmlContent.Replace("{{vendor_postalCode}}", procurements.Vendor?.Address?.PostalCode);
+                    htmlContent = htmlContent.Replace("{{vendor_country}}", procurements.Vendor?.Address?.Country);
+                    htmlContent = htmlContent.Replace("{{purchase_order_date}}", procurements.OrderDate.Value.GetDateStringByFormat("{0:dd MMM yyyy}"));
+                    htmlContent = htmlContent.Replace("{{delivery_date}}", procurements.DeliveryDate.Value.GetDateStringByFormat("{0:dd MMM yyyy}"));
+                    htmlContent = htmlContent.Replace("{{order_no}}", procurements.OrderNo);
+                    htmlContent = htmlContent.Replace("{{reference}}", procurements.Description);
+                    htmlContent = htmlContent.Replace("{{table_line_items}}", ConvertLineItemsToTable(procurements.LineItems, procurements.Currency.Code));
+                    htmlContent = htmlContent.Replace("{{sub_total_amount}}", procurements.SubTotalAmount.ToString("N3"));
+                    htmlContent = htmlContent.Replace("{{gst_percent}}", procurements.GSTPercent.ToString("0.##"));
+                    htmlContent = htmlContent.Replace("{{total_gst_amount}}", procurements.TotalGSTAmount.ToString("N3"));
+                    htmlContent = htmlContent.Replace("{{order_total_amount}}", procurements.OrderTotalAmount.ToString("N3"));
+                    htmlContent = htmlContent.Replace("{{currency_code}}", procurements.Currency?.Code);
+                    htmlContent = htmlContent.Replace("{{delivery_to_street}}", procurements.Contact?.Address?.Street);
+                    htmlContent = htmlContent.Replace("{{delivery_to_city}}", procurements.Contact?.Address?.City);
+                    htmlContent = htmlContent.Replace("{{delivery_to_state}}", procurements.Contact?.Address?.State);
+                    htmlContent = htmlContent.Replace("{{delivery_to_postalcode}}", procurements.Contact?.Address?.PostalCode);
+                    htmlContent = htmlContent.Replace("{{delivery_to_country}}", procurements.Contact?.Address?.Country);
+                    htmlContent = htmlContent.Replace("{{delivery_contact_name}}", procurements.Contact?.Name);
+                    htmlContent = htmlContent.Replace("{{delivery_contact_number}}", procurements.Contact?.PhoneNumber);
+                    htmlContent = htmlContent.Replace("{{delivery_instructions}}", procurements.Contact?.Instruction);
+                }
+            }
             return htmlContent;
         }
 

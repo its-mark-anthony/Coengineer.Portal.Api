@@ -1,5 +1,6 @@
-﻿using Coengineer.Portal.Shared;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
+
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -12,5 +13,6 @@ namespace Coengineer.Portal.ApiClient
         Task<FileData> GenerateCsvDocumentAsync();
         Task<FileData> GenerateExcelDocumentAsync();
         Task<FileData> GeneratePdfDocumentAsync();
+        Task<FileData> GeneratePdfDocumentPreviewAsync();
     }
 }

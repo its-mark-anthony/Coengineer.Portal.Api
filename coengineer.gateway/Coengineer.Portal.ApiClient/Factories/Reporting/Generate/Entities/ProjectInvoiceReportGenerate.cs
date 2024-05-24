@@ -11,28 +11,26 @@ using System.Threading.Tasks;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public class ProjectInvoiceReportGenerate : ReportGenerateBase<ReportProjectInvoiceRequestDto, ReportProjectInvoiceResponseDto>, IReportGenerate
+    public class ProjectInvoiceReportGenerate(
+        IServiceProvider serviceProvider,
+        ReportDetailsDto reportDetails,
+        ReportGenerateRequestDto reportRequest) : ReportGenerateBase<ReportProjectInvoiceRequestDto, ReportProjectInvoiceResponseDto>(serviceProvider, reportDetails, reportRequest), IReportGenerate
     {
-        private readonly IApiInvoiceService _apiInvoiceService;
-        private readonly IApiAttachmentService _apiAttachmentService;
-        private readonly IDocumentOperation _documentTemplate;
-        private readonly ReportGenerateModel _reportModel;
+        private readonly IApiInvoiceService _apiInvoiceService = serviceProvider.GetService(typeof(IApiInvoiceService)) as IApiInvoiceService;
+        private readonly IApiAttachmentService _apiAttachmentService = serviceProvider.GetService(typeof(IApiAttachmentService)) as IApiAttachmentService;
+        private readonly IApiCompanyService _apiCompanyService = serviceProvider.GetService(typeof(IApiCompanyService)) as IApiCompanyService;
+        private readonly IDocumentOperation _documentTemplate = serviceProvider.GetService(typeof(IDocumentOperation)) as IDocumentOperation;
+        private readonly IUserContext _userContext = serviceProvider.GetService(typeof(IUserContext)) as IUserContext;
 
-        public ProjectInvoiceReportGenerate(
-            IServiceProvider serviceProvider,
-            ReportDetailsDto reportDetails,
-            ReportGenerateRequestDto reportRequest)
-            : base(serviceProvider, reportDetails, reportRequest)
-        {
-            _reportModel = new ReportGenerateModel();
-            _apiInvoiceService = serviceProvider.GetService(typeof(IApiInvoiceService)) as IApiInvoiceService;
-            _apiAttachmentService = serviceProvider.GetService(typeof(IApiAttachmentService)) as IApiAttachmentService;
-            _documentTemplate = serviceProvider.GetService(typeof(IDocumentOperation)) as IDocumentOperation;
-        }
+        private readonly ReportGenerateModel _reportModel = new ReportGenerateModel();
+        private readonly DocumentSettingModel _documentSettings = new();
 
         public async Task BuildHeaderAsync()
         {
+            var themeSettingResponse = await _apiCompanyService.GetCompanySettingThemeAsync(_userContext.CompanyId);
 
+            _documentSettings.NoteBackgroundColor = themeSettingResponse.Data?.InvoiceTemplateColor ??
+                _documentSettings.NoteBackgroundColor;
         }
 
         public async Task BuildContentAsync()
@@ -89,49 +87,70 @@ namespace Coengineer.Portal.ApiClient
             };
         }
 
-        public async Task<string> GetReportGenerateHtml()
+        public async Task<string> GetReportGenerateHtml(bool IsForPreview = false)
         {
             var htmlContent = string.Empty;
             using (Stream template = await _documentTemplate.GetHtmlTemplate(EntityType.Invoice))
             using (StreamReader builder = new(template))
             {
-                var invoice = _reportModel.DataRecords.FirstOrDefault() as ReportProjectInvoiceResponseDto;
-                var companyLogoData = string.IsNullOrEmpty(invoice.CompanyLogo?.Content) ?
-                    $"<h1> Your Logo here </h1>" :
-                    $"<img id=\"logo\" src=\"data:image/png;base64,{invoice.CompanyLogo.Content}\" alt=\"Company Logo\" />";
-
                 htmlContent = builder.ReadToEnd();
-                htmlContent = htmlContent.Replace("{{company_logo}}", companyLogoData);
-                htmlContent = htmlContent.Replace("{{invoice_date}}", invoice.InvoiceDate?.GetDateStringByFormat("{0:dd MMM yyyy}"));
-                htmlContent = htmlContent.Replace("{{payment_due}}", invoice.PaymentDue?.GetDateStringByFormat("{0:dd MMM yyyy}"));
-                htmlContent = htmlContent.Replace("{{invoice_number}}", invoice.InvoiceNumber);
-                htmlContent = htmlContent.Replace("{{order_reference}}", invoice.OrderReference);
-                htmlContent = htmlContent.Replace("{{table_line_items}}", ConvertLineItemsToTable(invoice.LineItems));
-                htmlContent = htmlContent.Replace("{{sub_total_amount}}", invoice.SubTotalAmount.ToString("#,##0.00"));
-                htmlContent = htmlContent.Replace("{{gst_percent}}", invoice.GstPercent.ToString("0.##"));
-                htmlContent = htmlContent.Replace("{{total_gst_amount}}", invoice.TotalGSTAmount.ToString("#,##0.00"));
-                htmlContent = htmlContent.Replace("{{invoice_total_amount}}", invoice.InvoiceTotalAmount.ToString("#,##0.00"));
 
-                var invoiceTo = $"<p>{invoice.InvoiceTo}</p>";
-                if (invoice.Vendor != null)
+                // Color Theme Settings
+                htmlContent = htmlContent.Replace("{{td_note_bg_color}}", _documentSettings.NoteBackgroundColor);
+                htmlContent = htmlContent.Replace("{{td_note_txt_color}}", _documentSettings.NoteTextColor);
+                if (IsForPreview)
                 {
-                    invoiceTo = $"<span><br />{invoice.Vendor?.Name}</span>" +
-                        $"<span><br />{invoice.Vendor?.Address?.Street}</span>" +
-                        $"<span><br />{invoice.Vendor?.Address?.City} {invoice.Vendor?.Address?.State} </span>" +
-                        $"<span><br />{invoice.Vendor?.Address?.Country} {invoice.Vendor?.Address?.PostalCode}</span>";
-                }
-                htmlContent = htmlContent.Replace("{{invoice_to}}", invoiceTo);
+                    var attachmentResponse = await _apiAttachmentService.GetAttachmentsAsync(new AttachmentsCriteriaDto()
+                    {
+                        EntityId = _userContext.CompanyId,
+                        EntityType = AttachmentEntityType.CompanyLogo
+                    });
+                    var logo = attachmentResponse.Data?.FirstOrDefault();
+                    var companyLogoData = string.IsNullOrEmpty(logo?.Content) ?
+                        $"<h1> Your Logo here </h1>" :
+                        $"<img id=\"logo\" src=\"data:image/png;base64,{logo.Content}\" alt=\"Company Logo\" />";
 
-                var paymentTo = $"{invoice.InvoiceTo}";
-                if (invoice.Vendor != null)
-                {
-                    paymentTo = $"<span>{invoice.Vendor?.Name}</span>" +
-                        $"<span><br />{invoice.Vendor?.Address?.Street} {invoice.Vendor?.Address?.City} {invoice.Vendor?.Address?.State}</span>" +
-                        $"<span><br />{invoice.Vendor?.Address?.Country} {invoice.Vendor?.Address?.PostalCode}</span>";
+                    htmlContent = htmlContent.Replace("{{company_logo}}", companyLogoData);
                 }
-                htmlContent = htmlContent.Replace("{{payment_to}}", paymentTo);
+                else
+                {
+                    // Company Logo
+                    var invoice = _reportModel.DataRecords.FirstOrDefault() as ReportProjectInvoiceResponseDto;
+                    var companyLogoData = string.IsNullOrEmpty(invoice.CompanyLogo?.Content) ?
+                        $"<h1> Your Logo here </h1>" :
+                        $"<img id=\"logo\" src=\"data:image/png;base64,{invoice.CompanyLogo.Content}\" alt=\"Company Logo\" />";
+
+                    htmlContent = htmlContent.Replace("{{company_logo}}", companyLogoData);
+                    htmlContent = htmlContent.Replace("{{invoice_date}}", invoice.InvoiceDate?.GetDateStringByFormat("{0:dd MMM yyyy}"));
+                    htmlContent = htmlContent.Replace("{{payment_due}}", invoice.PaymentDue?.GetDateStringByFormat("{0:dd MMM yyyy}"));
+                    htmlContent = htmlContent.Replace("{{invoice_number}}", invoice.InvoiceNumber);
+                    htmlContent = htmlContent.Replace("{{order_reference}}", invoice.OrderReference);
+                    htmlContent = htmlContent.Replace("{{table_line_items}}", ConvertLineItemsToTable(invoice.LineItems));
+                    htmlContent = htmlContent.Replace("{{sub_total_amount}}", invoice.SubTotalAmount.ToString("#,##0.00"));
+                    htmlContent = htmlContent.Replace("{{gst_percent}}", invoice.GstPercent.ToString("0.##"));
+                    htmlContent = htmlContent.Replace("{{total_gst_amount}}", invoice.TotalGSTAmount.ToString("#,##0.00"));
+                    htmlContent = htmlContent.Replace("{{invoice_total_amount}}", invoice.InvoiceTotalAmount.ToString("#,##0.00"));
+
+                    var invoiceTo = $"<p>{invoice.InvoiceTo}</p>";
+                    if (invoice.Vendor != null)
+                    {
+                        invoiceTo = $"<span><br />{invoice.Vendor?.Name}</span>" +
+                            $"<span><br />{invoice.Vendor?.Address?.Street}</span>" +
+                            $"<span><br />{invoice.Vendor?.Address?.City} {invoice.Vendor?.Address?.State} </span>" +
+                            $"<span><br />{invoice.Vendor?.Address?.Country} {invoice.Vendor?.Address?.PostalCode}</span>";
+                    }
+                    htmlContent = htmlContent.Replace("{{invoice_to}}", invoiceTo);
+
+                    var paymentTo = $"{invoice.InvoiceTo}";
+                    if (invoice.Vendor != null)
+                    {
+                        paymentTo = $"<span>{invoice.Vendor?.Name}</span>" +
+                            $"<span><br />{invoice.Vendor?.Address?.Street} {invoice.Vendor?.Address?.City} {invoice.Vendor?.Address?.State}</span>" +
+                            $"<span><br />{invoice.Vendor?.Address?.Country} {invoice.Vendor?.Address?.PostalCode}</span>";
+                    }
+                    htmlContent = htmlContent.Replace("{{payment_to}}", paymentTo);
+                }
             }
-
             return htmlContent;
         }
 

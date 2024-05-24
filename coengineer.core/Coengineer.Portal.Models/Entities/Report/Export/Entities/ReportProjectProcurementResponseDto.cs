@@ -2,8 +2,6 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 
-using Coengineer.Portal.Shared;
-
 namespace Coengineer.Portal.Models
 {
     public class ReportProjectProcurementResponseDto

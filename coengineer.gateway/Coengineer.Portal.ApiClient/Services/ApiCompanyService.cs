@@ -10,18 +10,19 @@ using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public class ApiCompanyService : ApiClientBase, IApiCompanyService
+    public class ApiCompanyService(
+        HttpClient httpClient,
+        IServiceProvider serviceProvider,
+        IApiClientConfig apiConfig,
+
+        IReportGenerateDirector reportGenerateDirector)
+        : ApiClientBase(
+            apiConfig.AdministrationUrl,
+            ApiConstants.ApiRouteCompanies,
+            httpClient,
+            serviceProvider), IApiCompanyService
     {
-        public ApiCompanyService(
-            HttpClient httpClient,
-            IServiceProvider serviceProvider,
-            IApiClientConfig apiConfig) 
-            : base(apiConfig.AdministrationUrl, 
-                ApiConstants.ApiRouteCompanies, 
-                httpClient, 
-                serviceProvider)
-        {
-        }
+        private readonly IReportGenerateDirector reportGenerateDirector = reportGenerateDirector;
 
         public async Task<Response<List<HolidayDto>>> GetHolidaysAsync(Guid id)
         {
@@ -149,6 +150,43 @@ namespace Coengineer.Portal.ApiClient
             {
                 Logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<AttachmentDto>> GetCompanyThemeDocumentPreviewAsync(Guid id)
+        {
+            try
+            {
+                var reportDetails = new ReportDetailsDto()
+                {
+                    EntityType = EntityType.Invoice,
+                };
+                var reportGenerateRequest = new ReportGenerateRequestDto()
+                {
+                    FilterRequest = default
+                };
+
+                var reportGenerate = ReportGenerateFactory
+                    .InitializeFactories(ServiceProvider, reportDetails, reportGenerateRequest)
+                    .GetReportGenerateFactory();
+
+                reportGenerateDirector.SetReportGenerate(reportGenerate);
+                var procurementPdf = await reportGenerateDirector.GeneratePdfDocumentPreviewAsync();
+
+                return Response<AttachmentDto>.Success(new AttachmentDto()
+                {
+                    EntityId = id,
+                    EntityType = AttachmentEntityType.Invoice,
+                    Content = (procurementPdf.Content != null && procurementPdf.Content.Length > 0) ?
+                        Convert.ToBase64String(procurementPdf.Content) : null,
+                    SavedFileName = procurementPdf.FileName,
+                    FileName = procurementPdf.FileName,
+                });
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<AttachmentDto>(exception.Message);
             }
         }
         #endregion

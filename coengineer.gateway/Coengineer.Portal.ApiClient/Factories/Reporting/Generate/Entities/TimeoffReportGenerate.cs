@@ -93,7 +93,7 @@ namespace Coengineer.Portal.ApiClient
             return timeoffReport;
         }
 
-        public async Task<string> GetReportGenerateHtml()
+        public async Task<string> GetReportGenerateHtml(bool IsForPreview = false)
         {
             return string.Empty;
         }

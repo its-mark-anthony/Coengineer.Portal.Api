@@ -115,7 +115,7 @@ namespace Coengineer.Portal.ApiClient
             });
         }
 
-        public async Task<string> GetReportGenerateHtml()
+        public async Task<string> GetReportGenerateHtml(bool IsForPreview = false)
         {
             return string.Empty;
         }

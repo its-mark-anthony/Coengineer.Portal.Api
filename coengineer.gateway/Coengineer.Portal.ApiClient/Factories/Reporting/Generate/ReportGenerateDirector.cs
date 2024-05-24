@@ -1,4 +1,5 @@
 ﻿using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using System.Threading.Tasks;
 
@@ -81,6 +82,26 @@ namespace Coengineer.Portal.ApiClient
                 Content = reportBytes,
                 FileName = $"{GenerateFileName()}.pdf"
             };
+        }
+
+        public async Task<FileData> GeneratePdfDocumentPreviewAsync()
+        {
+            await _reportGenerate.BuildHeaderAsync();
+
+            var generatedReportHtml = await _reportGenerate.GetReportGenerateHtml(true);
+            if (string.IsNullOrWhiteSpace(generatedReportHtml))
+            {
+                return null;
+            }
+            else
+            {
+                var reportBytes = ExportUtility.ExportPdf(generatedReportHtml);
+                return new FileData()
+                {
+                    Content = reportBytes,
+                    FileName = $"{GenerateFileName()}.pdf"
+                };
+            }
         }
 
         private string GenerateFileName()

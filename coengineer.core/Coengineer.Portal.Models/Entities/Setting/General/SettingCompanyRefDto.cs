@@ -13,6 +13,7 @@ namespace Coengineer.Portal.Models
         public string CompanyName { get; set; }
         public Guid? CurrencyId { get; set; }
         public ThemeType ThemeType { get; set; }
+        public string InvoiceTemplateColor { get; set; }
 
         // Ignore on UI
         public Guid? LogoAttachmentId { get; set; }
@@ -24,6 +25,7 @@ namespace Coengineer.Portal.Models
             TimeHourFormatType = TimeHourFormatType.TwentyFourHour,
             InvoiceUserIds = Array.Empty<Guid>(),
             ThemeType = ThemeType.Light,
+            InvoiceTemplateColor = "#084c5c"
         };
     }
 }

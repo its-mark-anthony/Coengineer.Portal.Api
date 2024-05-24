@@ -259,6 +259,7 @@ namespace Coengineer.Portal.Administration.Domain
                 var generalSetting = new CompanySettingThemeDto
                 {
                     ThemeType = setting.Value.ThemeType,
+                    InvoiceTemplateColor = setting.Value.InvoiceTemplateColor,
                 };
                 return Response<CompanySettingThemeDto>.Success(generalSetting);
             }

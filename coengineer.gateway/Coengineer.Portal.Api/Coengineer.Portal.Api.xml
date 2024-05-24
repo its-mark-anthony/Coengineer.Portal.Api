@@ -349,6 +349,13 @@
             <param name="payload">Patch payload</param>
             <returns>Company Id</returns>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.GetCompanyThemeDocumentPreviewAsync(System.Guid)">
+            <summary>
+            Get company document preview based on theme settings
+            </summary>
+            <param name="id">Id of the company.</param>
+            <returns>Document Preview</returns>
+        </member>
         <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.GetCompanySettingLogoAsync(System.Guid)">
             <summary>
             Get the company setting logo

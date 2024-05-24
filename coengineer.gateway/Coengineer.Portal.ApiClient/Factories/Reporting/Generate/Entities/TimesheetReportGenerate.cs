@@ -125,7 +125,7 @@ namespace Coengineer.Portal.ApiClient
             return timesheetReport;
         }
 
-        public async Task<string> GetReportGenerateHtml()
+        public async Task<string> GetReportGenerateHtml(bool IsForPreview = false)
         {
             return string.Empty;
         }

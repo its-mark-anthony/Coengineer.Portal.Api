@@ -19,7 +19,7 @@ namespace Coengineer.Portal.ApiClient
 
         DataTable GetReportDataTable();
 
-        Task<string> GetReportGenerateHtml();
+        Task<string> GetReportGenerateHtml(bool IsForPreview = false);
 
         IEnumerable<DataTable> GetReportDataTables();
 

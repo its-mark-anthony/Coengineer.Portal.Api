@@ -128,6 +128,18 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.CompanyManage)]
         public async Task<IActionResult> PatchCompanySettingThemeAsync(Guid id, [FromBody] CompanySettingThemePatchDto payload)
             => ApiResponse(await apiCompanyService.PatchCompanySettingThemeAsync(id, payload));
+
+        /// <summary>
+        /// Get company document preview based on theme settings
+        /// </summary>
+        /// <param name="id">Id of the company.</param>
+        /// <returns>Document Preview</returns>
+        [HttpGet]
+        [Route("companies/{id}/theme/preview")]
+        [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.CompanyView)]
+        public async Task<IActionResult> GetCompanyThemeDocumentPreviewAsync(Guid id)
+            => ApiResponse(await apiCompanyService.GetCompanyThemeDocumentPreviewAsync(id));
         #endregion
 
         #region Company Setting Logo

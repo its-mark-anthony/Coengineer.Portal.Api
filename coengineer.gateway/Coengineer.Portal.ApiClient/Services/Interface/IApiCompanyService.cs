@@ -47,6 +47,13 @@ namespace Coengineer.Portal.ApiClient
         /// <param name="payload">Patch payload</param>
         /// <returns>Company Id</returns>
         Task<Response<IdResponseDto>> PatchCompanySettingThemeAsync(Guid id, CompanySettingThemePatchDto payload);
+
+        /// <summary>
+        /// Get company document preview based on theme settings
+        /// </summary>
+        /// <param name="id">Id of the company.</param>
+        /// <returns>Document Preview</returns>
+        Task<Response<AttachmentDto>> GetCompanyThemeDocumentPreviewAsync(Guid id);
         #endregion
 
         #region Company Setting Logo
