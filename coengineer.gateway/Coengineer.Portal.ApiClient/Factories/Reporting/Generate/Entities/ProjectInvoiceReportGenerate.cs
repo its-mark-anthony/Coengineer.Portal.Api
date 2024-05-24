@@ -108,7 +108,7 @@ namespace Coengineer.Portal.ApiClient
                     var logo = attachmentResponse.Data?.FirstOrDefault();
                     var companyLogoData = string.IsNullOrEmpty(logo?.Content) ?
                         $"<h1> Your Logo here </h1>" :
-                        $"<img id=\"logo\" src=\"data:image/png;base64,{logo.Content}\" alt=\"Company Logo\" />";
+                        $"<img id=\"company-logo\" class=\"company-logo\" src=\"data:image/png;base64,{logo.Content}\" alt=\"Company Logo\" />";
 
                     htmlContent = htmlContent.Replace("{{company_logo}}", companyLogoData);
                 }
@@ -118,7 +118,7 @@ namespace Coengineer.Portal.ApiClient
                     var invoice = _reportModel.DataRecords.FirstOrDefault() as ReportProjectInvoiceResponseDto;
                     var companyLogoData = string.IsNullOrEmpty(invoice.CompanyLogo?.Content) ?
                         $"<h1> Your Logo here </h1>" :
-                        $"<img id=\"logo\" src=\"data:image/png;base64,{invoice.CompanyLogo.Content}\" alt=\"Company Logo\" />";
+                        $"<img id=\"company-logo\" class=\"company-logo\" src=\"data:image/png;base64,{invoice.CompanyLogo.Content}\" alt=\"Company Logo\" />";
 
                     htmlContent = htmlContent.Replace("{{company_logo}}", companyLogoData);
                     htmlContent = htmlContent.Replace("{{invoice_date}}", invoice.InvoiceDate?.GetDateStringByFormat("{0:dd MMM yyyy}"));
