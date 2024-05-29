@@ -239,7 +239,7 @@ namespace Coengineer.Portal.Administration.Domain
 
             // Main Status
             // Check if the entity is auto approved
-            if (request.Action == ApprovalAction.Submit &&
+            if (request.Action == ApprovalAction.Submit && options != null &&
                 options.IsAutoApproved.HasValue && options.IsAutoApproved.Value)
                 requestModel.EntityStatus = ApprovalStatus.Approved;
             else
