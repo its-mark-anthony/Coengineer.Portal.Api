@@ -8,5 +8,6 @@ namespace Coengineer.Portal.Shared
         None = 0,
         Forecast = 1,
         Invoiced = 2,
+        PreviousYearForecast = 3,
     }
 }

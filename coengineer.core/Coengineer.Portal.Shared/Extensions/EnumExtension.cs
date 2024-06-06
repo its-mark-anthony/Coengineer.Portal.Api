@@ -1,5 +1,7 @@
 ﻿using System;
+using System.ComponentModel;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 
 namespace Coengineer.Portal.Shared
@@ -49,6 +51,25 @@ namespace Coengineer.Portal.Shared
             }
 
             return stringBuilder.ToString();
+        }
+
+        /// <summary>
+        /// Get the description of the enum value
+        /// </summary>
+        /// <param name="value">Enum value</param>
+        /// <returns>Description of the enum value</returns>
+        public static string GetDescription(this Enum value)
+        {
+            FieldInfo fi = value.GetType().GetField(value.ToString());
+
+            DescriptionAttribute[] attributes = fi.GetCustomAttributes(typeof(DescriptionAttribute), false) as DescriptionAttribute[];
+
+            if (attributes != null && attributes.Any())
+            {
+                return attributes.First().Description;
+            }
+
+            return value.ToFormattedString();
         }
     }
 }

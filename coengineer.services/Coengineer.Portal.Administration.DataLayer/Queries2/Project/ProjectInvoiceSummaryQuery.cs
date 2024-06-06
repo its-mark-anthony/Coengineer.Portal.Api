@@ -59,8 +59,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             return new List<ProjectInvoiceSummaryDto>()
             {
-                new ProjectInvoiceSummaryDto
-                {
+                new() {
                     OriginalContractValue = projects.Sum(p => p.ContractValue) ?? 0M,
                     Variations = projects.Sum(p => p.Variation) ?? 0M,
                     AdjustedContractValue = projects.Sum(p => p.TotalContractValue) ?? 0M,
