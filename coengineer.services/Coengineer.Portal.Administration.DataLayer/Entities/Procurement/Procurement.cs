@@ -31,6 +31,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public Guid? CurrencyId { get; set; }
 
+        public UnitOfMeasurementType? UnitOfMeasurement { get; set; }
+
         public virtual Currency Currency { get; set; }
 
         public virtual ProcurementContact Contact { get; set; }

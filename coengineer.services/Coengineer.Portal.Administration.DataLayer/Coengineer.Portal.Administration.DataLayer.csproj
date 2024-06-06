@@ -147,6 +147,7 @@
     <EmbeddedResource Include="Scripts\Invoice\202405061518_Add-forecast-on-Invoice.sql" />
     <EmbeddedResource Include="Scripts\Project\202405192346_Add-project-procurement-threshold.sql" />
     <EmbeddedResource Include="Scripts\DataCleansing\202405241155_Fix-timesheet-entry-to-latest-project.sql" />
+    <EmbeddedResource Include="Scripts\Procurement\202406022200_Update-procurement-unit-of-measure.sql" />
   </ItemGroup>
 
   <ItemGroup>

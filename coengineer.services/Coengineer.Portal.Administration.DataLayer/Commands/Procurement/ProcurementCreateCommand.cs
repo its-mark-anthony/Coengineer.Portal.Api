@@ -49,6 +49,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                         UserId = userId,
                     }).ToList() : null,
                 CurrencyId = _cmd.CurrencyId,
+                UnitOfMeasurement = _cmd.UnitOfMeasurement,
                 StatusHistories = new List<ProcurementStatusHistory>() {
                     new() { Status = ProcurementStatus.DraftInProgress }},
             };
@@ -170,6 +171,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public string Description { get; set; }
         public IEnumerable<Guid> RequestorUserIds { get; set; }
         public Guid CurrencyId { get; set; }
+        public UnitOfMeasurementType? UnitOfMeasurement { get; set; }
 
         public Guid EntityId { get; set; }
         public EntityType EntityType { get; set; }

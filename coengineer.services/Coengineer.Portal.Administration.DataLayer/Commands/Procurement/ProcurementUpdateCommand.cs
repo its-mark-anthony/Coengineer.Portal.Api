@@ -33,6 +33,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 {
                     UserId = userId,
                 }).ToList() : null;
+            _procurement.UnitOfMeasurement = _cmd.UnitOfMeasurement;
 
             // Procurement Vendor
             _procurement.VendorId = _procurementVendor == null ? Guid.Empty : _procurementVendor.Id;
@@ -130,6 +131,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public string Description { get; set; }
         public IEnumerable<Guid> RequestorUserIds { get; set; }
         public Guid CurrencyId { get; set; }
+        public UnitOfMeasurementType? UnitOfMeasurement { get; set; }
 
         public ProcurementVendorSaveDto ProcurementVendorDetails { get; set; }
         public ProcurementContactSaveDto ProcurementContactDetails { get; set; }

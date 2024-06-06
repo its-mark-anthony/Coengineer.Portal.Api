@@ -177,6 +177,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 RequestorUserIds = !entity.Requestors.IsNullOrEmpty() ?
                     entity.Requestors?.Where(r => r.UserId.HasValue).Select(r => r.UserId.Value) : null,
                 Currency = CurrencyMapping.MapToCurrencyDto(entity.Currency),
+                UnitOfMeasurement = entity.UnitOfMeasurement,
                 ProcurementStatus = entity.StatusHistories.Any() ? entity.StatusHistories
                         .OrderByDescending(history => history.CreatedOn).Take(1)
                         .FirstOrDefault().Status : null,

@@ -32,6 +32,8 @@ namespace Coengineer.Portal.Models
 
         public CurrencyDto Currency { get; set; }
 
+        public UnitOfMeasurementType? UnitOfMeasurement { get; set; }
+
         public IEnumerable<Guid> RequestorUserIds { get; set; }
 
         public ICollection<ProcurementLineItemDto> LineItems { get; set; }

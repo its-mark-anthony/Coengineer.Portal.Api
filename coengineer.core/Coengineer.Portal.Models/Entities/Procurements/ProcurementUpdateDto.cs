@@ -1,4 +1,6 @@
-﻿using FluentValidation;
+﻿using Coengineer.Portal.Shared;
+
+using FluentValidation;
 using System;
 using System.Collections.Generic;
 
@@ -15,6 +17,8 @@ namespace Coengineer.Portal.Models
         public string Description { get; set; }
 
         public Guid CurrencyId { get; set; }
+
+        public UnitOfMeasurementType? UnitOfMeasurement { get; set; }
 
         public IEnumerable<Guid> RequestorUserIds { get; set; }
 
