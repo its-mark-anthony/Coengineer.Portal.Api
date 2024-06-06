@@ -37,6 +37,9 @@ namespace Coengineer.Portal.Administration.Api
     .           ForPath(
                    destination => destination.AddressPostalCode,
                    opt => opt.MapFrom(source => source.Address.PostalCode));
+
+            CreateMap<InvoiceSplitSaveDto, InvoiceSplitCreateCommandModel>(MemberList.Destination);
+            CreateMap<InvoiceSplitItemSaveDto, InvoiceSplitItemCreateCommandModel>(MemberList.Destination);
         }
     }
 }

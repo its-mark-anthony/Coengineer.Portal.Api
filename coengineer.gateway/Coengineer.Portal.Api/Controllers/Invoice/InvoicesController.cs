@@ -314,5 +314,19 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<InvoiceDetailSummaryDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetInvoiceDetailSummaryAsync(Guid id)
             => ApiResponse(await _apiInvoiceService.GetInvoiceDetailSummaryAsync(id));
+
+        /// <summary>
+        /// Splits the invoice and its items
+        /// </summary>
+        /// <param name="id">The id of the entity invoice.</param>
+        /// <param name="payload">Payload to create the entity.</param>
+        [HttpPost]
+        [Route("invoices/{id}/split")]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.InvoiceEdit)]
+        public async Task<IActionResult> SplitInvoiceAsync(Guid id, [FromBody] InvoiceSplitSaveDto payload)
+            => ApiResponse(await _apiInvoiceService.SplitInvoiceAsync(id, payload));
+
     }
 }

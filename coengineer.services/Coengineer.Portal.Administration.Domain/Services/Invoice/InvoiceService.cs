@@ -7,6 +7,7 @@ using Coengineer.Portal.Mailer;
 using Coengineer.Portal.Mailer.Email;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System;
@@ -41,7 +42,8 @@ namespace Coengineer.Portal.Administration.Domain
         IInvoiceLineItemCreateCommand lineItemCreateCommand,
         IInvoiceLineItemUpdateCommand lineItemUpdateCommand,
         IInvoiceLineItemDeleteCommand lineItemDeleteCommand,
-        IInvoiceStatusHistoryCreateCommand statusHistoryCreateCommand)
+        IInvoiceStatusHistoryCreateCommand statusHistoryCreateCommand,
+        IInvoiceSplitCreateCommand invoiceSplitCreateCommand)
                 : EntityServiceBase<AdministrationDbContext>(context, context.UserContext, mapper, logger), IInvoiceService
     {
         private readonly IFeatureOperation featureOperation = featureOperation;
@@ -64,6 +66,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IInvoiceLineItemUpdateCommand _lineItemUpdateCommand = lineItemUpdateCommand;
         private readonly IInvoiceLineItemDeleteCommand _lineItemDeleteCommand = lineItemDeleteCommand;
         private readonly IInvoiceStatusHistoryCreateCommand statusHistoryCreateCommand = statusHistoryCreateCommand;
+        private readonly IInvoiceSplitCreateCommand invoiceSplitCreateCommand = invoiceSplitCreateCommand;
 
         public async Task<Response<List<InvoiceDto>>> GetInvoicesAsync(
             InvoicesCriteriaDto criteria)
@@ -472,7 +475,7 @@ namespace Coengineer.Portal.Administration.Domain
             }
             catch (Exception ex)
             {
-                Logger.LogError(ex, $"Error downloading attachments, InvoiceID:{id}");
+                Logger.LogError(ex, $"Error downloading attachments, InvoiceId:{id}");
                 return Response<AttachmentDto>.BadRequestError(
                     $"Error downloading attachments with id: {id}.");
             }
@@ -520,8 +523,37 @@ namespace Coengineer.Portal.Administration.Domain
             }
             catch (Exception ex)
             {
-                Logger.LogError(ex, $"Error on obtaining invoice threshold, ProcurementId:{id}");
+                Logger.LogError(ex, $"Error on obtaining invoice threshold, InvoiceId:{id}");
                 return Response<EntityThresholdDto>.BadRequestError(
+                    $"Error on obtaining invoice threshold with id: {id}.");
+            }
+        }
+
+        /// <inheritdoc/>
+        public async Task<Response<IdResponseDto>> SplitInvoiceAsync(Guid id, InvoiceSplitSaveDto payload)
+        {
+            try
+            {
+                var createModel = Mapper.Map<InvoiceSplitCreateCommandModel>(payload);
+                createModel.InvoiceId = id;
+
+                await invoiceSplitCreateCommand.ExecuteAsync(createModel);
+                var result = invoiceSplitCreateCommand.GetResult();
+
+                // Dispatch Draft Approval History
+                await _approvalService.DispatchApprovalActionAsync(
+                    ApprovalActionRequestDto.CreateDraftRequest(
+                        UserContext.UserId,
+                        result.Id,
+                        result.EntityId,
+                        EntityType.Invoice));
+
+                return Response<IdResponseDto>.Success(new IdResponseDto { Id = result.Id });
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, $"Error on splitting invoice, InvoiceId:{id}");
+                return Response<IdResponseDto>.BadRequestError(
                     $"Error on obtaining invoice threshold with id: {id}.");
             }
         }

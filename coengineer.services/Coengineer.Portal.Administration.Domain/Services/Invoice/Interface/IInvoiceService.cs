@@ -59,5 +59,12 @@ namespace Coengineer.Portal.Administration.Domain
         Task<Response<InvoiceDetailSummaryDto>> GetInvoiceDetailSummaryAsync(Guid id);
 
         Task<Response<EntityThresholdDto>> CheckInvoiceThresholdAsync(Guid id);
+
+        /// <summary>
+        /// Splits the invoice and its items
+        /// </summary>
+        /// <param name="id">The id of the entity invoice.</param>
+        /// <param name="payload">Payload to create the entity.</param>
+        Task<Response<IdResponseDto>> SplitInvoiceAsync(Guid id, InvoiceSplitSaveDto payload);
     }
 }

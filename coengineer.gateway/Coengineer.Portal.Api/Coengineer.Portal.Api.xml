@@ -990,6 +990,13 @@
             </summary>
             <param name="id">The id of the entity invoice.</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.InvoicesController.SplitInvoiceAsync(System.Guid,Coengineer.Portal.Models.InvoiceSplitSaveDto)">
+            <summary>
+            Splits the invoice and its items
+            </summary>
+            <param name="id">The id of the entity invoice.</param>
+            <param name="payload">Payload to create the entity.</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.JobsController">
             <summary>
             Jobs controller class
