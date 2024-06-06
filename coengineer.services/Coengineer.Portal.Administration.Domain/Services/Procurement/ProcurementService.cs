@@ -105,6 +105,7 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 var listCriteria = Mapper.Map<ProcurementListCriteria>(criteria);
                 var procurements = await _listQuery
+                    .SetSorting(criteria.Sorting)
                     .GetQuery(listCriteria)
                     .ToListAsync();
                 var totalCount = _listQuery.GetTotalCount();

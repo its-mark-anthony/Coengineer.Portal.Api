@@ -75,6 +75,7 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 var listingCriteria = Mapper.Map<InvoiceListCriteria>(criteria);
                 var invoices = await _invoicelistQuery
+                    .SetSorting(criteria.Sorting)
                     .GetQuery(listingCriteria)
                     .ToListAsync();
                 var totalCount = _invoicelistQuery.GetTotalCount();

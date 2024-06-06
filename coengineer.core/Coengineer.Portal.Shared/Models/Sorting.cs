@@ -1,6 +1,6 @@
 ﻿namespace Coengineer.Portal.Shared
 {
-    public class Sorting
+    public class Sorting : ISorting
     {
         public string SortBy { get; set; }
 

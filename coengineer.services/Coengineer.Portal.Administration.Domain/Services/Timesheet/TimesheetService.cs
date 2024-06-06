@@ -63,7 +63,10 @@ namespace Coengineer.Portal.Administration.Domain
                 var listCriteria = Mapper.Map<TimesheetCriteria>(criteria);
                 listCriteria.UserId = UserContext.UserId;
 
-                var timesheet = await _query.GetQuery(listCriteria).ToListAsync();
+                var timesheet = await _query
+                    .SetSorting(criteria.Sorting)
+                    .GetQuery(listCriteria)
+                    .ToListAsync();
                 var totalCount = _query.GetTotalCount();
 
                 return Response<List<TimesheetDto>>.Success(timesheet, totalCount);
@@ -82,7 +85,10 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var listCriteria = Mapper.Map<TimesheetCriteria>(criteria);
-                var timesheet = await _query.GetQuery(listCriteria).ToListAsync();
+                var timesheet = await _query
+                    .SetSorting(criteria.Sorting)
+                    .GetQuery(listCriteria)
+                    .ToListAsync();
                 var totalCount = _query.GetTotalCount();
 
                 return Response<List<TimesheetDto>>.Success(timesheet, totalCount);

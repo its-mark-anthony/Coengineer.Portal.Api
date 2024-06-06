@@ -128,6 +128,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             }
 
             return query
+                .ApplySorting(_criteria.Sorting)
                 .Select(project => ProjectMapping.MapToProjectDetailsDto(
                     project,
                     clients,

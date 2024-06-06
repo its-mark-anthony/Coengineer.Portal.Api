@@ -52,7 +52,10 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var listCriteria = Mapper.Map<TimeoffListCriteria>(criteria);
-                var timeoffs = await _timeoffQuery.GetQuery(listCriteria).ToListAsync();
+                var timeoffs = await _timeoffQuery
+                    .SetSorting(criteria.Sorting)
+                    .GetQuery(listCriteria)
+                    .ToListAsync();
                 var totalCount = _timeoffQuery.GetTotalCount();
 
                 return Response<List<TimeoffDto>>.Success(timeoffs, totalCount);
@@ -99,8 +102,9 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 var listCriteria = Mapper.Map<TimeoffRangeListCriteria>(criteria);
                 var timeoffRanges = _rangeListQuery
-                .GetQuery(listCriteria)
-                .ToList();
+                    .SetSorting(criteria.Sorting)
+                    .GetQuery(listCriteria)
+                    .ToList();
                 var totalCount = _rangeListQuery.GetTotalCount();
 
                 return Response<List<TimeoffRangeDto>>.Success(timeoffRanges, totalCount);

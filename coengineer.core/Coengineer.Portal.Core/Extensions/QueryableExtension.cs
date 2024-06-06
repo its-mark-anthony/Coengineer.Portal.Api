@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
@@ -567,6 +568,64 @@ namespace Coengineer.Portal.Core
                 .ThenInclude(thenClause1)
                 .ThenInclude(thenClause2)
                 .ThenInclude(thenClause3);
+        }
+
+        /// <summary>
+        /// Sorts the queryable records in ascending order.
+        /// </summary>
+        /// <typeparam name="TEntity">The type of the entity.</typeparam>
+        /// <param name="query">The queryable item to be sorted.</param>
+        /// <param name="propertyName">The property name to be used.</param>
+        /// <param name="comparer">The comparare function.</param>
+        /// <returns>Sorted queryable records.</returns>
+        public static IOrderedQueryable<TEntity> OrderBy<TEntity>(this IQueryable<TEntity> query,
+            string propertyName, IComparer<object> comparer = null)
+        {
+            return ExpressionConvert.ToOrderedQueryable(query, "OrderBy", propertyName, comparer);
+        }
+
+        /// <summary>
+        /// Sorts the queryable records in descending order.
+        /// </summary>
+        /// <typeparam name="TEntity">The type of the entity.</typeparam>
+        /// <param name="query">The queryable item to be sorted.</param>
+        /// <param name="propertyName">The property name to be used.</param>
+        /// <param name="comparer">The comparare function.</param>
+        /// <returns>Sorted queryable records.</returns>
+        public static IOrderedQueryable<TEntity> OrderByDescending<TEntity>(this IQueryable<TEntity> query,
+            string propertyName, IComparer<object> comparer = null)
+        {
+            return ExpressionConvert.ToOrderedQueryable(query, "OrderByDescending", propertyName, comparer);
+        }
+
+        /// <summary>
+        /// Applies the sorting for the query
+        /// </summary>
+        /// <typeparam name="TEntity">Entity type</typeparam>
+        /// <param name="query">Existing Query Parameters</param>
+        /// <param name="sorting">Sorting reference to be applied</param>
+        /// <returns>Sorted data records</returns>
+        public static IQueryable<TEntity> ApplySorting<TEntity>(this IQueryable<TEntity> query, ISorting sorting)
+        {
+            if (Equals(sorting, null)) return query;
+
+            var propertyInfo = TypeDescriptor.GetProperties(typeof(TEntity)).Find(sorting.SortBy.ToPascalCase(), true);
+            if (propertyInfo == null)
+            {
+                return query;
+            }
+
+            var sortDirection = string.IsNullOrWhiteSpace(sorting.Direction) ?
+                "asc" : sorting.Direction.ToString().ToLowerInvariant();
+            if (sortDirection == "asc" || sortDirection == "ascending")
+            {
+                return query.OrderBy(propertyInfo.Name);
+            }
+            else if (sortDirection == "desc" || sortDirection == "descending")
+            {
+                return query.OrderByDescending(propertyInfo.Name);
+            }
+            return query;
         }
     }
 }

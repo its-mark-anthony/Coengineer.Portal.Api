@@ -24,6 +24,8 @@ namespace Coengineer.Portal.Core
 
         IDbQuery2<TEntity, TCriteria> SkipCount();
 
+        IDbQuery2<TEntity, TCriteria> SetSorting(ISorting sorting);
+
         int GetTotalCount();
     }
 
@@ -40,6 +42,7 @@ namespace Coengineer.Portal.Core
         private int _total;
         private bool _skipPagination;
         private bool _skipCount;
+        private ISorting _sortingRef;
 
         public DbQueryBase2(IDbContext dbContext)
         {
@@ -76,14 +79,20 @@ namespace Coengineer.Portal.Core
 
             var hasFilteringCriteria = criteria.GetType()
                 .IsAssignableTo(typeof(BaseFilterCriteria));
-            if (hasFilteringCriteria && !_skipPagination)
-            {
-                _total = query.Count();
-                return query.ApplyPaging((criteria as BaseFilterCriteria).Paging);
-            }
 
             if (!_skipCount)
                 _total = query.Count();
+
+            if (hasFilteringCriteria && !_skipPagination)
+            {
+                query = query.ApplyPaging((criteria as BaseFilterCriteria).Paging);
+            }
+
+            // Apply the sorting once its added
+            if (_sortingRef != null)
+            {
+                query = query.ApplySorting(_sortingRef);
+            }
 
             return query;
         }
@@ -113,6 +122,12 @@ namespace Coengineer.Portal.Core
         public IDbQuery2<TEntity, TCriteria> SkipCount()
         {
             _skipCount = true;
+            return this;
+        }
+
+        public virtual IDbQuery2<TEntity, TCriteria> SetSorting(ISorting sorting)
+        {
+            _sortingRef = sorting;
             return this;
         }
 
