@@ -39,7 +39,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                             .ThenInclude(lineItems => lineItems.ApprovalHistories)
                 // Filter by Tenant and Company
                 .Where(p => p.TenantId == UserContext.TenantId && p.CompanyId == UserContext.CompanyId)
-                .Where(p => p.Status == ProjectStatus.Open);
+                .Where(p => p.Status != ProjectStatus.Closed);
 
             var filteredProjects = _criteria.ProjectIds ?? new List<Guid>();
             if (_criteria.ShowFavoriteProjectsData.HasValue &&
