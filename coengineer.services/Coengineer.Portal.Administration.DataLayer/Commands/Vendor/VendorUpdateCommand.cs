@@ -80,13 +80,20 @@ namespace Coengineer.Portal.Administration.DataLayer
                 return false;
             }
 
-            var vendorExists = context.Vendors.AsNoTracking()
-                .Any(v => v.Name == _cmd.Name && v.Id != _updateEntityRef.Id);
-            if (vendorExists)
+            // Check when vendor to create is set to active
+            if (_cmd.IsActive)
             {
-                _errorMessages.Add($"Vendor Name: {_cmd.Name}," +
-                    $" already exist. Please set a different vendor name.");
-                return false;
+                // Check existing active vendor with same name
+                var vendorExists = context.Vendors.AsNoTracking()
+                    .Any(v => v.IsActive &&
+                        v.Name == _cmd.Name &&
+                        v.Id != _updateEntityRef.Id);
+                if (vendorExists)
+                {
+                    _errorMessages.Add($"An active Vendor Name: {_cmd.Name}," +
+                        $" already exist. Please set a different vendor name.");
+                    return false;
+                }
             }
 
             return true;

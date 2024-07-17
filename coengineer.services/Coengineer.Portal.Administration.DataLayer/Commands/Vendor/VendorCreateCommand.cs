@@ -56,13 +56,18 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var context = (DbContext as AdministrationDbContext);
 
-            var vendorExists = context.Vendors.AsNoTracking()
-                .Any(v => v.Name == _cmd.Name);
-            if (vendorExists)
+            // Check when vendor to create is active
+            if (_cmd.IsActive)
             {
-                _errorMessages.Add($"Vendor Name: {_cmd.Name}," +
-                    $" already exist. Please set a different vendor name.");
-                return false;
+                // Check existing active vendor with same name
+                var vendorExists = context.Vendors.AsNoTracking()
+                    .Any(v => v.IsActive && v.Name == _cmd.Name);
+                if (vendorExists)
+                {
+                    _errorMessages.Add($"An active Vendor Name: {_cmd.Name}," +
+                        $" already exist. Please set a different vendor name.");
+                    return false;
+                }
             }
 
             return true;
