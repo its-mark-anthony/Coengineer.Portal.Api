@@ -14,18 +14,33 @@ service:
   clusterPort: 80 # Expose port from kubernetes cluster. The ingress will be seeing this
   containerPort: 8080 # Target container port or image port. See reference/pod.md on how to check the listening port of pod
 
+# ingress:
+#   enabled: true
+#   annotations:
+#     kubernetes.io/ingress.class: "nginx"
+#     ingress.kubernetes.io/ssl-redirect: "true"
+#     ingress.kubernetes.io/force-ssl-redirect: "true"
+#     nginx.ingress.kubernetes.io/proxy-body-size: 16m
+#   host: admin-api.dev.coengineer.com.au
+#   hostPath: /
+#   tls:
+#     enabled: true
+#     secretName: coengineer-tls-secret # Make sure the TLS Certificate is created prior to installing the info
+
 ingress:
   enabled: true
   annotations:
-    kubernetes.io/ingress.class: "nginx"
-    ingress.kubernetes.io/ssl-redirect: "true"
-    ingress.kubernetes.io/force-ssl-redirect: "true"
+    cert-manager.io/cluster-issuer: "letsencrypt-issuer"  # Make sure the issuer is installed
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/proxy-body-size: 16m
+  ingressClassName: nginx
   host: admin-api.dev.coengineer.com.au
   hostPath: /
   tls:
     enabled: true
-    secretName: coengineer-tls-secret # Make sure the TLS Certificate is created prior to installing the info
+    secretName: letsencrypt-tls # Make sure the TLS Certificate is created prior to installing the info
 
 configmap:
   environment: "Development" # Lets leave it as production foreach environment, if you need it, adjust it
