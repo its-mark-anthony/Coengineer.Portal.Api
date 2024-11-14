@@ -12,6 +12,8 @@ namespace Coengineer.Portal.Models
 
         public BudgetType? Type { get; set; }
 
+        public bool? IncludeComputation { get; set; }
+
         [JsonIgnore]
         public Guid? ProjectId { get; set; }
 

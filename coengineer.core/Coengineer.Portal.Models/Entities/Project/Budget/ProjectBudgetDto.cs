@@ -81,6 +81,8 @@ namespace Coengineer.Portal.Models
 
         // Material: Cost to Complete
         // Labor: Hours to Complete
+        // TODO: the formula for this should be Budget Cost - Actual Cost
+        // Check this Project Material Budget TT-22040
         public decimal TotalValueToComplete => IsParent ? Budgets?.Sum(budget => budget.TotalValueToComplete) ?? 0M : Value - ActualValue;
 
         public int GrossProfitPercentage => (TotalSellToDate != 0M) ? (int)(TotalCostToDate / TotalSellToDate * 100) : 0;

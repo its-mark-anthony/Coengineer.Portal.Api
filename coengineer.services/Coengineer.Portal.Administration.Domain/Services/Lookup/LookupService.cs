@@ -157,7 +157,7 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var budgets = await projectBudgetQuery
-                    .GetQuery(new ProjectBudgetListCriteria() { ProjectId = projectId })
+                    .GetQuery(new() { ProjectId = projectId, IncludeComputation = false})
                     .ToListAsync();
                 var totalCount = projectBudgetQuery.GetTotalCount();
 

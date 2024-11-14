@@ -44,6 +44,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         public async Task<IActionResult> GetBudgetsAsync(Guid projectId, [FromQuery] ProjectBudgetCriteriaDto criteria)
         {
             criteria.ProjectId = projectId;
+            criteria.IncludeComputation ??= true;   // Default to true
             var response = await budgetService.GetBudgetsAsync(criteria);
             return Ok(response);
         }

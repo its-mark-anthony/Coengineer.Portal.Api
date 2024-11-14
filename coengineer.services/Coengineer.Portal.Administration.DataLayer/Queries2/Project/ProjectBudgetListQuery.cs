@@ -9,36 +9,23 @@ namespace Coengineer.Portal.Administration.DataLayer
 {
     public interface IProjectBudgetListQuery :
         IDbQuery2<ProjectBudget, ProjectBudgetListCriteria>
-    { }
+    {
+    }
 
-    public class ProjectBudgetListQuery :
-        DbQueryBase2<ProjectBudget, ProjectBudgetListCriteria>,
+    public class ProjectBudgetListQuery(AdministrationDbContext dbContext) :
+        DbQueryBase2<ProjectBudget, ProjectBudgetListCriteria>(dbContext),
         IProjectBudgetListQuery
     {
-        public ProjectBudgetListQuery(AdministrationDbContext dbContext)
-            : base(dbContext)
-        { }
-
         protected override IQueryable<ProjectBudget> BuildQuery()
         {
             var context = (DbContext as AdministrationDbContext);
 
-            var projectIds = context.Projects.AsNoTracking()
+            var projectIds = context!.Projects.AsNoTracking()
                 .Where(p => p.TenantId == UserContext.TenantId)
                 .Select(p => p.Id);
 
             var query = context.ProjectBudgets.AsNoTracking()
                 .Include(budget => budget.ParentBudget)
-                .Include(budget => budget.Task)
-                    .ThenInclude(task => task.ParentTask)
-                .Include(budget => budget.Task)
-                    .ThenInclude(task => task.TimesheetEntries)
-                        .ThenInclude(entry => entry.TimesheetDaily)
-                            .ThenInclude(daily => daily.Timesheet)
-                                .ThenInclude(lineItems => lineItems.ApprovalHistories)
-                .Include(budget => budget.ProcurementItems)
-                    .ThenInclude(lineItems => lineItems.Procurement)
-                        .ThenInclude(lineItems => lineItems.ApprovalHistories)
                 .Where(budget => projectIds.Contains(budget.ProjectId))
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     budget => budget.Id.Equals(_criteria.Id.Value))
@@ -50,6 +37,21 @@ namespace Coengineer.Portal.Administration.DataLayer
                     budget => budget.Code.Equals(_criteria.Code))
                 .ConditionalWhere(() => _criteria.Type.HasValue,
                     budget => budget.Type.Equals(_criteria.Type.Value));
+
+            if (_criteria.IncludeComputation.GetValueOrDefault())
+            {
+                query = query
+                    .Include(budget => budget.Task)
+                    .ThenInclude(task => task.ParentTask)
+                    .Include(budget => budget.Task)
+                    .ThenInclude(task => task.TimesheetEntries)
+                    .ThenInclude(entry => entry.TimesheetDaily)
+                    .ThenInclude(daily => daily.Timesheet)
+                    .ThenInclude(lineItems => lineItems.ApprovalHistories)
+                    .Include(budget => budget.ProcurementItems)
+                    .ThenInclude(lineItems => lineItems.Procurement)
+                    .ThenInclude(lineItems => lineItems.ApprovalHistories);
+            }
 
             return query.Select(pb => new ProjectBudget
             {
@@ -82,5 +84,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public BudgetType? Type { get; set; }
         public Guid? ProjectId { get; set; }
         public Guid? BudgetId { get; set; }
+
+        public bool? IncludeComputation { get; set; } = true;
     }
 }
