@@ -54,7 +54,7 @@ jobs:
         dotnet publish coengineer.services/Coengineer.Portal.Administration.Api/Coengineer.Portal.Administration.Api.csproj -c release -o $(pwd)/out/admin
 
     - name: Upload artifacts
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
         name: api_workspace
         path: out
