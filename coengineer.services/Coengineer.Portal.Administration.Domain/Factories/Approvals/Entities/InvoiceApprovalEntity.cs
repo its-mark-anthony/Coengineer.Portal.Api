@@ -1,8 +1,9 @@
-﻿using Coengineer.Portal.Models;
-using Coengineer.Portal.Shared;
-using System;
+﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.Domain
 {
@@ -15,12 +16,18 @@ namespace Coengineer.Portal.Administration.Domain
             _invoiceService = invoiceService;
         }
 
-        public async Task<IEnumerable<TEntity>> GetEntitiesAsync<TEntity>(IList<Guid> entityIds)
+        public async Task<IEnumerable<TEntity>> GetEntitiesAsync<TEntity>(IList<Guid> entityIds, bool showApprovalHistory = true)
             where TEntity : EntityBaseDto
         {
-            var entityRequest = new InvoicesCriteriaDto() { Ids = new List<Guid>(entityIds) };
-            var searchResults = await _invoiceService.GetInvoicesAsync(entityRequest);
-            return searchResults?.Data as IEnumerable<TEntity>;
+            var entityRequest = new InvoicesCriteriaDto() { Ids = [.. entityIds] };
+            if (showApprovalHistory) {
+                var searchData = await _invoiceService.GetInvoicesAsync(entityRequest);
+                return searchData?.Data as IEnumerable<TEntity>;
+            }
+
+            // Of course by default, we want to only dipslay the needed items
+            var summaryRecords = await _invoiceService.GetInvoiceByIdsAsync(entityIds.ToList());
+            return summaryRecords?.Data as IEnumerable<TEntity>;
         }
 
         public async Task<bool> ValidateEntryAsync(Guid entityId)

@@ -1,10 +1,10 @@
-﻿using Coengineer.Portal.Core;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -133,7 +133,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .Any(approvalItem => approvalItem.Approver.UserId == UserContext.UserId))
                 .AsEnumerable();
 
-            var lineItems = query.SelectMany(procurement => 
+            var lineItems = query.SelectMany(procurement =>
                 procurement.LineItems.Select(item => item.ItemId))
                 .ToList();
 
@@ -146,7 +146,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     Name = budget.Name,
                 }).ToList();
 
-            var taxPercentage = GetTaxPercentage();
+            var taxPercentage = GetTaxPercentage(context, UserContext);
             var summary = query
                 .OrderByDescending(entity => entity.OrderDate)
                 .Select(entity => MapToProcurementDto(entity, taxPercentage,
@@ -255,11 +255,10 @@ namespace Coengineer.Portal.Administration.DataLayer
             };
         }
 
-        private decimal GetTaxPercentage()
+        public static decimal GetTaxPercentage(AdministrationDbContext context, IUserContext userContext)
         {
             var taxPercent = 0M;
             string taxPercentage = string.Empty;
-            var context = (DbContext as AdministrationDbContext);
             var coreSettingsCategories = context.CoreSettingCategories
                 .Include(categories => categories.CoreSettings)
                 .Where(categories => categories.EntityType == EntityType.Company)
@@ -276,12 +275,12 @@ namespace Coengineer.Portal.Administration.DataLayer
             }
 
             taxPercentage = context.UserSettings
-                    .SingleOrDefault(settings => settings.UserId == UserContext.UserId &&
+                    .SingleOrDefault(settings => settings.UserId == userContext.UserId &&
                         settings.CoreSettingId.Equals(coreSetting.Id))?.Value;
 
             if (string.IsNullOrWhiteSpace(taxPercentage))
                 taxPercentage = context.CompanySettings
-                        .SingleOrDefault(settings => settings.CompanyId == UserContext.CompanyId &&
+                        .SingleOrDefault(settings => settings.CompanyId == userContext.CompanyId &&
                             settings.CoreSettingId.Equals(coreSetting.Id))?.Value;
 
             if (string.IsNullOrWhiteSpace(taxPercentage))
@@ -314,7 +313,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public bool IncludeDetails { get; set; }
 
-        public IEnumerable<ProcurementStatus> ProcurementStatuses { get; set; } 
+        public IEnumerable<ProcurementStatus> ProcurementStatuses { get; set; }
 
         public DateOnlyRange Period { get; set; }
     }

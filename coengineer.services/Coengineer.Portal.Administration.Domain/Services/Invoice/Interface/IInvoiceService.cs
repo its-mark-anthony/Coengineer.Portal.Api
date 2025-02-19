@@ -1,16 +1,16 @@
-﻿using Coengineer.Portal.Core;
-using Coengineer.Portal.Models;
-using Coengineer.Portal.Shared;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.Domain
 {
     public interface IInvoiceService : IEntityServiceBase
     {
-        Task<Response<List<InvoiceDto>>> GetInvoicesAsync(
-            InvoicesCriteriaDto criteria);
+        Task<Response<List<InvoiceDto>>> GetInvoicesAsync(InvoicesCriteriaDto criteria);
+        Task<Response<List<InvoiceDetailSummaryDto>>> GetInvoiceByIdsAsync(List<Guid> ids);
 
         Task<Response<InvoiceDto>> GetInvoiceAsync(Guid id, bool downloadAttachment = true);
 
@@ -48,7 +48,7 @@ namespace Coengineer.Portal.Administration.Domain
             InvoiceLineItemSaveDto payload);
 
         Task<Response<IdResponseDto>> PatchInvoiceLineItemAsync(
-            Guid invoiceId, 
+            Guid invoiceId,
             Guid lineItemId,
             InvoiceLineItemPatchDto payload);
 
