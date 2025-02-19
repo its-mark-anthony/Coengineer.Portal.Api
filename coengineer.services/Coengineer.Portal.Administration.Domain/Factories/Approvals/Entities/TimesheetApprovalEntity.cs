@@ -1,9 +1,9 @@
-﻿using Coengineer.Portal.Models;
-using Coengineer.Portal.Shared;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.Domain
 {
@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Administration.Domain
             _timesheetService = timesheetService;
         }
 
-        public async Task<IEnumerable<TEntity>> GetEntitiesAsync<TEntity>(IList<Guid> entityIds)
+        public async Task<IEnumerable<TEntity>> GetEntitiesAsync<TEntity>(IList<Guid> entityIds, bool showApprovalHistory = true)
             where TEntity : EntityBaseDto
         {
             var entityRequest = new TimesheetsCriteriaDto { Ids = new List<Guid>(entityIds), ShowAllByTenant = true };

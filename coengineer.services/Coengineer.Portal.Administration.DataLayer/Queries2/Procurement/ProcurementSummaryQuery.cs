@@ -1,8 +1,8 @@
-﻿using Coengineer.Portal.Core;
+﻿using System;
+using System.Linq;
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Linq;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -17,30 +17,34 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         protected override IQueryable<ProcurementDetailSummaryDto> BuildQuery()
         {
-            var context = (DbContext as AdministrationDbContext);
+            var context = DbContext as AdministrationDbContext;
 
             var query = context.Procurements.AsNoTracking()
-                .Include(procurement => procurement.Project)
                 .Include(procurement => procurement.LineItems)
-                .Include(procurement => procurement.ApprovalHistories)
-                    .ThenInclude(history => history.ApprovalStatuses)
-                .Include(procurement => procurement.EntityModuleApprovalPaths)
-                    .ThenInclude(module => module.ApprovalPath)
-                        .ThenInclude(path => path.ApprovalPathItems)
-                            .ThenInclude(item => item.ApprovalPathItemStatuses)
-                .Include(procurement => procurement.Attachments)
-                .Include(procurement => procurement.Vendor)
-                .Include(procurement => procurement.Currency)
-                .Include(procurement => procurement.Requestors)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     invoice => invoice.Id.Equals(_criteria.Id))
                 .ConditionalWhere(() => _criteria.ProcurementId.HasValue,
                     invoice => invoice.Id.Equals(_criteria.ProcurementId.Value));
 
+            var companyTax = ProcurementListQuery.GetTaxPercentage(context, UserContext);
+
             return query
-                .Select(entity => new ProcurementDetailSummaryDto()
+                .Select(procurement => new ProcurementDetailSummaryDto()
                 {
-                    TotalAmount = entity.LineItems.Sum(item => item.UnitPrice * item.Quantity)
+                    OrderNo = procurement.OrderNo,
+                    OrderDate = procurement.OrderDate,
+                    DeliveryDate = procurement.DeliveryDate,
+                    Description = procurement.Description,
+                    TotalAmount = procurement.LineItems.Sum(item => item.UnitPrice * item.Quantity) +
+                        (procurement.IsApplyGst ? (companyTax / 100 * procurement.LineItems.Sum(item => item.UnitPrice * item.Quantity)) : 0.0M),
+
+                    ApprovalStatus = procurement.ApprovalStatus,
+                    ApprovalProcessor = new ApprovalProcessorDto()
+                    {
+                        IsPendingOnOthers = false,
+                        IsUserView = false,
+                        IsUnderMyApproval = true
+                    }
                 });
         }
     }
