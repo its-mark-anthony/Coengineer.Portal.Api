@@ -1,4 +1,8 @@
-﻿using AutoMapper;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
@@ -8,10 +12,6 @@ using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using NodaTime;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.Domain
 {
@@ -428,13 +428,17 @@ namespace Coengineer.Portal.Administration.Domain
                 ?.GroupBy(entity => entity.EntityType)
                 ?.ToList();
 
+            // TODO: Needs to update because it's taking much time than usual.
+
             entityRecordGroups?.ForEach(group =>
             {
                 var entityRecordIds = group.Select(entity => entity.EntityId).ToList();
                 var approvalFactory = ApprovalEntityCreator
                     .InitializeFactories(_serviceProvider)
                     .GetApprovalEntity(group.Key);
-                var obtainedRecords = approvalFactory.GetEntitiesAsync<EntityBaseDto>(entityRecordIds).Result;
+                var obtainedRecords = approvalFactory
+                    .GetEntitiesAsync<EntityBaseDto>(entityRecordIds, request.Criteria.IncludeOthersApproval)
+                    .Result;
                 approvalResources.AddRange(obtainedRecords);
             });
 
@@ -614,7 +618,7 @@ namespace Coengineer.Portal.Administration.Domain
             }
             return approvalState;
         }
-        
+
         private async Task<UserDto> GetUserAsync(Guid? userId, string email)
         {
             try
@@ -646,7 +650,7 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 var userResult = await Task.Run(() => _approverListQuery
                     .GetQuery(new ApprovalListCriteria() { UserId = userId }).FirstOrDefault());
-                if (userResult != null) 
+                if (userResult != null)
                     isUserAnApprover = true;
 
                 return isUserAnApprover;
