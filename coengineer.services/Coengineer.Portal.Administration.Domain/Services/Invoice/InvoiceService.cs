@@ -1,4 +1,9 @@
-﻿using AutoMapper;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
@@ -7,14 +12,8 @@ using Coengineer.Portal.Mailer;
 using Coengineer.Portal.Mailer.Email;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
-
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.Domain
 {
@@ -68,8 +67,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IInvoiceStatusHistoryCreateCommand statusHistoryCreateCommand = statusHistoryCreateCommand;
         private readonly IInvoiceSplitCreateCommand invoiceSplitCreateCommand = invoiceSplitCreateCommand;
 
-        public async Task<Response<List<InvoiceDto>>> GetInvoicesAsync(
-            InvoicesCriteriaDto criteria)
+        public async Task<Response<List<InvoiceDto>>> GetInvoicesAsync(InvoicesCriteriaDto criteria)
         {
             try
             {
@@ -90,12 +88,30 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
+        public async Task<Response<List<InvoiceDetailSummaryDto>>> GetInvoiceByIdsAsync(List<Guid> ids)
+        {
+            try
+            {
+                var invoiceList = await summaryQuery
+                   .GetQuery(new InvoiceSummaryQueryFilter { Ids = ids })
+                   .ToListAsync();
+
+                return Response<List<InvoiceDetailSummaryDto>>.Success(invoiceList);
+            }
+            catch (Exception ex)
+            {
+                var message = $"Error occurred during obtainment of the invoice summary list for {UserContext.Email}.";
+                Logger.LogError(ex, message);
+                return Response<List<InvoiceDetailSummaryDto>>.BadRequestError(message);
+            }
+        }
+
         public async Task<Response<InvoiceDto>> GetInvoiceAsync(Guid id, bool downloadAttachment = true)
         {
             try
             {
                 var invoice = await _invoicelistQuery
-                    .GetQuery(new InvoiceListCriteria() { Id = id, IncludeDetails = true})
+                    .GetQuery(new InvoiceListCriteria() { Id = id, IncludeDetails = true })
                     .FirstOrDefaultAsync();
                 if (invoice == null)
                 {
@@ -107,7 +123,7 @@ namespace Coengineer.Portal.Administration.Domain
                 await GetInvoiceStatusAsync(invoice);
 
                 if (downloadAttachment)
-                { 
+                {
                     await GetRelatedAttachmentsAsync(invoice);
                 }
 
@@ -161,7 +177,7 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
-        
+
         public async Task<Response<IdResponseDto>> UpdateInvoiceAsync(Guid id,
             InvoiceUpdateDto updatePayload)
         {
@@ -220,7 +236,7 @@ namespace Coengineer.Portal.Administration.Domain
                     });
                 }
 
-                return patchResponse; 
+                return patchResponse;
             }
             catch (Exception ex)
             {
@@ -236,7 +252,7 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 var invoice = await statusQuery
                     .GetQuery(new InvoiceStatusQueryCriteria { Id = id })
-                    .FirstOrDefaultAsync(); 
+                    .FirstOrDefaultAsync();
                 if (invoice == null)
                 {
                     Logger.LogError("Invoice with ID: {id} is not found.", id);
@@ -626,7 +642,7 @@ namespace Coengineer.Portal.Administration.Domain
 
         private async Task GetRelatedAttachmentsAsync(InvoiceDto invoice)
         {
-            if (Equals(invoice.Attachments, null)) {  return; }
+            if (Equals(invoice.Attachments, null)) { return; }
 
             var attachmentResponse = await _attachmentService.GetAttachmentsAsync(
                 new AttachmentsCriteriaDto
@@ -657,7 +673,7 @@ namespace Coengineer.Portal.Administration.Domain
                         Convert.FromBase64String(file.Base64Contents) : null
                 });
 
-            if(!saveAttachments.IsNullOrEmpty())
+            if (!saveAttachments.IsNullOrEmpty())
                 await _attachmentService.UploadAttachmentsAsync(
                     new AttachmentUploadRequestsDto() { Attachments = saveAttachments });
         }

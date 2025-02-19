@@ -1,10 +1,10 @@
-﻿using Coengineer.Portal.Core;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -42,7 +42,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .ThenInclude(i => i.Item)
                 .Include(i => i.ApprovalHistories)
                     .ThenInclude(h => h.ApprovalStatuses)
-                .Where(i => projects.Select(p => p.Id).Contains(i.EntityId))
+                .Where(i => projects.Select(p => p.Id).Contains(i.EntityId) && !i.IsDeleted)
                 .Select(i => new Invoice
                 {
                     Id = i.Id,
@@ -51,7 +51,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     ApprovalHistories = i.ApprovalHistories,
                 });
 
-            var raisedInvoiceStatus = new List<ApprovalStatus> { 
+            var raisedInvoiceStatus = new List<ApprovalStatus> {
                 ApprovalStatus.WaitingForApproval, ApprovalStatus.Approved };
 
             var draftedInvoiceStatus = new List<ApprovalStatus> {
