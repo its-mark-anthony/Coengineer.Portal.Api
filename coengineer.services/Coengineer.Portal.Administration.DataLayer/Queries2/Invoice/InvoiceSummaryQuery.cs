@@ -23,9 +23,11 @@ public class InvoiceSummaryQuery(
         var query = context.Invoices.AsNoTracking()
             .Include(invoice => invoice.LineItems)
                 .ThenInclude(invoice => invoice.Item)
+            .Include(invoice => invoice.ApprovalHistories)
+                .ThenInclude(history => history.ApprovalStatuses)
+
             .ConditionalWhere(() => _criteria.Id.HasValue,
                 invoice => invoice.Id.Equals(_criteria.Id))
-
             .ConditionalWhere(() => !_criteria.Ids.IsNullOrEmpty(),
                 invoice => _criteria.Ids.Contains(invoice.Id))
             .ConditionalWhere(() => _criteria.InvoiceId.HasValue,
