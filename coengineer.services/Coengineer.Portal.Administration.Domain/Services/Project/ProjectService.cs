@@ -1,4 +1,8 @@
-﻿using AutoMapper;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Caching;
 using Coengineer.Portal.Core;
@@ -7,10 +11,6 @@ using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.Domain
 {
@@ -435,9 +435,9 @@ namespace Coengineer.Portal.Administration.Domain
             }
             catch (Exception ex)
             {
-                Logger.LogError(ex, $"Error while retrieving project utilisation.");
+                Logger.LogError(ex, $"Error while retrieving project revenue.");
                 return Response<List<ProjectRevenueDto>>.BadRequestError(
-                    $"Error while retrieving project utilisation.");
+                    $"Error while retrieving project revenue.");
             }
         }
         #endregion

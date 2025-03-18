@@ -1,10 +1,10 @@
-﻿using Coengineer.Portal.Core;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -52,15 +52,14 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             var projects = queryProjects
                 .Where(p => filteredProjects.Contains(p.Id))
-                .AsEnumerable();
+                .AsEnumerable()
+                .Where(p => p.CreatedOn.ToDateTimeUtc().Year == (_criteria.Year ?? DateTime.Now.Year));
 
             var projectIds = projects.Select(p => p.Id);
 
             var dateRanges = new List<DateOnlyRange>();
             if (!_criteria.TargetMonths.IsNullOrEmpty())
                 dateRanges = MonthlyTypeUtility.ConvertToDateOnlyRanges(_criteria.TargetMonths);
-
-            var monthsDateRange = MonthlyTypeUtility.GetYearDateRanges();
 
             var invoices = context.Invoices.AsNoTracking()
                 .Include(i => i.Project)
@@ -80,6 +79,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             var invoiceProjectIds = invoices.Select(i => i.EntityId);
 
+            var monthsDateRange = MonthlyTypeUtility.GetYearDateRanges(_criteria.Year);
             var revenue = monthsDateRange.Select(month => new ProjectRevenueDto
             {
                 Month = month.StartDate.Value,
@@ -119,5 +119,6 @@ namespace Coengineer.Portal.Administration.DataLayer
         public List<Guid> ProjectIds { get; set; }
         public List<MonthlyType> TargetMonths { get; set; }
         public bool? ShowFavoriteProjectsData { get; set; }
+        public int? Year { get; set; }
     }
 }

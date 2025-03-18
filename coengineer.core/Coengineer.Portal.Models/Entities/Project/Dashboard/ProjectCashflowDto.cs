@@ -11,5 +11,6 @@
         public decimal Overdue { get; set; }
 
         public decimal GrossProfit => PortfolioValue - CostToDate;
+        public decimal ActualProfit => IncomeToDate - CostToDate;
     }
 }
