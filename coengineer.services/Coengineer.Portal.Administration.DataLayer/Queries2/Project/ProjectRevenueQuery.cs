@@ -50,32 +50,28 @@ namespace Coengineer.Portal.Administration.DataLayer
                 filteredProjects.AddRange(queryProjects.Select(p => p.Id));
             }
 
-            var projects = queryProjects
-                .Where(p => filteredProjects.Contains(p.Id))
-                .AsEnumerable()
-                .Where(p => p.CreatedOn.ToDateTimeUtc().Year == (_criteria.Year ?? DateTime.Now.Year));
-
-            var projectIds = projects.Select(p => p.Id);
-
             var dateRanges = new List<DateOnlyRange>();
             if (!_criteria.TargetMonths.IsNullOrEmpty())
                 dateRanges = MonthlyTypeUtility.ConvertToDateOnlyRanges(_criteria.TargetMonths);
+
+            // Filter projects if within the year
+            int targetYear = _criteria.Year ?? DateTime.Now.Year;
+            var projects = queryProjects
+                 .Where(p => filteredProjects.Contains(p.Id))
+                 .AsEnumerable()
+                 .Where(p => (!p.EndDate.HasValue && (p.StartDate ?? p.CreatedOn).ToDateOnly().Year == targetYear)
+                     || (p.EndDate.HasValue && targetYear >= (p.StartDate ?? p.CreatedOn).ToDateOnly().Year
+                        && targetYear <= p.EndDate.Value.ToDateOnly().Year));
+            var projectIds = projects.Select(p => p.Id).ToList();
 
             var invoices = context.Invoices.AsNoTracking()
                 .Include(i => i.Project)
                 .Include(i => i.LineItems)
                     .ThenInclude(i => i.Item)
+               .Include(i => i.ApprovalHistories)
+                    .ThenInclude(h => h.ApprovalStatuses)
                 .Where(i => projectIds.Contains(i.EntityId))
-                .Select(i => new Invoice
-                {
-                    Id = i.Id,
-                    EntityId = i.EntityId,
-                    PaymentDate = i.PaymentDate,
-                    LineItems = i.LineItems,
-                })
-                .ToList()
-                .Where(i => dateRanges.IsNullOrEmpty() || i.PaymentDate.HasValue &&
-                    dateRanges.Any(date => date.StartDate <= i.PaymentDate && i.PaymentDate <= date.EndDate));
+                .ToList();
 
             var invoiceProjectIds = invoices.Select(i => i.EntityId);
 
@@ -90,13 +86,12 @@ namespace Coengineer.Portal.Administration.DataLayer
                     ProjectId = p.Id,
                     ProjectName = p.Name,
                     Value = invoices
-                    .Where(i => i.EntityId == p.Id)
-                    .Where(i => !p.StartDate.HasValue || !p.EndDate.HasValue ||
-                        GetStartDate(p.StartDate.Value.ToDateOnly()) <= month.StartDate.Value.AddDays(15) &&
-                        month.StartDate.Value.AddDays(15) <= GetEndDate(p.EndDate.Value.ToDateOnly()))
-                    .Where(i => !i.PaymentDate.HasValue ||
-                        month.StartDate <= i.PaymentDate && i.PaymentDate <= month.EndDate)
-                    .Sum(i => i.LineItems.Sum(item => item.UnitPrice * item.Quantity))
+                        .Where(i => i.EntityId == p.Id && GetInvoicedStatus(i.ApprovalStatus))
+                        .Where(i => !p.StartDate.HasValue || !p.EndDate.HasValue ||
+                            GetStartDate(p.StartDate.Value.ToDateOnly()) <= month.StartDate.Value.AddDays(15) &&
+                            month.StartDate.Value.AddDays(15) <= GetEndDate(p.EndDate.Value.ToDateOnly()))
+                        .Where(i => i.InvoiceDate.HasValue && (month.StartDate <= i.InvoiceDate && i.InvoiceDate <= month.EndDate))
+                        .Sum(i => i.LineItems.Sum(item => item.UnitPrice * item.Quantity))
                 }).ToList()
             });
 
@@ -111,6 +106,11 @@ namespace Coengineer.Portal.Administration.DataLayer
         private DateOnly? GetEndDate(DateOnly? date)
         {
             return date.HasValue ? new DateOnly(date.Value.Year, date.Value.Month, 1).AddMonths(1).AddDays(-1) : null;
+        }
+
+        private bool GetInvoicedStatus(ApprovalStatus status)
+        {
+            return status == ApprovalStatus.Approved || status == ApprovalStatus.WaitingForApproval;
         }
     }
 
