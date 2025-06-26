@@ -1,6 +1,6 @@
 # Standard Naming Convention
-- Use `kebab-case` to jobs name
-- Use `snake_case` to variabl names or inputs
+- Use `kebab-case` for jobs name
+- Use `snake_case` for variable names or inputs
 
 # Adding new service
 - Go to `build-and-publish.yml`
