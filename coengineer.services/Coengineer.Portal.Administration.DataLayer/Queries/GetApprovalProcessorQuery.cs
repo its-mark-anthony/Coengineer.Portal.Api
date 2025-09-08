@@ -50,6 +50,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .FirstOrDefault();
 
             var approvalPathItems = relatedApprovalPath?.ApprovalPathItems
+                .Where(entity => entity.IsActive)
                 .OrderBy(entity => entity.ApprovalOrderNumber)
                 .ToList();
 

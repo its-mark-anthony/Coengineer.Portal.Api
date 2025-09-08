@@ -1,4 +1,8 @@
-﻿using AutoMapper;
+﻿using System;
+using System.Collections.Generic;
+using System.Net;
+using System.Threading.Tasks;
+using AutoMapper;
 using Coengineer.Portal.ApiClient;
 using Coengineer.Portal.Core.Authentication;
 using Coengineer.Portal.Models;
@@ -6,10 +10,6 @@ using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
-using System;
-using System.Collections.Generic;
-using System.Net;
-using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Api.Controllers
 {
@@ -47,6 +47,24 @@ namespace Coengineer.Portal.Api.Controllers
             [FromQuery] ProcurementsCriteriaDto criteria)
         {
             var response = await apiProcurementService.GetProcurementsAsync(criteria);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Gets the list of Procurement summaries
+        /// </summary>
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
+        [Route("procurements/summaries")]
+        [ProducesResponseType(typeof(Response<List<ProcurementDetailSummaryDto>>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(
+            PermissionCode.ProcurementView,
+            PermissionCode.ProjectView
+        )]
+        public async Task<IActionResult> GetProcurementSummariesAsync(
+            [FromQuery] ProcurementsCriteriaDto criteria)
+        {
+            var response = await apiProcurementService.GetProcurementSummariesAsync(criteria);
             return ApiResponse(response);
         }
 

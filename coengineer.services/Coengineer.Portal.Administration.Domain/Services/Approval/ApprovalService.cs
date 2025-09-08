@@ -567,7 +567,7 @@ namespace Coengineer.Portal.Administration.Domain
             var approvalProcessorRequest = new ApprovalProcessorRequest()
             {
                 ApprovalHistory = latestHistory,
-                EntityReferenceId = request.EntityReferenceId ?? latestHistory.EntityReferenceId ?? Guid.Empty,
+                EntityReferenceId = request.EntityReferenceId ?? latestHistory.EntityReferenceId ?? Guid.Empty
             };
             var approvalProcessorQuery = new GetApprovalProcessorQuery(
                 DbContext, approvalProcessorRequest);

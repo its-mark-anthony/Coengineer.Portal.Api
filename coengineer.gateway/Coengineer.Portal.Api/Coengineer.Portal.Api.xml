@@ -1192,6 +1192,12 @@
             </summary>
             <param name="criteria">Search Criteria</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.GetProcurementSummariesAsync(Coengineer.Portal.Models.ProcurementsCriteriaDto)">
+            <summary>
+            Gets the list of Procurement summaries
+            </summary>
+            <param name="criteria">Search Criteria</param>
+        </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.GetProcurementAsync(System.Guid)">
             <summary>
             Gets the Procurement information by id

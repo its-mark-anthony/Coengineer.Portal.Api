@@ -1,4 +1,11 @@
-﻿using AutoMapper;
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
@@ -10,13 +17,6 @@ using Coengineer.Portal.Shared;
 using Coengineer.Portal.Storage;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using System;
-using System.Collections.Generic;
-using System.IO.Compression;
-using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.Domain
 {
@@ -120,12 +120,35 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
+        public async Task<Response<List<ProcurementDetailSummaryDto>>> GetProcurementSummariesAsync(ProcurementsCriteriaDto criteria)
+        {
+            try
+            {
+                var listCriteria = Mapper.Map<ProcurementSummaryQueryFilter>(criteria);
+
+                var procurements = await summaryQuery
+                    .SetSorting(criteria.Sorting)
+                    .GetQuery(listCriteria)
+                    .ToListAsync();
+
+                var totalCount = summaryQuery.GetTotalCount();
+
+                return Response<List<ProcurementDetailSummaryDto>>.Success(procurements, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<ProcurementDetailSummaryDto>>.BadRequestError(
+                    $"Error while retrieving procurements.");
+            }
+        }
+
         public async Task<Response<ProcurementDto>> GetProcurementAsync(Guid id, bool downloadAttachment = true)
         {
             try
             {
                 var procurement = await _listQuery
-                    .GetQuery(new ProcurementListCriteria() { Id = id , IncludeDetails = true })
+                    .GetQuery(new ProcurementListCriteria() { Id = id, IncludeDetails = true })
                     .FirstOrDefaultAsync();
                 if (procurement == null)
                 {
@@ -489,7 +512,7 @@ namespace Coengineer.Portal.Administration.Domain
 
                 return Response<bool>.Success(true);
             }
-            catch(DatabaseAccessException dbError)
+            catch (DatabaseAccessException dbError)
             {
                 Logger.LogError(dbError.Message);
                 return Response<bool>.UnprocessableEntityError(dbError.ErrorMessage);
@@ -755,7 +778,8 @@ namespace Coengineer.Portal.Administration.Domain
                         Content = Convert.ToBase64String(memoryStream.ToArray()),
                         EntityId = procurement.Id,
                     });
-                };
+                }
+                ;
             }
             catch (Exception ex)
             {
@@ -858,7 +882,7 @@ namespace Coengineer.Portal.Administration.Domain
                     EntityType = AttachmentEntityType.ProcurementDocket
                 });
 
-                var commandModel = new ProcurementDocketDeleteModel() { ProcurementDocketId = docketId};
+                var commandModel = new ProcurementDocketDeleteModel() { ProcurementDocketId = docketId };
                 await deleteDocketQuery.ExecuteAsync(commandModel);
 
                 return Response<IdResponseDto>.Success(new IdResponseDto { Id = docketId });
@@ -970,7 +994,8 @@ namespace Coengineer.Portal.Administration.Domain
                         Content = Convert.ToBase64String(memoryStream.ToArray()),
                         EntityId = procurement.Id,
                     });
-                };
+                }
+                ;
             }
             catch (Exception ex)
             {
@@ -1073,7 +1098,7 @@ namespace Coengineer.Portal.Administration.Domain
                     EntityType = AttachmentEntityType.ProcurementInvoice
                 });
 
-                var commandModel = new ProcurementInvoiceDeleteModel () { ProcurementInvoiceId = invoiceId };
+                var commandModel = new ProcurementInvoiceDeleteModel() { ProcurementInvoiceId = invoiceId };
                 await deleteInvoiceQuery.ExecuteAsync(commandModel);
 
                 return Response<IdResponseDto>.Success(new IdResponseDto { Id = invoiceId });
@@ -1186,7 +1211,8 @@ namespace Coengineer.Portal.Administration.Domain
                         Content = Convert.ToBase64String(memoryStream.ToArray()),
                         EntityId = procurement.Id,
                     });
-                };
+                }
+                ;
             }
             catch (Exception ex)
             {
@@ -1292,7 +1318,7 @@ namespace Coengineer.Portal.Administration.Domain
         #region Helpers
         private async Task GetRelatedAttachmentsAsync(ProcurementDto procurement)
         {
-            if (Equals(procurement.Attachments, null)) {  return; }
+            if (Equals(procurement.Attachments, null)) { return; }
 
             var attachmentResponse = await _attachmentService.GetAttachmentsAsync(
                 new AttachmentsCriteriaDto
@@ -1308,7 +1334,7 @@ namespace Coengineer.Portal.Administration.Domain
             Procurement procurement,
             IEnumerable<AttachmentRequestDto> attachments)
         {
-            if (attachments.IsNullOrEmpty()) { return; } 
+            if (attachments.IsNullOrEmpty()) { return; }
 
             var saveAttachments = attachments
                 .Where(entity => !entity.IsExisting)
@@ -1322,7 +1348,7 @@ namespace Coengineer.Portal.Administration.Domain
                         Convert.FromBase64String(file.Base64Contents) : null
                 });
 
-            if(!saveAttachments.IsNullOrEmpty())
+            if (!saveAttachments.IsNullOrEmpty())
                 await _attachmentService.UploadAttachmentsAsync(
                     new AttachmentUploadRequestsDto() { Attachments = saveAttachments });
         }

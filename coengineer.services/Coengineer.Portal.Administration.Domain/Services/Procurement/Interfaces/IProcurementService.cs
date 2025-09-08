@@ -1,15 +1,16 @@
-﻿using Coengineer.Portal.Core;
-using Coengineer.Portal.Models;
-using Coengineer.Portal.Shared;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.Domain
 {
     public interface IProcurementService : IEntityServiceBase
     {
         Task<Response<List<ProcurementDto>>> GetProcurementsAsync(ProcurementsCriteriaDto criteria);
+        Task<Response<List<ProcurementDetailSummaryDto>>> GetProcurementSummariesAsync(ProcurementsCriteriaDto criteria);
 
         Task<Response<ProcurementDto>> GetProcurementAsync(Guid id, bool downloadAttachment = true);
 

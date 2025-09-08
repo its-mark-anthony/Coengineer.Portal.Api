@@ -2,14 +2,12 @@
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
-
-using Microsoft.Extensions.Logging;
-
 using Coengineer.Portal.BackgroundJob;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -34,8 +32,7 @@ namespace Coengineer.Portal.ApiClient
             _reportGenerateDirector = reportGenerateDirector;
         }
 
-        public async Task<Response<List<ProcurementDto>>> GetProcurementsAsync(
-            ProcurementsCriteriaDto criteria)
+        public async Task<Response<List<ProcurementDto>>> GetProcurementsAsync(ProcurementsCriteriaDto criteria)
         {
             try
             {
@@ -52,6 +49,26 @@ namespace Coengineer.Portal.ApiClient
             {
                 Logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<List<ProcurementDto>>(exception.Message);
+            }
+        }
+
+        public async Task<Response<List<ProcurementDetailSummaryDto>>> GetProcurementSummariesAsync(ProcurementsCriteriaDto criteria)
+        {
+            try
+            {
+                var apiEndPoint = $"/{ApiRoute}/summaries/{criteria.ToQueryParameter()}";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndPoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndPoint));
+
+                var procurementResponse = await MapApiEntityResponseAsync<List<ProcurementDetailSummaryDto>>(
+                    apiResponse.Content);
+                return procurementResponse;
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<List<ProcurementDetailSummaryDto>>(exception.Message);
             }
         }
 
@@ -105,7 +122,7 @@ namespace Coengineer.Portal.ApiClient
         }
 
         public async Task<Response<IdResponseDto>> PatchProcurementAsync(
-            Guid id, 
+            Guid id,
             ProcurementPatchDto payload)
         {
             try
@@ -188,7 +205,7 @@ namespace Coengineer.Portal.ApiClient
                     .PostAsync(apiEndPoint, SerializeRequestPayload(payload));
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.CreateEntityError, apiEndPoint));
-                
+
                 return await MapApiEntityResponseAsync<IdResponseDto>(apiResponse.Content);
             }
             catch (Exception exception)
