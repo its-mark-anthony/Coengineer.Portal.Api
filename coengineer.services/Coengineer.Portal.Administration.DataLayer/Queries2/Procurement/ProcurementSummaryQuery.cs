@@ -25,6 +25,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(procurement => procurement.Project)
                 .Include(procurement => procurement.Vendor)
                 .Include(procurement => procurement.LineItems)
+                .Include(procurement => procurement.Currency)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     invoice => invoice.Id.Equals(_criteria.Id))
                 .ConditionalWhere(() => _criteria.ProcurementId.HasValue,
@@ -72,12 +73,25 @@ namespace Coengineer.Portal.Administration.DataLayer
                 query = query.Where(procurement => filteredIds.Contains(procurement.Id));
             }
 
-            var companyTax = ProcurementListQuery.GetTaxPercentage(context, UserContext);
+            // Filter by approval statuses
+            if (!_criteria.Statuses.IsNullOrEmpty())
+            {
+                query = query.Include(procurement => procurement.ApprovalHistories)
+                    .Where(procurement => procurement.ApprovalHistories
+                        .Where(history =>
+                            history.BatchNumber == procurement.ApprovalHistories.Max(approval => approval.BatchNumber))
+                        .OrderByDescending(history => history.CreatedOn)
+                        .Take(1)
+                        .Any(history => _criteria.Statuses.Contains(history.EntityStatus)));
+            }
 
+            var companyTax = ProcurementListQuery.GetTaxPercentage(context, UserContext);
             var totalLineItemSumFunc = (IEnumerable<ProcurementLineItem> lineItems)
                 => lineItems.Sum(item => item.UnitPrice * item.Quantity);
 
-            return query
+            var summaries = query.OrderByDescending(entity => entity.OrderDate);
+
+            return summaries
                 .Select(procurement => new ProcurementDetailSummaryDto()
                 {
                     Id = procurement.Id,
@@ -87,6 +101,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     DeliveryDate = procurement.DeliveryDate,
                     Description = procurement.Description,
                     SupplierName = procurement.Vendor.Name,
+                    CurrencyCode = procurement.Currency.Code,
                     TotalAmount = totalLineItemSumFunc(procurement.LineItems) +
                         (procurement.IsApplyGst ? (companyTax / 100 * totalLineItemSumFunc(procurement.LineItems)) : 0.0M),
                     TotalGst = procurement.IsApplyGst ? (companyTax / 100 * totalLineItemSumFunc(procurement.LineItems)) : 0.0M,
@@ -109,6 +124,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public string OrderNo { get; set; }
         public string Description { get; set; }
         public Guid? ProcurementId { get; set; }
+        public IEnumerable<ApprovalStatus> Statuses { get; set; }
         public IEnumerable<ProcurementStatus> ProcurementStatuses { get; set; }
     }
 }

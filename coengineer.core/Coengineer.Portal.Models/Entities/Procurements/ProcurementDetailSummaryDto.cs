@@ -10,6 +10,7 @@ namespace Coengineer.Portal.Models
         public DateOnly DeliveryDate { get; set; }
         public string Description { get; set; }
         public string SupplierName { get; set; }
+        public string CurrencyCode { get; set; }
         public decimal TotalItemAmount { get; set; }
         public decimal TotalAmount { get; set; }
         public decimal TotalGst { get; set; }
