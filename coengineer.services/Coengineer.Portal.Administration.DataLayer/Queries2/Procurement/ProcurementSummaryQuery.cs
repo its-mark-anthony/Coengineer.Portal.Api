@@ -95,7 +95,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Select(procurement => new ProcurementDetailSummaryDto()
                 {
                     Id = procurement.Id,
-                    ProjectName = $"{procurement.Project.Code} - {procurement.Project.Name}",
+                    ProjectName = $"{procurement.Project.Name}",
                     OrderNo = procurement.OrderNo,
                     OrderDate = procurement.OrderDate,
                     DeliveryDate = procurement.DeliveryDate,
